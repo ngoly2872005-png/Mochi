@@ -285,7 +285,7 @@ const defaults=()=>({v:4,
  tasks:{},plan:null,mistakes:[],drills:[],activity:[],mocks:[],convo:null,vocab:{custom:[],stats:{},n:10,mode:'mix',src:'all'},
  draft:{topic:'Ngẫu nhiên',source:'',translation:'',result:null},
  ielts:{target:7.5,tests:[],persona:FC?FC.persona.join('\n'):'',fc:{p1:{},p2:{},p3:{}},sel:{p1:'',p2:'',p3:''},write:{task:'Task 2',prompt:'',essay:'',result:null}},
- ai:{timeout:45,order:['groq','gemini','openrouter'],gemini:{key:'',model:PROV.gemini.def},groq:{key:'',model:PROV.groq.def},openrouter:{key:'',model:''}}
+ ai:{timeout:25,race:true,order:['groq','gemini','openrouter'],gemini:{key:'',model:PROV.gemini.def},groq:{key:'',model:PROV.groq.def},openrouter:{key:'',model:''}}
 });
 let S,canStore=true;
 function hydrate(d){const D=defaults();const s=Object.assign(D,d||{});s.ielts=Object.assign(defaults().ielts,(d&&d.ielts)||{});s.ielts.fc=Object.assign({p1:{},p2:{},p3:{}},s.ielts.fc||{});s.ielts.sel=Object.assign({p1:'',p2:'',p3:''},s.ielts.sel||{});
@@ -318,7 +318,7 @@ function rankModels(p,ids){const sc=id=>{const s=id.toLowerCase();
  const pref=['deepseek','llama-3.3-70b','qwen','gemma','mistral','llama'];const i=pref.findIndex(x=>s.includes(x));return i<0?1:100-i};
  return ids.map(id=>[id,sc(id)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 const THINK={};
-const TMO=()=>(S.ai.timeout||45)*1000;
+const TMO=()=>(S.ai.timeout||25)*1000;
 async function rawCall(p,model,prompt,json){
  const key=cleanKey(S.ai[p].key);
  if(p==='gemini'){
@@ -349,11 +349,11 @@ async function callOne(p,prompt,json){
  try{return await rawCall(p,model,prompt,json)}
  catch(e){if(!modelBad(e))throw e;
   let ids=[];try{ids=rankModels(p,await listModels(p)).filter(x=>x!==model)}catch(_){throw e}
-  for(const m of ids.slice(0,3)){try{const t=await rawCall(p,m,prompt,json);c.model=m;save();toast(PROV[p].short+': tự chuyển sang model '+m);return t}catch(e2){if(!modelBad(e2))throw e2}}
+  for(const m of ids.slice(0,2)){try{const t=await rawCall(p,m,prompt,json);c.model=m;save();toast(PROV[p].short+': tự chuyển sang model '+m);return t}catch(e2){if(!modelBad(e2))throw e2}}
   throw e}
 }
 function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
- if(/^Timeout$/.test(m))why='phản hồi quá lâu (quá '+(S.ai.timeout||45)+' giây), đã chuyển sang AI khác';
+ if(/^Timeout$/.test(m))why='phản hồi quá lâu (quá '+(S.ai.timeout||25)+' giây), đã chuyển sang AI khác';
  else if(s===0||/Failed to fetch|NetworkError|Load failed/i.test(m))why='không kết nối được (kiểm tra mạng/VPN/trình chặn quảng cáo; nếu đang mở file trực tiếp trên máy, hãy mở bằng link web)';
  else if(s===401||/API key not valid|invalid api key|invalid_api_key|API_KEY_INVALID|unauthorized|No auth/i.test(m))why='key sai hoặc dán thiếu, lấy key mới rồi dán lại';
  else if(s===429||/quota|rate limit|RESOURCE_EXHAUSTED/i.test(m))why=/limit: 0/.test(m)?'tài khoản này chưa có lượt miễn phí cho model đó, thử bấm Tải model chọn model khác':'hết lượt miễn phí tạm thời, đợi khoảng 1 phút rồi thử lại';
@@ -361,11 +361,15 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';
+let lastErr='';const APPV='v5.2';
+async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
- const errs=[];
- for(const p of list){try{const t=await callOne(p,prompt,json);lastErr='';return {data:json?parseJSON(t):t,by:PROV[p].name}}catch(e){errs.push(viErr(p,e))}}
+ const errs=[],race=S.ai.race!==false&&list.length>1;
+ if(race){const two=list.slice(0,2);
+  try{const r=await Promise.any(two.map(p=>tryProv(p,prompt,json).catch(e=>{errs.push(viErr(p,e));throw e})));lastErr='';return r}catch(_){}
+  for(const p of list.slice(2)){try{const r=await tryProv(p,prompt,json);lastErr='';return r}catch(e){errs.push(viErr(p,e))}}}
+ else for(const p of list){try{const r=await tryProv(p,prompt,json);lastErr='';return r}catch(e){errs.push(viErr(p,e))}}
  lastErr=errs.join('\n');const er=new Error('AI chưa trả lời được:\n'+lastErr);er.long=true;throw er;
 }
 async function busy(btn,label,fn){const old=btn.innerHTML;btn.disabled=true;const t0=Date.now();const upd=()=>{if(btn.isConnected)btn.innerHTML='<span class="spin"></span> '+label+' '+Math.round((Date.now()-t0)/1000)+'s'};upd();const iv=setInterval(upd,1000);try{await fn();if(btn.id)petals(btn)}catch(e){toast(e.message);console.warn(e)}finally{clearInterval(iv);if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}}}
@@ -379,7 +383,7 @@ function shell(v){
  $('#brandName').innerHTML=esc(S.name?S.name+"'s Study OS":'Mochi Study')+'<small>Học có gu, deadline có kế</small>';document.title=S.name?S.name+"'s Study OS":'Mochi Study';
  $('#nav').innerHTML=TABS.map(t=>item(t,0)).join('');$('#bnav').innerHTML=TABS.map(t=>item(t,1)).join('');
  const l=ready();
- $('#aibox').innerHTML=l.length?`<b><span class="dot on"></span>AI đang sẵn sàng</b>${l.map(p=>PROV[p].short).join(' → ')}`:`<b><span class="dot"></span>Chưa cài AI</b>Bấm để lấy key miễn phí`;
+ $('#aibox').innerHTML=(l.length?`<b><span class="dot on"></span>AI đang sẵn sàng</b>${l.map(p=>PROV[p].short).join(S.ai.race!==false&&l.length>1?' + ':' → ')}`:`<b><span class="dot"></span>Chưa cài AI</b>Bấm để lấy key miễn phí`)+`<div style="font-size:11px;opacity:.6;margin-top:4px">Mochi ${APPV}</div>`;
 }
 function ring(p,c='var(--m2)'){const r=24,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 29 29)"/><text x="29" y="33.5" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${Math.round(p*100)}%</text></svg>`}
 const emptyArt='<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="54" rx="22" ry="4" fill="var(--line)"/><path d="M10 30c0 13 10 22 22 22s22-9 22-22z" fill="var(--paper2)" stroke="var(--line)" stroke-width="2"/><ellipse cx="32" cy="30" rx="22" ry="6" fill="var(--ms)" stroke="var(--line)" stroke-width="2"/><circle cx="48" cy="14" r="5" fill="var(--m2)" opacity=".6"/></svg>';
@@ -485,7 +489,7 @@ IELTS forecast Q3/2026: đã luyện Part 1 ${fcCount('p1')}/${FC?FC.p1.length:0
 Hôm nay rảnh khoảng ${$('#hrs').value} tiếng. Ghi chú: ${$('#pnote').value||'không có'}.
 Lập kế hoạch học hôm nay thật thực tế: ưu tiên môn thi gần nhất, môn chưa có ngày thì ôn nhẹ, có nghỉ giải lao, có thời gian chép tay ghi nhớ, nếu còn thời gian thì chèn IELTS (vd luyện 2 đề Part 2 forecast). Viết bằng tiếng Việt, task cụ thể.
 Chỉ trả về JSON: {"summary":"1-2 câu tóm tắt","blocks":[{"time":"08:00–09:00","task":"việc cụ thể","why":"lý do ngắn"}]}`;
-  const r=await ask(prompt);S.plan={date:t,summary:r.data.summary||'',blocks:Array.isArray(r.data.blocks)?r.data.blocks:[],by:r.by};save();$('#planBox').innerHTML=planHTML();
+  const r=await ask(prompt);S.plan={date:t,summary:r.data.summary||'',blocks:Array.isArray(r.data.blocks)?r.data.blocks:[],by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'};save();$('#planBox').innerHTML=planHTML();
  });
 }
 
@@ -543,7 +547,7 @@ async function grade(btn){
 ĐOẠN GỐC (tiếng Việt):\n${src}\n\nBẢN DỊCH CỦA SINH VIÊN:\n${tr}\n
 Yêu cầu: tách đoạn gốc thành từng câu, ghép với phần dịch tương ứng; chỉ ra lỗi (nghĩa, ngữ pháp, từ vựng, văn phong, bỏ sót); đưa bản dịch gợi ý tự nhiên. Nhận xét bằng tiếng Việt, ngắn gọn. Chấm thang 10 (cho phép .5). Thêm 3–6 cụm từ đáng học.
 Chỉ trả về JSON: {"score":7.5,"overall":"nhận xét chung","sentences":[{"source":"câu gốc","yours":"phần sinh viên dịch","better":"bản dịch gợi ý","note":"nhận xét lỗi"}],"phrases":[{"vi":"cụm tiếng Việt","en":"cách dịch hay"}]}`);
-  const res=Object.assign({},r.data,{by:r.by});S.draft.source=src;S.draft.translation=tr;S.draft.result=res;
+  const res=Object.assign({},r.data,{by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'});S.draft.source=src;S.draft.translation=tr;S.draft.result=res;
   S.drills.unshift({id:uid(),date:today(),topic:$('#topic').value,source:src,translation:tr,result:res});S.drills=S.drills.slice(0,30);mark();save();
   $('#resBox').innerHTML=resHTML(res);$('#resBox').scrollIntoView({behavior:'smooth',block:'start'});
  });
@@ -753,7 +757,7 @@ Candidate persona (use these details for the model answer so stories stay consis
 TRANSCRIPT (from speech recognition, may contain recognition glitches — don't penalise those):\n${tx||'(the candidate has not answered yet — set all bands to null and still give upgrades as useful phrases for this topic)'}
 Estimate bands with official descriptors; pronunciation can't be judged from text, so be cautious. Write "overall" and every "why" in VIETNAMESE. Give 5-8 upgrades (candidate's words or common basic phrases → higher-band alternatives). Write a natural spoken model answer at band 7.5, about 250 words, covering all points.
 Return only JSON: {"band":6.5,"fc":6.5,"lr":6,"gra":6,"pr":6.5,"overall":"nhận xét tiếng Việt","upgrades":[{"from":"","to":"","why":""}],"sample":"model answer","sampleBand":"7.5"}`);
-  st.transcript=tx;st.result=Object.assign({},r.data,{by:r.by});st.date=today();mark();save();renderP2();$('#spRes').scrollIntoView({behavior:'smooth'})})}
+  st.transcript=tx;st.result=Object.assign({},r.data,{by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'});st.date=today();mark();save();renderP2();$('#spRes').scrollIntoView({behavior:'smooth'})})}
 async function gradeP13(btn,part){const key=S.ielts.sel[part],item=FC[part].find(x=>x.topic===key),st=tState(part,key);
  await busy(btn,'Đang chấm…',async()=>{
   const qa=item.qs.map((q,i)=>`${i+1}. Q: ${q}\n   A: ${(st.ans[i]||'').trim()||'(no answer)'}`).join('\n');
@@ -763,7 +767,7 @@ Questions and the candidate's answers (from speech recognition or typing):\n${qa
 For EVERY question, in the same order: "comment" = short feedback in VIETNAMESE on the candidate's answer (empty string if no answer); "sample" = a natural band-7.5 answer (${part==='p1'?'2-3 sentences, casual and personal':'4-5 sentences: direct answer, reason, example, maybe contrast'}).
 "band" = estimated band from the answered questions only (null if none answered). "overall" = 1-2 sentence summary in VIETNAMESE.
 Return only JSON: {"band":6.5,"overall":"","items":[{"comment":"","sample":""}]}`);
-  st.result=Object.assign({},r.data,{by:r.by});st.date=today();mark();save();renderP13(part)})}
+  st.result=Object.assign({},r.data,{by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'});st.date=today();mark();save();renderP13(part)})}
 async function newWP(btn){await busy(btn,'Đang ra đề…',async()=>{const tk=$('#wT').value;
  const r=await ask(`Create ONE realistic IELTS Academic Writing ${tk} question like recent real exams.${tk==='Task 1'?' Since there is no image, describe the chart/table data fully in words with concrete numbers.':''} Return only JSON: {"prompt":"full question text"}`);
  S.ielts.write={task:tk,prompt:r.data.prompt||'',essay:'',result:null};save();renderWriting();toast('Đề từ '+r.by)})}
@@ -774,7 +778,7 @@ The candidate follows her teacher's essay template on purpose — do NOT penalis
 QUESTION:\n${pr||'(not provided)'}\n\nESSAY:\n${es}
 Use official band descriptors. Write "overall", "strengths" and every "why" in VIETNAMESE. Give 4-8 sentence-level fixes quoting the original sentence exactly.
 Return only JSON: {"band":6.5,"tr":6,"cc":6.5,"lr":6,"gra":6,"overall":"nhận xét","strengths":["..."],"fixes":[{"original":"","better":"","why":""}]}`);
-  S.ielts.write={task:tk,prompt:pr,essay:es,result:Object.assign({},r.data,{by:r.by,task:tk})};mark();save();$('#wrRes').innerHTML=wrResHTML(S.ielts.write.result);$('#wrRes').scrollIntoView({behavior:'smooth'})})}
+  S.ielts.write={task:tk,prompt:pr,essay:es,result:Object.assign({},r.data,{by:r.by+' · '+(r.ms/1000).toFixed(1)+'s',task:tk})};mark();save();$('#wrRes').innerHTML=wrResHTML(S.ielts.write.result);$('#wrRes').scrollIntoView({behavior:'smooth'})})}
 
 /* ---------- shared helpers for new modules ---------- */
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -871,7 +875,7 @@ ${qa}
 Use the official band descriptors. Pronunciation cannot be heard, so estimate it cautiously from fluency signals and say so. Missing answers lower Fluency.
 Write all feedback in VIETNAMESE (keep English examples in English). For EVERY numbered item give "better": an upgraded version of the candidate's own answer at band 7.5 (Part 1: 2-3 sentences; Part 2: ~150 words; Part 3: 3-4 sentences) — keep their ideas, improve language.
 Return only JSON: {"band":6.5,"fc":6.5,"lr":6,"gra":6,"pr":6.5,"overall":"nhận xét tổng","parts":[{"part":1,"comment":""},{"part":2,"comment":""},{"part":3,"comment":""}],"strengths":["..."],"priorities":["3 điều cần sửa nhất"],"items":[{"comment":"nhận xét ngắn","better":"..."}]}`);
-  MK.result=Object.assign({},r.data,{by:r.by});MK.phase='result';
+  MK.result=Object.assign({},r.data,{by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'});MK.phase='result';
   S.mocks.unshift({date:today(),p2:MK.items.find(x=>x.part===2)?.topic||'',items:MK.items.map(({part,topic,q,a})=>({part,topic,q,a})),result:MK.result,dur:MK.dur});S.mocks=S.mocks.slice(0,20);mark();save();renderMock();window.scrollTo({top:0,behavior:'smooth'});
  });
 }
@@ -1177,8 +1181,8 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Cài đặt ---------- */
 function renderSettings(){
- $('#cai-dat').innerHTML=`<span class="kick">làm một lần, dùng dài dài</span><h1>Cài đặt AI</h1><div class="gap" style="margin:-10px 0 18px"><button class="pri" type="button" id="testAllB">🔍 Kiểm tra tất cả AI</button>${lastErr?`<span class="muted">Lỗi gần nhất được ghi bên dưới</span>`:''}</div>${lastErr?`<div class="exp" style="background:var(--hots);white-space:pre-line;margin-bottom:18px"><b>Lỗi gần nhất:</b>
-${esc(lastErr)}</div>`:''}<div class="exp s" style="margin-bottom:18px">⚡ <b>Mẹo cho nhanh:</b> để <b>Groq</b> ở vị trí số 1 (bấm ↑ Ưu tiên). Groq trả lời thường chỉ 1–3 giây, Gemini chậm hơn nhưng viết tiếng Việt kỹ hơn. AI nào quá <select id="tmo" style="width:auto;display:inline-block;padding:4px 8px;min-height:0">${[20,30,45,60,90].map(x=>`<option value="${x}" ${(S.ai.timeout||45)==x?'selected':''}>${x}</option>`).join('')}</select> giây không trả lời sẽ tự chuyển sang AI tiếp theo.</div><p class="sub">Làm 1 lần, mất khoảng 2 phút. Tất cả đều <b>miễn phí, không cần thẻ</b>. Nên cài ít nhất 2 con: con đầu hết lượt hoặc lỗi thì app tự chuyển sang con tiếp theo. Key chỉ lưu trong trình duyệt này.</p>
+ $('#cai-dat').innerHTML=`<span class="kick">làm một lần, dùng dài dài</span><h1>Cài đặt AI <span class="pill grey" style="vertical-align:middle;font-size:13px">Mochi ${APPV}</span></h1><div class="gap" style="margin:-10px 0 18px"><button class="pri" type="button" id="testAllB">🔍 Kiểm tra tất cả AI</button>${lastErr?`<span class="muted">Lỗi gần nhất được ghi bên dưới</span>`:''}</div>${lastErr?`<div class="exp" style="background:var(--hots);white-space:pre-line;margin-bottom:18px"><b>Lỗi gần nhất:</b>
+${esc(lastErr)}</div>`:''}<div class="exp s" style="margin-bottom:18px">⚡ <b>Mẹo cho nhanh:</b> để <b>Groq</b> ở vị trí số 1 (bấm ↑ Ưu tiên). Groq trả lời thường chỉ 1–3 giây, Gemini chậm hơn nhưng viết tiếng Việt kỹ hơn. AI nào quá <select id="tmo" style="width:auto;display:inline-block;padding:4px 8px;min-height:0">${[15,20,25,30,45,60].map(x=>`<option value="${x}" ${(S.ai.timeout||25)==x?'selected':''}>${x}</option>`).join('')}</select> giây không trả lời sẽ bị bỏ qua.<br><label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;color:inherit;font-weight:600"><input type="checkbox" id="race" class="check" ${S.ai.race!==false?'checked':''}> Hỏi 2 AI đầu tiên cùng lúc, lấy câu trả lời đến trước (nhanh nhất, nên bật)</label></div><p class="sub">Làm 1 lần, mất khoảng 2 phút. Tất cả đều <b>miễn phí, không cần thẻ</b>. Nên cài ít nhất 2 con: con đầu hết lượt hoặc lỗi thì app tự chuyển sang con tiếp theo. Key chỉ lưu trong trình duyệt này.</p>
  <div class="g2"><div>${S.ai.order.map((p,i)=>{const c=S.ai[p],P=PROV[p],ok=cleanKey(c.key)&&(c.model||p==='openrouter');return `<div class="prov" data-p="${p}">
   <div class="hd"><span class="lg" style="background:${P.color}">${i+1}</span><div class="grow"><h3>${P.name}</h3><span class="st ${ok?'ok':'muted'}" style="font-size:13px;font-weight:700">${ok?'● Đã cài':'○ Chưa cài'}${i===0?' · dùng đầu tiên':''}</span></div>
    <a class="btn sm pri" href="${P.link}" target="_blank" rel="noopener">🔑 Lấy key ↗</a></div>
@@ -1212,7 +1216,7 @@ async function testOne(p,box,btn){
 function renderSettingsKeep(){shell('cai-dat')}
 async function testAll(btn){await busy(btn,'Đang kiểm tra…',async()=>{for(const box of document.querySelectorAll('.prov')){const p=box.dataset.p,el=box.querySelector('.testres');
  if(!cleanKey(S.ai[p].key)){el.innerHTML='<span class="muted">Chưa dán key, bỏ qua</span>';continue}
- el.innerHTML='<span class="spin"></span> Đang thử…';try{await callOne(p,'Reply with exactly: OK',false);el.innerHTML='<b class="ok">✓ Chạy tốt</b> với model <b>'+esc(S.ai[p].model)+'</b>';box.querySelector('[data-k=model]').value=S.ai[p].model}catch(e){el.innerHTML='<b class="bad">✗ '+esc(viErr(p,e))+'</b>'}}shell('cai-dat')})}
+ el.innerHTML='<span class="spin"></span> Đang thử…';const t0=Date.now();try{await callOne(p,'Reply with exactly: OK',false);el.innerHTML='<b class="ok">✓ Chạy tốt</b> với model <b>'+esc(S.ai[p].model)+'</b> · '+((Date.now()-t0)/1000).toFixed(1)+'s';box.querySelector('[data-k=model]').value=S.ai[p].model}catch(e){el.innerHTML='<b class="bad">✗ '+esc(viErr(p,e))+'</b>'}}shell('cai-dat')})}
 
 /* ---------- Router & events ---------- */
 const VIEWS={'hom-nay':renderToday,'lich-thi':renderExams,'luyen-dich':renderDrill,'cau-sai':renderMistakes,'ielts':renderIelts,'tu-vung':renderVocab,'cai-dat':renderSettings};
@@ -1293,6 +1297,7 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.id==='topic'){S.draft.topic=el.value;save()}
  if(el.id==='mf'){mFilter=el.value;renderMistakes()}
  if(el.id==='p2g'){p2Group=el.value;renderP2()}
+ if(el.id==='race'){S.ai.race=el.checked;save()}
  if(el.id==='tmo'){S.ai.timeout=+el.value;save()}
  if(el.id==='tgt'){S.ielts.target=+el.value;save();renderIelts()}
  if(el.id==='wT'){S.ielts.write.task=el.value;save();wwc()}
