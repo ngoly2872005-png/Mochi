@@ -285,7 +285,7 @@ const defaults=()=>({v:4,
  tasks:{},plan:null,mistakes:[],drills:[],activity:[],mocks:[],convo:null,vocab:{custom:[],stats:{},n:10,mode:'mix',src:'all'},
  draft:{topic:'Ngẫu nhiên',source:'',translation:'',result:null},
  ielts:{target:7.5,tests:[],persona:FC?FC.persona.join('\n'):'',fc:{p1:{},p2:{},p3:{}},sel:{p1:'',p2:'',p3:''},write:{task:'Task 2',prompt:'',essay:'',result:null}},
- ai:{order:['gemini','groq','openrouter'],gemini:{key:'',model:PROV.gemini.def},groq:{key:'',model:PROV.groq.def},openrouter:{key:'',model:''}}
+ ai:{timeout:45,order:['groq','gemini','openrouter'],gemini:{key:'',model:PROV.gemini.def},groq:{key:'',model:PROV.groq.def},openrouter:{key:'',model:''}}
 });
 let S,canStore=true;
 function hydrate(d){const D=defaults();const s=Object.assign(D,d||{});s.ielts=Object.assign(defaults().ielts,(d&&d.ielts)||{});s.ielts.fc=Object.assign({p1:{},p2:{},p3:{}},s.ielts.fc||{});s.ielts.sel=Object.assign({p1:'',p2:'',p3:''},s.ielts.sel||{});
@@ -307,7 +307,7 @@ const cleanKey=k=>String(k||'').replace(/[\s"'`]/g,'');
 const ready=()=>S.ai.order.filter(p=>cleanKey(S.ai[p].key));
 function parseJSON(t){t=String(t||'').replace(/```json|```/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('AI không trả về đúng định dạng');return JSON.parse(t.slice(a,b+1))}
 function apiErr(status,msg){const e=new Error(msg||('HTTP '+status));e.status=status;return e}
-async function jfetch(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw apiErr(0,'Failed to fetch')}const d=await r.json().catch(()=>({}));if(!r.ok){const m=d.error?(typeof d.error==='string'?d.error:(d.error.message||JSON.stringify(d.error))):('HTTP '+r.status);throw apiErr(r.status,m)}return d}
+async function jfetch(url,opt={},ms=0){let r;const ac=new AbortController();let to=null;if(ms)to=setTimeout(()=>ac.abort(),ms);try{r=await fetch(url,Object.assign({},opt,{signal:ac.signal}))}catch(e){clearTimeout(to);throw apiErr(0,ac.signal.aborted?'Timeout':'Failed to fetch')}clearTimeout(to);const d=await r.json().catch(()=>({}));if(!r.ok){const m=d.error?(typeof d.error==='string'?d.error:(d.error.message||JSON.stringify(d.error))):('HTTP '+r.status);throw apiErr(r.status,m)}return d}
 async function listModels(p){const key=cleanKey(S.ai[p].key);
  if(p==='gemini'){const d=await jfetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key));return (d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}
  if(p==='groq'){const d=await jfetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+key}});return (d.data||[]).map(m=>m.id).filter(id=>!/whisper|tts|guard|orpheus|playai|distil/i.test(id))}
@@ -317,18 +317,29 @@ function rankModels(p,ids){const sc=id=>{const s=id.toLowerCase();
  if(p==='groq'){const pref=['openai/gpt-oss-120b','llama-3.3-70b-versatile','moonshotai/kimi','qwen/qwen3','meta-llama/llama-4-maverick','meta-llama/llama-4-scout','openai/gpt-oss-20b','llama-3.1-8b-instant'];const i=pref.findIndex(x=>s.startsWith(x));return i<0?1:100-i}
  const pref=['deepseek','llama-3.3-70b','qwen','gemma','mistral','llama'];const i=pref.findIndex(x=>s.includes(x));return i<0?1:100-i};
  return ids.map(id=>[id,sc(id)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+const THINK={};
+const TMO=()=>(S.ai.timeout||45)*1000;
 async function rawCall(p,model,prompt,json){
  const key=cleanKey(S.ai[p].key);
  if(p==='gemini'){
-  const d=await jfetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model.replace(/^models\//,''))+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({temperature:.6},json?{responseMimeType:'application/json'}:{})})});
-  const t=(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(!t)throw apiErr(500,'Phản hồi rỗng'+(d.promptFeedback?.blockReason?' ('+d.promptFeedback.blockReason+')':''));return t;
+  const m=model.replace(/^models\//,''),url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(key);
+  const opts=[{thinkingBudget:0},{thinkingLevel:'minimal'},{thinkingLevel:'low'},null];
+  let i=THINK[m]??(S.ai.think&&S.ai.think[m]!=null?S.ai.think[m]:0);
+  for(;i<opts.length;i++){
+   const gc=Object.assign({temperature:.6},json?{responseMimeType:'application/json'}:{},opts[i]?{thinkingConfig:opts[i]}:{});
+   try{const d=await jfetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gc})},TMO());
+    THINK[m]=i;S.ai.think=S.ai.think||{};if(S.ai.think[m]!==i){S.ai.think[m]=i;save()}
+    const t=(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(!t)throw apiErr(500,'Phản hồi rỗng'+(d.promptFeedback?.blockReason?' ('+d.promptFeedback.blockReason+')':''));return t}
+   catch(e){if(e.status===400&&/think|budget|level/i.test(e.message)&&i<opts.length-1)continue;throw e}
+  }
  }
  const url=p==='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
- const mk=rf=>{const b={model,temperature:.6,messages:[{role:'system',content:'You are a helpful study assistant for a Vietnamese learner of English. Follow the output format exactly and reply in valid JSON when asked.'},{role:'user',content:prompt}]};if(rf)b.response_format={type:'json_object'};return JSON.stringify(b)};
+ const fast=p==='groq'&&/gpt-oss|qwen3/i.test(model);
+ const mk=(rf,re)=>{const b={model,temperature:.6,messages:[{role:'system',content:'You are a helpful study assistant for a Vietnamese learner of English. Follow the output format exactly and reply in valid JSON when asked.'},{role:'user',content:prompt}]};if(rf)b.response_format={type:'json_object'};if(re)b.reasoning_effort=/qwen3/i.test(model)?'none':'low';return JSON.stringify(b)};
  const hd={'Content-Type':'application/json','Authorization':'Bearer '+key};
- let d;try{d=await jfetch(url,{method:'POST',headers:hd,body:mk(json&&p==='groq')})}
- catch(e){if(json&&p==='groq'&&e.status===400&&/json|response_format/i.test(e.message))d=await jfetch(url,{method:'POST',headers:hd,body:mk(false)});else throw e}
+ let d,rf=json&&p==='groq',re=fast;
+ for(let k=0;k<3;k++){try{d=await jfetch(url,{method:'POST',headers:hd,body:mk(rf,re)},TMO());break}
+  catch(e){if(e.status===400&&re&&/reasoning/i.test(e.message)){re=false;continue}if(e.status===400&&rf&&/json|response_format/i.test(e.message)){rf=false;continue}throw e}}
  const t=d.choices?.[0]?.message?.content;if(!t)throw apiErr(500,'Phản hồi rỗng');return t;
 }
 const modelBad=e=>e.status===404||/not found|not supported|does not exist|decommission|no endpoints|model_not_found|limit: 0|invalid model/i.test(e.message);
@@ -342,7 +353,8 @@ async function callOne(p,prompt,json){
   throw e}
 }
 function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
- if(s===0||/Failed to fetch|NetworkError|Load failed/i.test(m))why='không kết nối được (kiểm tra mạng/VPN/trình chặn quảng cáo; nếu đang mở file trực tiếp trên máy, hãy mở bằng link web)';
+ if(/^Timeout$/.test(m))why='phản hồi quá lâu (quá '+(S.ai.timeout||45)+' giây), đã chuyển sang AI khác';
+ else if(s===0||/Failed to fetch|NetworkError|Load failed/i.test(m))why='không kết nối được (kiểm tra mạng/VPN/trình chặn quảng cáo; nếu đang mở file trực tiếp trên máy, hãy mở bằng link web)';
  else if(s===401||/API key not valid|invalid api key|invalid_api_key|API_KEY_INVALID|unauthorized|No auth/i.test(m))why='key sai hoặc dán thiếu, lấy key mới rồi dán lại';
  else if(s===429||/quota|rate limit|RESOURCE_EXHAUSTED/i.test(m))why=/limit: 0/.test(m)?'tài khoản này chưa có lượt miễn phí cho model đó, thử bấm Tải model chọn model khác':'hết lượt miễn phí tạm thời, đợi khoảng 1 phút rồi thử lại';
  else if(s===403)why='key không có quyền dùng API này (thử tạo key mới trong project khác)';
@@ -356,7 +368,7 @@ async function ask(prompt,json=true){
  for(const p of list){try{const t=await callOne(p,prompt,json);lastErr='';return {data:json?parseJSON(t):t,by:PROV[p].name}}catch(e){errs.push(viErr(p,e))}}
  lastErr=errs.join('\n');const er=new Error('AI chưa trả lời được:\n'+lastErr);er.long=true;throw er;
 }
-async function busy(btn,label,fn){const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span> '+label;try{await fn();if(btn.id)petals(btn)}catch(e){toast(e.message);console.warn(e)}finally{if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}}}
+async function busy(btn,label,fn){const old=btn.innerHTML;btn.disabled=true;const t0=Date.now();const upd=()=>{if(btn.isConnected)btn.innerHTML='<span class="spin"></span> '+label+' '+Math.round((Date.now()-t0)/1000)+'s'};upd();const iv=setInterval(upd,1000);try{await fn();if(btn.id)petals(btn)}catch(e){toast(e.message);console.warn(e)}finally{clearInterval(iv);if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}}}
 const aiBtn=(id,label,cls='pri')=>`<button class="${cls}" id="${id}" type="button">${I.spark} ${label}</button>`;
 
 /* ---------- shell ---------- */
@@ -1166,7 +1178,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- Cài đặt ---------- */
 function renderSettings(){
  $('#cai-dat').innerHTML=`<span class="kick">làm một lần, dùng dài dài</span><h1>Cài đặt AI</h1><div class="gap" style="margin:-10px 0 18px"><button class="pri" type="button" id="testAllB">🔍 Kiểm tra tất cả AI</button>${lastErr?`<span class="muted">Lỗi gần nhất được ghi bên dưới</span>`:''}</div>${lastErr?`<div class="exp" style="background:var(--hots);white-space:pre-line;margin-bottom:18px"><b>Lỗi gần nhất:</b>
-${esc(lastErr)}</div>`:''}<p class="sub">Làm 1 lần, mất khoảng 2 phút. Tất cả đều <b>miễn phí, không cần thẻ</b>. Nên cài ít nhất 2 con: con đầu hết lượt hoặc lỗi thì app tự chuyển sang con tiếp theo. Key chỉ lưu trong trình duyệt này.</p>
+${esc(lastErr)}</div>`:''}<div class="exp s" style="margin-bottom:18px">⚡ <b>Mẹo cho nhanh:</b> để <b>Groq</b> ở vị trí số 1 (bấm ↑ Ưu tiên). Groq trả lời thường chỉ 1–3 giây, Gemini chậm hơn nhưng viết tiếng Việt kỹ hơn. AI nào quá <select id="tmo" style="width:auto;display:inline-block;padding:4px 8px;min-height:0">${[20,30,45,60,90].map(x=>`<option value="${x}" ${(S.ai.timeout||45)==x?'selected':''}>${x}</option>`).join('')}</select> giây không trả lời sẽ tự chuyển sang AI tiếp theo.</div><p class="sub">Làm 1 lần, mất khoảng 2 phút. Tất cả đều <b>miễn phí, không cần thẻ</b>. Nên cài ít nhất 2 con: con đầu hết lượt hoặc lỗi thì app tự chuyển sang con tiếp theo. Key chỉ lưu trong trình duyệt này.</p>
  <div class="g2"><div>${S.ai.order.map((p,i)=>{const c=S.ai[p],P=PROV[p],ok=cleanKey(c.key)&&(c.model||p==='openrouter');return `<div class="prov" data-p="${p}">
   <div class="hd"><span class="lg" style="background:${P.color}">${i+1}</span><div class="grow"><h3>${P.name}</h3><span class="st ${ok?'ok':'muted'}" style="font-size:13px;font-weight:700">${ok?'● Đã cài':'○ Chưa cài'}${i===0?' · dùng đầu tiên':''}</span></div>
    <a class="btn sm pri" href="${P.link}" target="_blank" rel="noopener">🔑 Lấy key ↗</a></div>
@@ -1281,6 +1293,7 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.id==='topic'){S.draft.topic=el.value;save()}
  if(el.id==='mf'){mFilter=el.value;renderMistakes()}
  if(el.id==='p2g'){p2Group=el.value;renderP2()}
+ if(el.id==='tmo'){S.ai.timeout=+el.value;save()}
  if(el.id==='tgt'){S.ielts.target=+el.value;save();renderIelts()}
  if(el.id==='wT'){S.ielts.write.task=el.value;save();wwc()}
  if(el.id==='imp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);const keep=S.ai;S=hydrate(d);
