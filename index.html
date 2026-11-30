@@ -282,14 +282,14 @@ const defaults=()=>({v:4,
  name:ME?ME.name:'',
  profile:ME?ME.profile:'',
  exams:ME?ME.exams.map(e=>Object.assign({id:uid(),date:'',note:''},e)):[],
- tasks:{},plan:null,mistakes:[],drills:[],activity:[],mocks:[],convo:null,vocab:{custom:[],stats:{},n:10,mode:'mix',src:'all'},
+ tasks:{},plan:null,mistakes:[],drills:[],activity:[],mocks:[],convo:null,book:[],lr:[],vocab:{custom:[],stats:{},n:10,mode:'mix',src:'all'},
  draft:{topic:'Ngẫu nhiên',source:'',translation:'',result:null},
  ielts:{target:7.5,tests:[],persona:FC?FC.persona.join('\n'):'',fc:{p1:{},p2:{},p3:{}},sel:{p1:'',p2:'',p3:''},write:{task:'Task 2',prompt:'',essay:'',result:null}},
  ai:{timeout:25,race:true,order:['groq','gemini','openrouter'],gemini:{key:'',model:PROV.gemini.def},groq:{key:'',model:PROV.groq.def},openrouter:{key:'',model:''}}
 });
 let S,canStore=true;
 function hydrate(d){const D=defaults();const s=Object.assign(D,d||{});s.ielts=Object.assign(defaults().ielts,(d&&d.ielts)||{});s.ielts.fc=Object.assign({p1:{},p2:{},p3:{}},s.ielts.fc||{});s.ielts.sel=Object.assign({p1:'',p2:'',p3:''},s.ielts.sel||{});
- s.ai=Object.assign(defaults().ai,(d&&d.ai)||{});s.activity=s.activity||[];s.mocks=s.mocks||[];s.vocab=Object.assign(defaults().vocab,s.vocab||{});if(s.name==null)s.name='';if(!s.ielts.persona&&FC)s.ielts.persona=FC.persona.join('\n');return s}
+ s.ai=Object.assign(defaults().ai,(d&&d.ai)||{});s.activity=s.activity||[];s.mocks=s.mocks||[];s.book=s.book||[];s.lr=s.lr||[];if(!s.draft.mode)s.draft.mode='ai';s.vocab=Object.assign(defaults().vocab,s.vocab||{});if(s.name==null)s.name='';if(!s.ielts.persona&&FC)s.ielts.persona=FC.persona.join('\n');return s}
 try{const raw=localStorage.getItem(KEY);S=hydrate(raw?JSON.parse(raw):null)}catch(e){canStore=false;S=defaults()}
 for(const k of Object.keys(S.tasks))if(daysTo(k)<-60)delete S.tasks[k];
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu trên trình duyệt này')}},250)};
@@ -318,8 +318,8 @@ function rankModels(p,ids){const sc=id=>{const s=id.toLowerCase();
  const pref=['deepseek','llama-3.3-70b','qwen','gemma','mistral','llama'];const i=pref.findIndex(x=>s.includes(x));return i<0?1:100-i};
  return ids.map(id=>[id,sc(id)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 const THINK={};
-const TMO=()=>(S.ai.timeout||25)*1000;
-async function rawCall(p,model,prompt,json){
+let TMO_X=0;const TMO=()=>TMO_X||(S.ai.timeout||25)*1000;
+async function rawCall(p,model,prompt,json,xparts){
  const key=cleanKey(S.ai[p].key);
  if(p==='gemini'){
   const m=model.replace(/^models\//,''),url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(key);
@@ -327,7 +327,7 @@ async function rawCall(p,model,prompt,json){
   let i=THINK[m]??(S.ai.think&&S.ai.think[m]!=null?S.ai.think[m]:0);
   for(;i<opts.length;i++){
    const gc=Object.assign({temperature:.6},json?{responseMimeType:'application/json'}:{},opts[i]?{thinkingConfig:opts[i]}:{});
-   try{const d=await jfetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:gc})},TMO());
+   try{const d=await jfetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(xparts||[])]}],generationConfig:gc})},TMO());
     THINK[m]=i;S.ai.think=S.ai.think||{};if(S.ai.think[m]!==i){S.ai.think[m]=i;save()}
     const t=(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(!t)throw apiErr(500,'Phản hồi rỗng'+(d.promptFeedback?.blockReason?' ('+d.promptFeedback.blockReason+')':''));return t}
    catch(e){if(e.status===400&&/think|budget|level/i.test(e.message)&&i<opts.length-1)continue;throw e}
@@ -343,13 +343,13 @@ async function rawCall(p,model,prompt,json){
  const t=d.choices?.[0]?.message?.content;if(!t)throw apiErr(500,'Phản hồi rỗng');return t;
 }
 const modelBad=e=>e.status===404||/not found|not supported|does not exist|decommission|no endpoints|model_not_found|limit: 0|invalid model/i.test(e.message);
-async function callOne(p,prompt,json){
+async function callOne(p,prompt,json,xparts){
  const c=S.ai[p];let model=(c.model||'').trim();
  if(!model){const ids=rankModels(p,await listModels(p));if(!ids.length)throw apiErr(404,'Không tìm thấy model miễn phí');model=c.model=ids[0];save()}
- try{return await rawCall(p,model,prompt,json)}
+ try{return await rawCall(p,model,prompt,json,xparts)}
  catch(e){if(!modelBad(e))throw e;
   let ids=[];try{ids=rankModels(p,await listModels(p)).filter(x=>x!==model)}catch(_){throw e}
-  for(const m of ids.slice(0,2)){try{const t=await rawCall(p,m,prompt,json);c.model=m;save();toast(PROV[p].short+': tự chuyển sang model '+m);return t}catch(e2){if(!modelBad(e2))throw e2}}
+  for(const m of ids.slice(0,2)){try{const t=await rawCall(p,m,prompt,json,xparts);c.model=m;save();toast(PROV[p].short+': tự chuyển sang model '+m);return t}catch(e2){if(!modelBad(e2))throw e2}}
   throw e}
 }
 function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
@@ -361,7 +361,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v5.2';
+let lastErr='';const APPV='v5.3';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -372,6 +372,24 @@ async function ask(prompt,json=true){
  else for(const p of list){try{const r=await tryProv(p,prompt,json);lastErr='';return r}catch(e){errs.push(viErr(p,e))}}
  lastErr=errs.join('\n');const er=new Error('AI chưa trả lời được:\n'+lastErr);er.long=true;throw er;
 }
+const norm=s=>String(s||'').toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function b64urlDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))}
+function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)})}
+async function shrinkImg(f){if(!/^image\//.test(f.type)||f.size<700000)return {mime:f.type||'image/jpeg',data:await fileB64(f)};
+ const url=URL.createObjectURL(f);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const k=Math.min(1,2000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return {mime:'image/jpeg',data:c.toDataURL('image/jpeg',.85).split(',')[1]}}finally{URL.revokeObjectURL(url)}}
+async function askFiles(prompt,files){if(!cleanKey(S.ai.gemini.key))throw new Error('Đọc ảnh/PDF cần key Google Gemini (miễn phí). Vào Cài đặt AI để thêm nhé.');
+ const parts=[];for(const f of files){if(f.size>18e6)throw new Error('File "'+f.name+'" quá lớn (tối đa ~18MB)');const x=await shrinkImg(f);parts.push({inline_data:{mime_type:x.mime,data:x.data}})}
+ TMO_X=120000;const t0=Date.now();try{const t=await callOne('gemini',prompt,true,parts);return {data:parseJSON(t),by:'Google Gemini',ms:Date.now()-t0}}catch(e){throw new Error(viErr('gemini',e))}finally{TMO_X=0}}
+function mergeExams(list){let up=0,add=0;for(const it of list){if(!it||!it.name)continue;const keys=(Array.isArray(it.match)&&it.match.length?it.match:[it.name]).map(norm).filter(Boolean);
+  let ex=S.exams.find(e=>keys.some(k=>norm(e.name).includes(k)||k.includes(norm(e.name))));
+  if(ex){if(it.date)ex.date=it.date;up++}else{ex={id:uid(),name:String(it.name),type:it.type||'thi',date:it.date||'',note:''};S.exams.push(ex);add++}
+  const info=[it.time,it.room].filter(Boolean).join(' · ');if(info){const rest=(ex.note||'').split('\n').filter(l=>!l.startsWith('🕒')).join('\n');ex.note='🕒 '+info+(rest?'\n'+rest:'')}}
+ save();return {up,add}}
+let pendingImp=null;
+function askImport(list,src){pendingImp=list.filter(x=>x&&x.name);if(!pendingImp.length){toast('Không tìm thấy môn thi nào');return}
+ $('#ov').classList.add('on');$('#flash').innerHTML=`<span class="kick">nhập lịch thi</span><h2>Thêm ${pendingImp.length} lịch thi vào app?</h2><p class="muted">${esc(src||'')} Môn trùng tên sẽ được cập nhật ngày, môn mới sẽ được thêm vào.</p>
+ <ul class="list">${pendingImp.map(x=>`<li><span class="grow"><b>${esc(x.name)}</b><br><span class="muted">${x.date?fmtD(x.date):'chưa có ngày'}${x.time?' · '+esc(x.time):''}${x.room?' · '+esc(x.room):''}</span></span></li>`).join('')}</ul>
+ <div class="gap mt2"><button class="pri" type="button" data-act="imp-ok">Nhập vào lịch</button><button class="ghost" type="button" data-act="imp-no">Hủy</button></div>`}
 async function busy(btn,label,fn){const old=btn.innerHTML;btn.disabled=true;const t0=Date.now();const upd=()=>{if(btn.isConnected)btn.innerHTML='<span class="spin"></span> '+label+' '+Math.round((Date.now()-t0)/1000)+'s'};upd();const iv=setInterval(upd,1000);try{await fn();if(btn.id)petals(btn)}catch(e){toast(e.message);console.warn(e)}finally{clearInterval(iv);if(btn.isConnected){btn.disabled=false;btn.innerHTML=old}}}
 const aiBtn=(id,label,cls='pri')=>`<button class="${cls}" id="${id}" type="button">${I.spark} ${label}</button>`;
 
@@ -505,24 +523,66 @@ function renderExams(){
   <div class="act gap">${pillFor(e)}<button class="x" data-act="delexam" aria-label="Xóa mục">×</button></div>
   <textarea data-f="note" placeholder="Ghi chú: phạm vi ôn, hình thức thi, phòng thi…" aria-label="Ghi chú">${esc(e.note)}</textarea>
  </div>`).join('')||'<p class="empty">Chưa có mục nào.</p>'}
- <button class="pri mt" data-act="addexam" type="button">+ Thêm môn / deadline</button></div>`;
+ <button class="pri mt" data-act="addexam" type="button">+ Thêm môn / deadline</button></div>
+ <div class="card tape t2 mt2"><span class="kick">nhập lịch nhanh</span><h2 style="margin-top:4px">Có lịch thi của trường rồi?</h2><p class="muted" style="margin-top:0">Tải ảnh chụp hoặc file PDF lịch thi, hoặc dán chữ copy từ lịch. AI sẽ lọc ra các môn của bạn và điền ngày giờ.</p>
+  <div class="row"><div><label for="impWho">Lớp / khóa / ngành của bạn</label><input id="impWho" value="${esc(S.impWho||'')}" placeholder="vd: K14, ngành Quản trị kinh doanh"></div><div><label for="impFile">Ảnh hoặc PDF lịch thi</label><input type="file" id="impFile" accept="image/*,application/pdf" multiple></div></div>
+  <label class="mt" for="impText">…hoặc dán chữ</label><textarea id="impText" style="min-height:90px" placeholder="Dán nội dung lịch thi vào đây"></textarea>
+  <div class="gap mt">${aiBtn('impB','AI đọc lịch thi')}<span class="muted">Đọc ảnh/PDF cần key Gemini.</span></div></div>`;
 }
 
+async function importSchedule(btn){const files=[...($('#impFile').files||[])],txt=$('#impText').value.trim(),who=$('#impWho').value.trim();
+ if(!files.length&&!txt){toast('Chọn file hoặc dán chữ lịch thi trước nhé');return}
+ if(!files.length&&/^\s*[\[{]/.test(txt)){try{const d=JSON.parse(txt);askImport(Array.isArray(d)?d:d.exams||[],'Từ mã lịch thi.');return}catch(e){}}
+ await busy(btn,'AI đang đọc lịch…',async()=>{const y=new Date().getFullYear();
+  const prompt=`Đây là lịch thi của một trường đại học Việt Nam. Hãy lọc ra CHỈ các môn thi của: "${who||'(không rõ, lấy tất cả)'}". Với mỗi môn trả về tên môn, ngày thi (định dạng YYYY-MM-DD; nếu thiếu năm thì dùng ${y} hoặc ${y+1} cho hợp lý), giờ/ca thi, phòng thi (nếu có). Không bịa thông tin không có trong lịch.
+${txt?'NỘI DUNG LỊCH:\n'+txt:''}
+Chỉ trả về JSON: {"exams":[{"name":"tên môn","date":"2026-12-07","time":"15g00 (Ca 4)","room":"Phòng ..."}]}`;
+  const r=files.length?await askFiles(prompt,files):await ask(prompt);askImport((r.data.exams||[]).filter(x=>x.name),'AI đọc từ lịch của bạn, kiểm tra lại trước khi nhập nhé.')})}
 /* ---------- Luyện dịch ---------- */
 const TOPICS=['Ngẫu nhiên','Giáo dục','Văn hóa – xã hội','Kinh tế – kinh doanh','Môi trường','Du lịch','Ngôn ngữ & dạy học','Khoa học – công nghệ'];
+function bookParas(text){let ps=String(text||'').split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);
+ if(ps.length<=1&&words(text)>160){const ss=String(text).replace(/\s+/g,' ').match(/[^.!?…]+[.!?…]+["”’)]*\s*|[^.!?…]+$/g)||[text];ps=[];let cur='';for(const x of ss){if(words(cur+x)>120&&cur){ps.push(cur.trim());cur=''}cur+=x}if(cur.trim())ps.push(cur.trim())}
+ const out=[];for(const x of ps){if(out.length&&words(out[out.length-1])<25)out[out.length-1]+=' '+x;else out.push(x)}return out}
+let bkSel='';
 function renderDrill(){
- const d=S.draft;
- $('#luyen-dich').innerHTML=`<span class="kick">từng câu một, chậm mà chắc</span><h1>Phòng luyện dịch Việt → Anh</h1><p class="sub">AI ra đề kiểu đề thi (5–7 dòng), bạn dịch, AI chấm và sửa từng câu. Có thể dán đoạn trong giáo trình vào ô đề.</p>
- <div class="g2e">
-  <div class="card tape"><div class="row"><div><label for="topic">Chủ đề</label><select id="topic">${TOPICS.map(t=>`<option ${d.topic===t?'selected':''}>${t}</option>`).join('')}</select></div>${aiBtn('genB','AI ra đề','')}</div>
-   <label class="mt" for="src">Đoạn tiếng Việt</label><textarea id="src" style="min-height:230px" placeholder="Dán đoạn văn hoặc bấm AI ra đề…">${esc(d.source)}</textarea></div>
+ const d=S.draft,mode=d.mode||'ai',bk=S.book.find(x=>x.id===bkSel)||S.book.find(x=>x.id===d.ref?.lesson)||S.book[0];if(bk)bkSel=bk.id;
+ const paras=bk?bookParas(bk.text):[];
+ const left=mode==='ai'?`<div class="card tape"><div class="row"><div><label for="topic">Chủ đề</label><select id="topic">${TOPICS.map(t=>`<option ${d.topic===t?'selected':''}>${t}</option>`).join('')}</select></div>${aiBtn('genB','AI ra đề','')}</div>
+   <label class="mt" for="src">Đoạn tiếng Việt</label><textarea id="src" style="min-height:230px" placeholder="Dán đoạn văn hoặc bấm AI ra đề…">${esc(d.source)}</textarea></div>`
+ :`<div class="card tape">${S.book.length?`<div class="row"><div><label for="bkPick">Bài trong sách</label><select id="bkPick">${S.book.map((b,i)=>`<option value="${b.id}" ${bk&&b.id===bk.id?'selected':''}>${i+1}. ${esc(b.title)}</option>`).join('')}</select></div><button class="sm" type="button" data-act="bk-rand">🎲 Đoạn ngẫu nhiên</button></div>
+   <div class="gap mt">${paras.map((t,i)=>{const sc=bk.scores&&bk.scores[i];const on=d.ref&&d.ref.lesson===bk.id&&d.ref.para===i;return `<button type="button" class="sm ${on?'pri':''}" data-act="bk-para" data-i="${i}" title="${esc(t.slice(0,80))}">Đoạn ${i+1}${sc!=null?` <span class="pill sage" style="padding:1px 7px">${esc(sc)}</span>`:''}</button>`}).join('')}<button type="button" class="sm ghost" data-act="bk-all">Cả bài</button></div>
+   <label class="mt" for="src">Đoạn cần dịch</label><textarea id="src" style="min-height:200px" placeholder="Chọn một đoạn ở trên…">${esc(d.source)}</textarea>
+   <div class="gap mt"><button class="sm ghost" type="button" data-act="bk-edit">✏️ Sửa bài này</button><button class="sm ghost" type="button" data-act="bk-del">Xóa bài</button></div>`
+   :`<div class="empty">${emptyArt}Chưa có bài nào trong sách. Thêm bài ở khung bên dưới: dán chữ hoặc chụp ảnh trang sách.</div>`}</div>`;
+ $('#luyen-dich').innerHTML=`<span class="kick">từng câu một, chậm mà chắc</span><h1>Phòng luyện dịch Việt → Anh</h1><p class="sub">Luyện với đề do AI ra, hoặc với chính các bài trong sách giáo trình của bạn. Dịch xong, AI chấm và sửa từng câu.</p>
+ <div class="seg" style="margin-bottom:18px">${[['ai','✨ Đề AI ra'],['book','📖 Bài trong sách']].map(([k,l])=>`<button type="button" class="${mode===k?'on':''}" data-act="dr-mode" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="g2e">${left}
   <div class="card"><label for="trans">Bản dịch của bạn</label><textarea id="trans" style="min-height:290px" placeholder="Gõ bản dịch tiếng Anh ở đây…">${esc(d.translation)}</textarea>
    <div class="gap mt"><span class="muted grow" id="wc"></span>${aiBtn('gradeB','Chấm bài')}</div></div>
  </div>
+ ${mode==='book'?bookAddHTML():''}
  <div id="resBox">${resHTML(d.result)}</div>
  ${S.drills.length?`<div class="card mt2"><h2>Lịch sử luyện</h2><ul class="list">${S.drills.slice(0,12).map(x=>`<li><span class="grow"><b>${esc(x.topic)}</b> <span class="muted">· ${fmtD(x.date)}</span><br><span class="muted">${esc(String(x.source).slice(0,90))}…</span></span><span class="pill">${esc(x.result?.score??'–')}/10</span><button class="sm" data-act="loaddrill" data-id="${x.id}" type="button">Mở</button></li>`).join('')}</ul></div>`:''}`;
  wc();
 }
+let bkEdit=null;
+function bookAddHTML(){const ed=bkEdit&&S.book.find(x=>x.id===bkEdit);
+ return `<details class="card mt2" ${ed||!S.book.length?'open':''} id="bkBox"><summary style="cursor:pointer;font-weight:800;font-size:17px">${ed?'✏️ Sửa bài: '+esc(ed.title):'＋ Thêm bài vào sách'}</summary>
+  <div class="g2e mt"><div><label for="bkTitle">Tên bài</label><input id="bkTitle" value="${esc(ed?ed.title:'')}" placeholder="vd: Bài 12 – Về việc dạy tiếng mẹ đẻ">
+   <label class="mt" for="bkText">Nội dung tiếng Việt (mỗi đoạn cách nhau 1 dòng trống)</label><textarea id="bkText" style="min-height:200px" placeholder="Dán nội dung bài…">${esc(ed?ed.text:'')}</textarea></div>
+  <div><label for="bkFiles">…hoặc chụp/tải ảnh trang sách (nhiều ảnh được)</label><input type="file" id="bkFiles" accept="image/*,application/pdf" multiple>
+   <p class="muted">AI (Gemini) đọc chữ trong ảnh rồi điền vào ô bên trái để bạn kiểm tra lại. Ảnh chụp thẳng, đủ sáng thì đọc chuẩn hơn.</p>
+   <div class="gap">${aiBtn('bkOcrB','Đọc chữ từ ảnh','')}</div>
+   <div class="gap mt2"><button class="pri" type="button" id="bkAddB">${ed?'Lưu thay đổi':'Lưu bài vào sách'}</button>${ed?'<button class="ghost" type="button" data-act="bk-cancel">Hủy sửa</button>':''}</div>
+   <div class="gap mt2" style="border-top:1px dashed var(--line);padding-top:14px"><button class="sm" type="button" data-act="bk-export" ${S.book.length?'':'disabled'}>⬇ Xuất sách</button><label class="btn sm" style="margin:0;color:var(--ink);font-size:14px;font-weight:600">⬆ Nhập sách<input type="file" id="bkImp" accept=".json" hidden></label><span class="muted">Dùng để chuyển sách sang máy khác.</span></div></div></div></details>`}
+async function bookOcr(btn){const files=[...($('#bkFiles').files||[])];if(!files.length){toast('Chọn ảnh trang sách trước nhé');return}
+ await busy(btn,'AI đang đọc ảnh…',async()=>{const r=await askFiles(`Đây là ảnh chụp (theo thứ tự) các trang trong giáo trình dịch Việt–Anh. Hãy chép lại CHÍNH XÁC phần bài đọc tiếng Việt cần dịch, đúng chính tả và dấu, giữ đúng thứ tự. Mỗi đoạn văn cách nhau bằng một dòng trống. Bỏ số trang, header/footer, phần từ vựng, chú thích và bài tập. Nếu thấy tên bài thì ghi vào "title".
+Chỉ trả về JSON: {"title":"tên bài hoặc rỗng","text":"nội dung"}`,files);
+  const t=$('#bkTitle'),x=$('#bkText');if(r.data.title&&!t.value.trim())t.value=r.data.title;x.value=(x.value.trim()?x.value.trim()+'\n\n':'')+String(r.data.text||'').trim();toast('Đã đọc xong, kiểm tra lại chữ rồi bấm Lưu nhé')})}
+async function bookAdd(btn){const title=$('#bkTitle').value.trim(),text=$('#bkText').value.trim();if(!text){toast('Chưa có nội dung bài');return}
+ if(bkEdit){const b=S.book.find(x=>x.id===bkEdit);if(b){b.title=title||b.title;b.text=text;b.scores={}}bkEdit=null}
+ else{const b={id:uid(),title:title||'Bài '+(S.book.length+1),text,scores:{}};S.book.push(b);bkSel=b.id}
+ save();renderDrill();toast('Đã lưu vào sách 📖')}
 function wc(){const el=$('#wc');if(el)el.textContent=words($('#trans').value)+' từ'}
 function resHTML(r){if(!r)return '';
  return `<div class="card mt2 res"><div class="gap" style="gap:24px;align-items:center"><div class="score">${esc(r.score)}<small>/10</small></div><div class="grow"><h2 style="margin:0 0 4px">Nhận xét chung</h2><p style="margin:0">${esc(r.overall)}</p></div></div>
@@ -547,9 +607,9 @@ async function grade(btn){
 ĐOẠN GỐC (tiếng Việt):\n${src}\n\nBẢN DỊCH CỦA SINH VIÊN:\n${tr}\n
 Yêu cầu: tách đoạn gốc thành từng câu, ghép với phần dịch tương ứng; chỉ ra lỗi (nghĩa, ngữ pháp, từ vựng, văn phong, bỏ sót); đưa bản dịch gợi ý tự nhiên. Nhận xét bằng tiếng Việt, ngắn gọn. Chấm thang 10 (cho phép .5). Thêm 3–6 cụm từ đáng học.
 Chỉ trả về JSON: {"score":7.5,"overall":"nhận xét chung","sentences":[{"source":"câu gốc","yours":"phần sinh viên dịch","better":"bản dịch gợi ý","note":"nhận xét lỗi"}],"phrases":[{"vi":"cụm tiếng Việt","en":"cách dịch hay"}]}`);
-  const res=Object.assign({},r.data,{by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'});S.draft.source=src;S.draft.translation=tr;S.draft.result=res;
-  S.drills.unshift({id:uid(),date:today(),topic:$('#topic').value,source:src,translation:tr,result:res});S.drills=S.drills.slice(0,30);mark();save();
-  $('#resBox').innerHTML=resHTML(res);$('#resBox').scrollIntoView({behavior:'smooth',block:'start'});
+  const res=Object.assign({},r.data,{by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'});const ref=S.draft.ref;if(S.draft.mode==='book'&&ref&&ref.para!=null){const b=S.book.find(x=>x.id===ref.lesson);if(b&&bookParas(b.text)[ref.para]===src){b.scores=b.scores||{};const sc=+r.data.score;if(!isNaN(sc))b.scores[ref.para]=Math.max(sc,+b.scores[ref.para]||0)}}S.draft.source=src;S.draft.translation=tr;S.draft.result=res;
+  S.drills.unshift({id:uid(),date:today(),topic:S.draft.mode==='book'?(S.book.find(x=>x.id===S.draft.ref?.lesson)?.title||'Bài trong sách'):$('#topic').value,source:src,translation:tr,result:res});S.drills=S.drills.slice(0,30);mark();save();
+  if(S.draft.mode==='book')renderDrill();else $('#resBox').innerHTML=resHTML(res);$('#resBox').scrollIntoView({behavior:'smooth',block:'start'});
  });
 }
 
@@ -620,9 +680,9 @@ function tState(part,key){const f=S.ielts.fc[part];return f[key]||(f[key]={ans:[
 function renderIelts(){
  const I2=S.ielts,exam=S.exams.find(e=>/ielts/i.test(e.name)&&e.date);
  $('#ielts').innerHTML=`<span class="kick">road to 7.5</span><h1>Góc IELTS · mục tiêu ${I2.target}</h1><p class="sub">Thi thử Speaking như thật, trò chuyện với AI, luyện theo <b>forecast Q3/2026</b> (Part 1, 2, 3), chấm Writing và theo dõi điểm. ${exam?'Còn <b>'+daysTo(exam.date)+' ngày</b> tới ngày thi.':'Điền ngày thi IELTS ở tab Lịch thi để có đếm ngược.'}</p>
- <div class="seg" role="tablist">${[['thi-thu','🎙 Thi thử'],['phong-noi','💬 Phòng nói AI'],['speaking','Forecast'],['writing','Writing'],['tien-do','Tiến độ']].map(([k,l])=>`<button type="button" class="${ieTab===k?'on':''}" data-act="ietab" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="seg" role="tablist">${[['thi-thu','🎙 Thi thử'],['phong-noi','💬 Phòng nói AI'],['chua-de','📝 Chữa đề L/R'],['speaking','Forecast'],['writing','Writing'],['tien-do','Tiến độ']].map(([k,l])=>`<button type="button" class="${ieTab===k?'on':''}" data-act="ietab" data-k="${k}">${l}</button>`).join('')}</div>
  <div class="mt2" id="ieBody"></div>`;
- ({'thi-thu':renderMock,'phong-noi':renderConvo,speaking:renderSpeaking,writing:renderWriting,'tien-do':renderProgress})[ieTab]();
+ ({'chua-de':renderLR,'thi-thu':renderMock,'phong-noi':renderConvo,speaking:renderSpeaking,writing:renderWriting,'tien-do':renderProgress})[ieTab]();
 }
 function renderSpeaking(){
  const b=$('#ieBody');if(!FC){b.innerHTML='<p class="empty">Chưa có dữ liệu forecast.</p>';return}
@@ -891,6 +951,47 @@ function renderMockResult(){
   <div class="muted" style="margin-top:6px"><b>Bạn:</b> ${esc(it.a||'(không trả lời)')}</div>${x.comment?`<div class="exp">${esc(x.comment)}</div>`:''}${x.better?`<div class="exp s"><b>Nâng cấp:</b> ${esc(x.better)} ${sayBtn(x.better)}</div>`:''}</div>`}).join('')}</div>`;
 }
 
+/* ================= L/R REVIEW ================= */
+const ERRT=['Paraphrase / không nhận ra từ đồng nghĩa','Bẫy thông tin (distractor)','Nghe sót / đọc sót','Chính tả / số ít-số nhiều','Sai dạng từ / ngữ pháp','Quá số từ cho phép','Hiểu sai câu hỏi / yêu cầu','Không biết từ vựng','Thiếu thời gian / đoán bừa','Khác'];
+let LRD=null;
+function lrStats(){const by={},qt={};S.lr.forEach(t=>(t.items||[]).forEach(it=>{const e=it.errType||'Khác';by[e]=(by[e]||0)+1;const q=it.qtype||'Khác';qt[q]=(qt[q]||0)+1}));return {by:Object.entries(by).sort((a,b)=>b[1]-a[1]),qt:Object.entries(qt).sort((a,b)=>b[1]-a[1])}}
+function bars(arr,color){const mx=Math.max(1,...arr.map(x=>x[1]));return arr.slice(0,6).map(([k,v])=>`<div style="margin:8px 0"><div class="gap" style="font-size:14px"><span class="grow">${esc(k)}</span><b>${v}</b></div><div style="height:8px;border-radius:6px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:${color};border-radius:6px"></i></div></div>`).join('')}
+function renderLR(){const b=$('#ieBody'),st=lrStats(),last=S.lr.slice(0,8);
+ b.innerHTML=`<div class="g2"><div class="col"><div class="card tape"><span class="kick">làm bên web thầy, chữa bên này</span><h2 style="margin:4px 0 6px">Chữa đề Listening / Reading</h2>
+  <p class="muted" style="margin-top:0">Làm xong bài thi thử, mở trang xem đáp án, <b>chụp màn hình</b> những câu sai (hoặc cả trang) rồi tải lên đây. AI đọc ra câu sai, giải thích, phân loại lỗi và lưu vào Sổ câu sai.</p>
+  <div class="row"><div><label for="lrSkill">Kỹ năng</label><select id="lrSkill"><option>Listening</option><option>Reading</option></select></div><div><label for="lrScore">Số câu đúng (/40)</label><input id="lrScore" type="number" min="0" max="40" placeholder="vd 27"></div></div>
+  <label class="mt" for="lrName">Tên đề</label><input id="lrName" placeholder="vd: Cambridge 19 Test 2 / Simulation 05">
+  <label class="mt" for="lrFiles">Ảnh chụp trang đáp án (nhiều ảnh được)</label><input type="file" id="lrFiles" accept="image/*,application/pdf" multiple>
+  <label class="mt" for="lrText">Dán thêm (không bắt buộc): đoạn văn / transcript / câu hỏi và đáp án</label><textarea id="lrText" style="min-height:110px" placeholder="vd:\nQ14 - bạn chọn: B - đáp án: D\nQ21 - bạn điền: libary - đáp án: library\n(dán thêm đoạn transcript hoặc bài đọc liên quan để AI giải thích chính xác hơn)"></textarea>
+  <div class="gap mt">${aiBtn('lrB','AI chữa đề')}<span class="muted">Có ảnh thì cần key Gemini. Chỉ dán chữ thì AI nào cũng được.</span></div></div>
+  <div id="lrRes">${LRD?lrResHTML(LRD):''}</div></div>
+  <div class="col" style="align-self:start">
+   <div class="card"><h2>Lỗi hay gặp nhất</h2>${st.by.length?bars(st.by,'var(--hot)'):'<p class="muted">Chữa vài đề là sẽ thấy mình hay sai kiểu gì ở đây.</p>'}</div>
+   ${st.qt.length?`<div class="card"><h2>Dạng câu hay sai</h2>${bars(st.qt,'var(--m2)')}</div>`:''}
+   <div class="card"><h2>Đề đã chữa</h2>${last.length?`<ul class="list">${last.map((t,i)=>`<li><span class="grow"><b>${esc(t.name||t.skill)}</b><br><span class="muted">${esc(t.skill)} · ${fmtS(t.date)} · sai ${(t.items||[]).length} câu</span></span>${t.score!==''&&t.score!=null?`<span class="pill gold">${esc(t.score)}/40</span>`:''}<button class="sm" type="button" data-act="lr-open" data-i="${i}">Xem</button></li>`).join('')}</ul>`:`<div class="empty">${emptyArt}Chưa chữa đề nào.</div>`}</div>
+  </div></div>`;
+}
+function lrResHTML(t){return `<div class="card"><div class="gap"><h2 class="grow" style="margin:0">${esc(t.name||t.skill)} · ${(t.items||[]).length} câu sai</h2>${t.score!==''&&t.score!=null?`<span class="pill gold">${esc(t.score)}/40 → band ${toBand(t.score,t.skill==='Listening'?LB:RB)}</span>`:''}</div>
+ ${t.summary?`<div class="exp mt">${esc(t.summary)}</div>`:''}
+ ${(t.items||[]).map(it=>`<div class="qa"><div class="gap"><span class="pill">Câu ${esc(it.no||'?')}</span>${it.qtype?`<span class="pill grey">${esc(it.qtype)}</span>`:''}<span class="pill hot">${esc(it.errType||'Khác')}</span></div>
+  ${it.question?`<div class="q" style="margin-top:8px;font-weight:600">${esc(it.question)}</div>`:''}
+  <div class="mine">✗ Bạn: ${esc(it.mine||'(bỏ trống)')}</div><div class="right">✓ Đáp án: ${esc(it.correct)}</div>
+  ${it.explain?`<div class="exp">${esc(it.explain)}</div>`:''}${it.tip?`<div class="exp s">💡 ${esc(it.tip)}</div>`:''}</div>`).join('')}
+ <div class="by">${t.saved?'✓ Đã lưu các câu sai vào Sổ câu sai':''}${t.by?' · Chữa bởi '+esc(t.by):''}</div></div>`}
+async function lrGrade(btn){const files=[...($('#lrFiles').files||[])],txt=$('#lrText').value.trim(),skill=$('#lrSkill').value,score=$('#lrScore').value.trim(),name=$('#lrName').value.trim();
+ if(!files.length&&!txt){toast('Tải ảnh trang đáp án hoặc dán các câu sai trước nhé');return}
+ await busy(btn,'AI đang chữa…',async()=>{
+  const prompt=`Bạn là giáo viên IELTS ${skill} giàu kinh nghiệm. Học viên Việt Nam vừa làm một đề ${skill} thi thử và gửi ảnh chụp trang đáp án và/hoặc ghi chú bên dưới.
+Nhiệm vụ: tìm TẤT CẢ các câu học viên làm SAI hoặc bỏ trống (bỏ qua câu đúng). Với mỗi câu: số câu, dạng câu hỏi (vd: Multiple choice, True/False/Not Given, Matching headings, Form/Note completion, Map labelling, Sentence completion…), nội dung câu hỏi (ngắn gọn), đáp án của học viên, đáp án đúng, giải thích bằng tiếng Việt VÌ SAO đáp án đúng là đúng và học viên sai ở đâu (chỉ ra từ khóa/paraphrase nếu thấy trong ảnh hoặc ghi chú; nếu không có bài đọc/transcript thì nói rõ là cần xem lại đoạn nào, KHÔNG bịa nội dung bài), phân loại lỗi vào ĐÚNG MỘT nhóm trong danh sách: ${ERRT.join(' | ')}, và một mẹo ngắn để lần sau không sai.
+Cuối cùng viết "summary": 2-3 câu tiếng Việt nhận xét điểm yếu chính của bài này.
+${txt?'GHI CHÚ / NỘI DUNG HỌC VIÊN DÁN:\n'+txt:''}
+Chỉ trả về JSON: {"items":[{"no":"14","qtype":"","question":"","mine":"","correct":"","explain":"","errType":"","tip":""}],"summary":""}`;
+  const r=files.length?await askFiles(prompt,files):await ask(prompt);
+  const items=(r.data.items||[]).filter(x=>x&&(x.correct||x.question)).map(x=>Object.assign(x,{errType:ERRT.includes(x.errType)?x.errType:(ERRT.find(e=>norm(e).includes(norm(x.errType||'').slice(0,8)))||'Khác')}));
+  const t={id:uid(),date:today(),skill,name,score,items,summary:r.data.summary||'',by:r.by+' · '+(r.ms/1000).toFixed(1)+'s',saved:true};
+  const d=today();items.forEach(it=>S.mistakes.unshift({id:uid(),subject:'IELTS '+skill,question:`[${name||skill}] Câu ${it.no||'?'}${it.qtype?' ('+it.qtype+')':''}: ${it.question||''}`,mine:it.mine||'(bỏ trống)',correct:it.correct||'',translate:'',explain:[it.explain,it.tip?'💡 '+it.tip:'',it.errType?'Lỗi: '+it.errType:''].filter(Boolean).join('\n'),level:0,due:d,created:d}));
+  if(score!==''&&!isNaN(+score))S.ielts.tests.push({id:uid(),date:d,L:skill==='Listening'?score:'',R:skill==='Reading'?score:'',W:'',S:''});
+  S.lr.unshift(t);S.lr=S.lr.slice(0,60);LRD=t;mark();save();shell('ielts');renderLR();$('#lrRes').scrollIntoView({behavior:'smooth'});toast(`Đã lưu ${items.length} câu sai vào Sổ câu sai`)})}
 /* ================= CONVERSATION ROOM ================= */
 const SCN=[
  {id:'examiner',name:'Emma',role:'Giám khảo IELTS',title:'Trò chuyện kiểu Part 1',desc:'Giám khảo thân thiện hỏi từng câu Part 1 theo forecast, có hỏi vặn thêm.',color:'#e39aae',sys:()=>`You are Emma, a friendly IELTS Speaking examiner. Ask ONE Part 1 style question at a time, mostly from these forecast topics: ${shuffle(FC.p1).slice(0,6).map(t=>t.topic).join(', ')}. React briefly and naturally to each answer and sometimes ask a short follow-up (Why? Can you give an example?).`},
@@ -1138,8 +1239,9 @@ async function vGenAI(btn){const t=$('#vcTopic').value;
 /* ---------- module events ---------- */
 document.addEventListener('click',e=>{
  const tg=e.target.closest('button');
- if(tg&&tg.id){if(tg.id==='mkGradeB')return mkGrade(tg);if(tg.id==='cvSend')return cvSend();if(tg.id==='cvSumB')return cvSummary(tg);if(tg.id==='vcAddB')return vAddAI(tg);if(tg.id==='vcGenB')return vGenAI(tg)}
+ if(tg&&tg.id){if(tg.id==='mkGradeB')return mkGrade(tg);if(tg.id==='lrB')return lrGrade(tg);if(tg.id==='cvSend')return cvSend();if(tg.id==='cvSumB')return cvSummary(tg);if(tg.id==='vcAddB')return vAddAI(tg);if(tg.id==='vcGenB')return vGenAI(tg)}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='lr-open'){LRD=S.lr[+b.dataset.i];renderLR();$('#lrRes').scrollIntoView({behavior:'smooth'})}
  if(a==='mk-voice')speakP('Hello, I am Emma, your IELTS examiner today. Good luck!',.95);
  if(a==='mk-start'){if(!FC){toast('Chưa có dữ liệu forecast');return}MK=buildMock();mkGo()}
  if(a==='mk-next'){mkSaveAns();stopMic();clearInterval(mkTimer);try{speechSynthesis.cancel()}catch(e){}mkGo()}
@@ -1220,7 +1322,8 @@ async function testAll(btn){await busy(btn,'Đang kiểm tra…',async()=>{for(c
 
 /* ---------- Router & events ---------- */
 const VIEWS={'hom-nay':renderToday,'lich-thi':renderExams,'luyen-dich':renderDrill,'cau-sai':renderMistakes,'ielts':renderIelts,'tu-vung':renderVocab,'cai-dat':renderSettings};
-function route(){const h=location.hash.slice(1);const v=VIEWS[h]?h:'hom-nay';stopAll();try{speechSynthesis.cancel()}catch(e){}if(v!=='ielts')mkStopTimers();
+function route(){if(location.hash.startsWith('#nhap-lich=')){try{const d=JSON.parse(b64urlDec(location.hash.slice(11)));history.replaceState(null,'',location.pathname+'#lich-thi');setTimeout(()=>askImport(Array.isArray(d)?d:d.exams||[],'Từ đường link nhập lịch.'),300)}catch(e){toast('Link nhập lịch bị lỗi');history.replaceState(null,'',location.pathname+'#lich-thi')}}
+ const h=location.hash.slice(1);const v=VIEWS[h]?h:'hom-nay';stopAll();try{speechSynthesis.cancel()}catch(e){}if(v!=='ielts')mkStopTimers();
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===v));
  shell(v);VIEWS[v]();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
@@ -1237,7 +1340,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('click',e=>{
  const tg=e.target.closest('button');if(tg&&tg.id){const id=tg.id;
-  if(id==='testAllB')return testAll(tg);if(id==='planB')return makePlan(tg);if(id==='genB')return genDrill(tg);if(id==='gradeB')return grade(tg);
+  if(id==='testAllB')return testAll(tg);if(id==='impB')return importSchedule(tg);if(id==='bkOcrB')return bookOcr(tg);if(id==='bkAddB')return bookAdd(tg);if(id==='planB')return makePlan(tg);if(id==='genB')return genDrill(tg);if(id==='gradeB')return grade(tg);
   if(id==='spkB')return gradeP2(tg);if(id==='p13B')return gradeP13(tg,spPart);if(id==='wpB')return newWP(tg);if(id==='wrB')return gradeWrite(tg)}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,t=today();
  if(a==='tick'){const x=(S.tasks[t]||[]).find(x=>x.id===b.dataset.id);if(x){x.done=b.checked;if(x.done){mark();petals(b)}save();renderToday()}return}
@@ -1246,9 +1349,18 @@ document.addEventListener('click',e=>{
  if(a==='plan2tasks'){const arr=S.tasks[t]=S.tasks[t]||[];(S.plan.blocks||[]).forEach(bl=>arr.push({id:uid(),text:(bl.time?bl.time+' · ':'')+bl.task,done:false}));save();renderToday();toast('Đã thêm vào Việc hôm nay')}
  if(a==='addexam'){S.exams.push({id:uid(),name:'Môn mới',type:'thi',date:'',note:''});save();renderExams()}
  if(a==='delexam'){const id=b.closest('.exam').dataset.id;const ex=S.exams.find(x=>x.id===id);if(b.dataset.sure){S.exams=S.exams.filter(x=>x.id!==id);save();renderExams()}else{b.dataset.sure='1';b.textContent='Xóa?';toast('Bấm lần nữa để xóa "'+(ex?ex.name:'')+'"')}}
- if(a==='loaddrill'){const d=S.drills.find(x=>x.id===b.dataset.id);if(d){S.draft={topic:d.topic,source:d.source,translation:d.translation,result:d.result};save();renderDrill()}}
+ if(a==='loaddrill'){const d=S.drills.find(x=>x.id===b.dataset.id);if(d){S.draft=Object.assign({},S.draft,{source:d.source,translation:d.translation,result:d.result});save();renderDrill()}}
  if(a==='sent2m'){const s=S.draft.result.sentences[+b.dataset.i];S.mistakes.unshift({id:uid(),subject:'Dịch Việt–Anh',question:s.source,mine:s.yours,correct:s.better,translate:'',explain:s.note,level:0,due:t,created:t});save();shell('luyen-dich');b.textContent='Đã lưu ✓';b.disabled=true}
  if(a==='fix2m'){const f=S.ielts.write.result.fixes[+b.dataset.i];S.mistakes.unshift({id:uid(),subject:'IELTS',question:'Viết lại câu cho đúng/hay hơn:\n'+f.original,mine:f.original,correct:f.better,translate:'',explain:f.why,level:0,due:t,created:t});save();shell('ielts');b.textContent='Đã lưu ✓';b.disabled=true}
+ if(a==='imp-ok'&&pendingImp){const r=mergeExams(pendingImp);pendingImp=null;$('#ov').classList.remove('on');toast(`Đã cập nhật ${r.up} môn, thêm ${r.add} môn mới`);petals(null);if(location.hash==='#lich-thi')renderExams();else location.hash='lich-thi'}
+ if(a==='imp-no'){pendingImp=null;$('#ov').classList.remove('on')}
+ if(a==='dr-mode'){S.draft.mode=b.dataset.k;save();renderDrill()}
+ if(a==='bk-para'||a==='bk-rand'||a==='bk-all'){const bk=S.book.find(x=>x.id===bkSel);if(!bk)return;const ps=bookParas(bk.text);let i=a==='bk-rand'?Math.floor(Math.random()*ps.length):+b.dataset.i;
+  S.draft.source=a==='bk-all'?ps.join('\n\n'):ps[i];S.draft.ref={lesson:bk.id,para:a==='bk-all'?null:i};S.draft.translation='';S.draft.result=null;save();renderDrill()}
+ if(a==='bk-edit'){bkEdit=bkSel;renderDrill();$('#bkBox').scrollIntoView({behavior:'smooth'})}
+ if(a==='bk-cancel'){bkEdit=null;renderDrill()}
+ if(a==='bk-del'){if(b.dataset.sure){S.book=S.book.filter(x=>x.id!==bkSel);bkSel='';save();renderDrill()}else{b.dataset.sure='1';b.textContent='Chắc chưa? Bấm lần nữa'}}
+ if(a==='bk-export'){const blob=new Blob([JSON.stringify({book:S.book},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='sach-dich-'+t+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  if(a==='say')speak(b.dataset.t);
  if(a==='mochi'){const L=mochiLines();mi=(mi+1)%L.length;$('#mline').textContent=L[mi]}
  if(a==='explain'){const m=S.mistakes.find(x=>x.id===b.closest('.mist').dataset.id);if(m)explain(m,b)}
@@ -1283,6 +1395,7 @@ document.addEventListener('input',e=>{const el=e.target;
  const ex=el.closest('.exam');if(ex&&el.dataset.f){const o=S.exams.find(x=>x.id===ex.dataset.id);if(o){o[el.dataset.f]=el.value;save()}}
  if(el.id==='src'){S.draft.source=el.value;save()}if(el.id==='trans'){S.draft.translation=el.value;save();wc()}
  if(el.id==='prof'){S.profile=el.value;save()}
+ if(el.id==='impWho'){S.impWho=el.value;save()}
  if(el.id==='nm'){S.name=el.value.trim();save();shell('cai-dat')}
  if(el.id==='persona'){S.ielts.persona=el.value;save()}
  if(el.id==='tsc'){tState('p2',S.ielts.sel.p2).transcript=el.value;save();swc()}
@@ -1295,6 +1408,8 @@ document.addEventListener('input',e=>{const el=e.target;
 document.addEventListener('change',e=>{const el=e.target;
  if(el.closest('.exam')&&(el.dataset.f==='date'||el.dataset.f==='type'))renderExams();
  if(el.id==='topic'){S.draft.topic=el.value;save()}
+ if(el.id==='bkPick'){bkSel=el.value;renderDrill()}
+ if(el.id==='bkImp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);let n=0;for(const x of (d.book||[])){if(x&&x.text&&!S.book.some(y=>y.title===x.title&&y.text===x.text)){S.book.push({id:uid(),title:String(x.title||'Bài'),text:String(x.text),scores:x.scores||{}});n++}}save();renderDrill();toast('Đã nhập '+n+' bài')}catch(e){toast('File sách không hợp lệ')}};fr.readAsText(el.files[0])}
  if(el.id==='mf'){mFilter=el.value;renderMistakes()}
  if(el.id==='p2g'){p2Group=el.value;renderP2()}
  if(el.id==='race'){S.ai.race=el.checked;save()}
