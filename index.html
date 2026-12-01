@@ -164,6 +164,7 @@ a{color:var(--m)}
 .spin{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block}
 @media(prefers-reduced-motion:no-preference){.spin{animation:sp .7s linear infinite}}@keyframes sp{to{transform:rotate(360deg)}}
 .sent{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;background:var(--paper)}.sent.okline{border-color:#cfe0c9}.errbox{margin-top:10px;padding:10px 12px;border-left:3px solid var(--m2);background:var(--paper2);border-radius:0 12px 12px 0}
+.speaking{color:var(--md)!important;animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
 .hintbar{margin-top:14px;padding:14px 16px;border:1.5px dashed var(--m2);border-radius:16px;background:var(--paper2)}
 :root[data-theme=dark] .hero{background:linear-gradient(125deg,#3a1f2a 0%,#4a2434 50%,#5e2c40 100%);color:#fbe7ec}
 :root[data-theme=dark] .hero.hot{background:linear-gradient(125deg,#3d1d14 0%,#55261a 50%,#6e3220 100%);color:#ffe3d8}
@@ -329,11 +330,66 @@ let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localSto
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.whiteSpace='pre-line';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),String(m).length>80?9000:2800)}
 function mark(){const t=today();if(!S.activity.includes(t)){S.activity.push(t);S.activity=S.activity.slice(-400);save()}}
 function streak(){const set=new Set(S.activity);let k=today(),n=0;if(!set.has(k))k=addDays(k,-1);while(set.has(k)){n++;k=addDays(k,-1)}return n}
-let VOICE=null;function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));for(const r of [/Google UK English Female/i,/Natural.*(GB|UK)/i,/Sonia|Libby|Serena|Kate|Martha/i,/Google US English/i,/Natural/i,/Samantha|Karen|Moira/i]){const v=vs.find(v=>r.test(v.name+' '+v.lang));if(v)return v}return vs.find(v=>/GB/i.test(v.lang))||vs[0]||null}catch(e){return null}}
-try{speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice()};VOICE=pickVoice()}catch(e){}
-function speakP(t,rate=.95){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};try{const u=new SpeechSynthesisUtterance(t);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-GB';u.rate=rate;u.onend=fin;u.onerror=fin;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(fin,1500+t.length*85)}catch(e){fin()}})}
-const speak=t=>{speakP(t)};
-const sayBtn=t=>`<button class="x" style="font-size:14px;min-height:30px;padding:0 6px" data-act="say" data-t="${esc(t)}" aria-label="Nghe">${I.sound}</button>`;
+let VOICE=null;
+/* ================= VOICE: browser natural voices + Gemini AI voice ================= */
+const VS=()=>S.voice||(S.voice={name:'',rate:.95,ai:'auto',aiVoice:'Kore',aiModel:''});
+const isEdge=/Edg\//.test(navigator.userAgent);
+function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return []}}
+const natural=v=>/Natural|Neural|Online/i.test(v.name);
+function pickVoice(){try{const vs=enVoices(),want=(S&&S.voice&&S.voice.name)||'';if(want){const v=vs.find(v=>v.name===want);if(v)return v}
+ for(const r of [/(Ava|Emma|Andrew|Brian|Jenny|Aria|Sonia|Libby|Ryan|Michelle).*Natural/i,/Natural.*(United States|United Kingdom|US|GB|UK)/i,/Natural/i,/Google UK English Female/i,/Google US English/i,/Sonia|Libby|Serena|Kate|Martha/i,/Samantha|Karen|Moira|Daniel/i]){const v=vs.find(v=>r.test(v.name+' '+v.lang));if(v)return v}
+ return vs.find(v=>/GB|US/i.test(v.lang))||vs[0]||null}catch(e){return null}}
+/* --- AI voice (Gemini TTS) --- */
+const AIV=['Kore','Aoede','Leda','Zephyr','Puck','Charon','Fenrir','Orus'];
+const AIV_VI={Kore:'Kore (nữ, rõ ràng)',Aoede:'Aoede (nữ, nhẹ nhàng)',Leda:'Leda (nữ, trẻ trung)',Zephyr:'Zephyr (nữ, tươi sáng)',Puck:'Puck (nam, vui vẻ)',Charon:'Charon (nam, trầm)',Fenrir:'Fenrir (nam, hào hứng)',Orus:'Orus (nam, chắc chắn)'};
+let curAudio=null,aiDown=0,aiWarned=false;const aiMem=new Map();
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('mochi-tts',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbGet(k){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbPut(k,v){try{const db=await idb();db.transaction('a','readwrite').objectStore('a').put(v,k)}catch(e){}}
+function pcmToWav(b64,rate=24000){const bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),d=new DataView(buf);const w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n,true);
+ const u=new Uint8Array(buf,44);for(let i=0;i<n;i++)u[i]=bin.charCodeAt(i);return new Blob([buf],{type:'audio/wav'})}
+async function ttsModels(key){const ids=await listModels('gemini',key).catch(()=>[]);const t=ids.filter(m=>/tts/i.test(m)&&!/pro/i.test(m));
+ const sc=s=>{const n=parseFloat((s.match(/gemini-(\d+(\.\d+)?)/)||[])[1]||0);return n*10+(/lite/.test(s)?-3:0)};t.sort((a,b)=>sc(b)-sc(a));
+ return [...new Set([VS().aiModel,...t,'gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'].filter(Boolean))]}
+async function aiAudio(text){const key=cleanKey(S.ai.gemini.key);if(!key)throw new Error('Cần key Gemini');const V=VS(),ck=V.aiVoice+'|'+text;
+ if(aiMem.has(ck))return aiMem.get(ck);let blob=await idbGet(ck);
+ if(!blob){let last=null;const models=V.aiModel?[V.aiModel,...(await ttsModels(key)).filter(m=>m!==V.aiModel)]:await ttsModels(key);
+  for(const m of models.slice(0,4)){try{const d=await jfetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Read this aloud naturally, like a friendly native English speaker talking to a learner, clear and relaxed:\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:V.aiVoice}}}}})},60000);
+    const part=(d.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData);if(!part)throw new Error('Không có âm thanh');
+    const rate=+((part.inlineData.mimeType||'').match(/rate=(\d+)/)||[])[1]||24000;blob=pcmToWav(part.inlineData.data,rate);if(V.aiModel!==m){V.aiModel=m;save()}break}catch(e){last=e;if(e.status===429)break;if(e.status&&e.status!==404&&e.status!==400)break}}
+  if(!blob)throw last||new Error('Giọng AI lỗi');idbPut(ck,blob)}
+ const url=URL.createObjectURL(blob);aiMem.set(ck,url);return url}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}document.querySelectorAll('.speaking').forEach(x=>x.classList.remove('speaking'))}
+async function speakAI(t,rate,btn){if(btn)btn.classList.add('speaking');const old=btn&&btn.innerHTML;if(btn&&!aiMem.has(VS().aiVoice+'|'+t))btn.innerHTML='<span class="spin"></span>';
+ try{const url=await aiAudio(t);if(btn)btn.innerHTML=old;stopSpeak();const a=new Audio(url);a.playbackRate=Math.max(.5,Math.min(1.5,(rate||1)/.95));a.preservesPitch=true;curAudio=a;if(btn){btn.classList.add('speaking');a.onended=()=>btn.classList.remove('speaking')}await a.play();return true}
+ catch(e){if(btn){btn.innerHTML=old;btn.classList.remove('speaking')}aiDown=Date.now();if(!aiWarned){aiWarned=true;toast(e.status===429?'Giọng AI hết lượt miễn phí lúc này, tạm dùng giọng trình duyệt nha':'Giọng AI chưa dùng được ('+(e.message||'lỗi').slice(0,60)+'), tạm dùng giọng trình duyệt')}return false}}
+const wantAI=(kind)=>{const V=VS();if(V.ai==='off'||!cleanKey(S.ai.gemini.key))return false;if(Date.now()-aiDown<10*60000)return false;return V.ai==='always'||kind==='ai'};
+async function speakSmart(t,rate,btn,kind){if(wantAI(kind)&&await speakAI(t,rate,btn))return;stopSpeak();return speakP(t,rate||VS().rate)}
+function voiceCard(){const V=VS(),vs=enVoices(),cur=pickVoice(),hasNat=vs.some(natural);
+ return `<div class="card"><h2>🔊 Giọng đọc</h2>
+ ${!hasNat?`<div class="exp" style="margin-top:0">💡 ${isEdge?'Edge của bạn chưa tải giọng Natural, thử tải lại trang.':'Muốn giọng giống người thật mà miễn phí: mở Mochi bằng <b>Microsoft Edge</b>, Edge có sẵn giọng "Natural" (Ava, Andrew, Emma, Sonia…). Hoặc bật Giọng AI bên dưới.'}</div>`:''}
+ <div style="display:grid;gap:12px" class=""><div><label for="vcName">Giọng trình duyệt</label><select id="vcName"><option value="">Tự chọn giọng hay nhất${cur?' ('+esc(cur.name.replace(/Microsoft |Online |\(Natural\) |- English.*$/g,''))+')':''}</option>${vs.sort((a,b)=>natural(b)-natural(a)).map(v=>`<option value="${esc(v.name)}" ${V.name===v.name?'selected':''}>${natural(v)?'⭐ ':''}${esc(v.name)}</option>`).join('')}</select></div>
+ <div><label for="vcRate">Tốc độ: <b id="vcRateL">${V.rate}</b></label><input type="range" id="vcRate" min="0.6" max="1.2" step="0.05" value="${V.rate}"></div></div>
+ <div style="display:grid;gap:12px" class=" mt"><div><label for="vcAi">Giọng AI (Gemini, dùng key sẵn có)</label><select id="vcAi">${[['auto','Dùng cho Phát âm & bài mẫu (khuyên dùng)'],['always','Dùng cho mọi nút 🔊'],['off','Tắt']].map(([k,l])=>`<option value="${k}" ${V.ai===k?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label for="vcAiV">Giọng AI</label><select id="vcAiV">${AIV.map(n=>`<option value="${n}" ${V.aiVoice===n?'selected':''}>${AIV_VI[n]}</option>`).join('')}</select></div></div>
+ <div class="gap mt"><button type="button" data-act="vc-test" data-k="b">▶ Nghe thử giọng trình duyệt</button><button type="button" data-act="vc-test" data-k="ai">▶ Nghe thử giọng AI</button><span class="muted grow" id="vcAiInfo">${V.aiModel?'Model: '+esc(V.aiModel):''}</span></div>
+ <p class="muted">Giọng AI nghe tự nhiên nhất nhưng mỗi câu mới chờ 1–3 giây và có giới hạn lượt miễn phí. Câu đã nghe được lưu lại, nghe lại không tốn lượt. Hết lượt thì app tự quay về giọng trình duyệt.</p></div>`}
+const VTEST="Honestly, I think the best way to learn a language is to use it every single day, even if it's just for a few minutes.";
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='vc-test'){if(b.dataset.k==='ai'){aiDown=0;aiWarned=false;if(!cleanKey(S.ai.gemini.key)){toast('Cần key Gemini trước nha');return}speakAI(VTEST,VS().rate,b).then(ok=>{const i=$('#vcAiInfo');if(i)i.textContent=ok?'✓ Giọng AI hoạt động · '+VS().aiModel:'✗ Chưa dùng được giọng AI'})}else{stopSpeak();speakP(VTEST,VS().rate)}}
+},true);
+document.addEventListener('change',e=>{const el=e.target,V=VS();
+ if(el.id==='vcName'){V.name=el.value;VOICE=pickVoice();save()}
+ if(el.id==='vcAi'){V.ai=el.value;save()}
+ if(el.id==='vcAiV'){V.aiVoice=el.value;save()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='vcRate'){VS().rate=+e.target.value;const l=$('#vcRateL');if(l)l.textContent=e.target.value;save()}});
+
+try{speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice();if(location.hash==='#cai-dat'&&!document.activeElement?.closest?.('#cai-dat'))try{renderSettings()}catch(e){}};VOICE=pickVoice()}catch(e){}
+function speakP(t,rate){rate=rate||(S.voice&&S.voice.rate)||.95;if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};try{const u=new SpeechSynthesisUtterance(t);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-GB';u.rate=rate;u.onend=fin;u.onerror=fin;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(fin,1500+t.length*85)}catch(e){fin()}})}
+const speak=(t,btn,kind)=>{speakSmart(t,0,btn,kind)};
+const sayBtn=(t,k)=>`<button class="x" style="font-size:14px;min-height:30px;padding:0 6px" data-act="say" ${k?'data-k="'+k+'"':''} data-t="${esc(t)}" aria-label="Nghe">${I.sound}</button>`;
 
 /* ---------- AI ---------- */
 const cleanKey=k=>String(k||'').replace(/[\s"'`]/g,'');
@@ -394,7 +450,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v5.5';
+let lastErr='';const APPV='v5.6';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -768,7 +824,7 @@ function spResHTML(r){if(!r)return '';
  return `<div class="card mt2"><div class="gap" style="gap:24px"><div class="score">${esc(r.band??'–')}</div><div class="grow"><h2 style="margin:0 0 4px">Band ước tính</h2><p style="margin:0">${esc(r.overall)}</p></div></div>
  ${critHTML([['Fluency & Coherence',r.fc],['Lexical Resource',r.lr],['Grammar',r.gra],['Pronunciation*',r.pr]])}
  ${(r.upgrades||[]).length?`<h2 class="mt2">Nâng cấp từ vựng / cấu trúc</h2><ul class="list">${r.upgrades.map(u=>`<li><span class="grow"><span class="mine">${esc(u.from)}</span> → <b class="better">${esc(u.to)}</b><br><span class="muted">${esc(u.why)}</span></span>${sayBtn(u.to)}</li>`).join('')}</ul>`:''}
- ${r.sample?`<div class="gap mt2"><h2 style="margin:0" class="grow">Bài mẫu band ${esc(r.sampleBand||'7.5')}</h2><button class="sm" data-act="say" data-t="${esc(r.sample)}" type="button">${I.sound} Nghe</button></div><div class="exp s">${esc(r.sample)}</div>`:''}
+ ${r.sample?`<div class="gap mt2"><h2 style="margin:0" class="grow">Bài mẫu band ${esc(r.sampleBand||'7.5')}</h2><button class="sm" data-act="say" data-k="ai" data-t="${esc(r.sample)}" type="button">${I.sound} Nghe</button></div><div class="exp s">${esc(r.sample)}</div>`:''}
  <div class="by">Trả lời bởi ${esc(r.by)} · *Pronunciation không chấm được qua chữ.</div></div>`}
 function renderWriting(){
  const w=S.ielts.write;
@@ -1282,21 +1338,21 @@ document.addEventListener('click',e=>{
  if(a==='lr-open'){LRD=S.lr[+b.dataset.i];renderLR();$('#lrRes').scrollIntoView({behavior:'smooth'})}
  if(a==='mk-voice')speakP('Hello, I am Emma, your IELTS examiner today. Good luck!',.95);
  if(a==='mk-start'){if(!FC){toast('Chưa có dữ liệu forecast');return}MK=buildMock();mkGo()}
- if(a==='mk-next'){mkSaveAns();stopMic();clearInterval(mkTimer);try{speechSynthesis.cancel()}catch(e){}mkGo()}
+ if(a==='mk-next'){mkSaveAns();stopMic();clearInterval(mkTimer);stopSpeak();mkGo()}
  if(a==='mk-talk')mkTalk();
  if(a==='mk-repeat'){mkSaveAns();mkAsk('')}
  if(a==='mk-mic'){if(recBtn===b){stopMic();const s=$('#mkMic');if(s)s.textContent='';return}mkMicOn()}
- if(a==='mk-end'){mkSaveAns();try{speechSynthesis.cancel()}catch(e){}mkFinish()}
+ if(a==='mk-end'){mkSaveAns();stopSpeak();mkFinish()}
  if(a==='mk-quit'){stopMic();mkStopTimers();MK=null;renderMock()}
  if(a==='mk-open'){const m=S.mocks[+b.dataset.i];MK={items:m.items.map(x=>Object.assign({},x)),idx:m.items.length,phase:m.result?'result':'review',result:m.result,dur:m.dur,saved:true,start:Date.now()};renderMock()}
  if(a==='mk-log'){const r=MK.result;if(r&&r.band!=null){S.ielts.tests.push({id:uid(),date:today(),L:'',R:'',W:'',S:String(r.band)});MK.saved=true;save();toast('Đã ghi band Speaking '+r.band+' vào biểu đồ');renderMock()}}
  if(a==='cv-mode'){cvMode=b.dataset.k;renderConvo()}
  if(a==='cv-pick'){if(b.dataset.k==='custom'){$('#cvCustomBox').style.display='block';$('#cvCustom').focus();return}cvStart(b.dataset.k)}
  if(a==='cv-custom-go'){const v=$('#cvCustom').value.trim();if(!v){toast('Mô tả tình huống trước nhé');return}cvStart('custom',v)}
- if(a==='cv-stop'){stopMic();try{speechSynthesis.cancel()}catch(e){}clearInterval(window._cvc);S.convo.end=Date.now();save();renderConvo();toast('Đã dừng buổi nói. Bấm Tổng kết để xem lỗi nhé')}
+ if(a==='cv-stop'){stopMic();stopSpeak();clearInterval(window._cvc);S.convo.end=Date.now();save();renderConvo();toast('Đã dừng buổi nói. Bấm Tổng kết để xem lỗi nhé')}
  if(a==='cv-resume'){S.convo.start=Date.now()-((S.convo.end||Date.now())-S.convo.start);S.convo.end=null;save();renderConvo()}
- if(a==='cv-close'){if(S.convo.msgs.length>1&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Xóa?';b.style.width='auto';toast('Bấm lần nữa để thoát và xóa buổi này');return}stopMic();try{speechSynthesis.cancel()}catch(e){}clearInterval(window._cvc);S.convo=null;save();renderConvo()}
- if(a==='cv-new'){stopMic();try{speechSynthesis.cancel()}catch(e){}S.convo=null;save();renderConvo()}
+ if(a==='cv-close'){if(S.convo.msgs.length>1&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Xóa?';b.style.width='auto';toast('Bấm lần nữa để thoát và xóa buổi này');return}stopMic();stopSpeak();clearInterval(window._cvc);S.convo=null;save();renderConvo()}
+ if(a==='cv-new'){stopMic();stopSpeak();S.convo=null;save();renderConvo()}
  if(a==='cv-mic'){if(recBtn===b){stopMic();return}startMic($('#cvIn'),b)}
  if(a==='cv-save'){const s=S.convo.summary,t=today();(s.fixes||[]).forEach(f=>S.mistakes.unshift({id:uid(),subject:'IELTS',question:'Nói lại cho tự nhiên/đúng hơn:\n'+f.original,mine:f.original,correct:f.better,translate:'',explain:f.why,level:0,due:t,created:t}));save();shell('ielts');b.textContent='Đã lưu ✓';b.disabled=true}
  if(a==='vc-start')vStart();
@@ -1484,7 +1540,7 @@ document.addEventListener('click',e=>{const tg=e.target.closest('button');
  if(a==='qz-quit'){QZ=null;renderExams()}
  if(a==='qz-retry'){const wrong=QZ.list.filter(q=>q.picked!==q.ans);qzStart(QZ.set,wrong)}
  if(a==='sh-src'){SH.src=b.dataset.k;SH.i=0;SH.res=null;SH.said='';renderShadow()}
- if(a==='sh-play'){const p=shPool();speakP(p[SH.i]||'',+b.dataset.r)}
+ if(a==='sh-play'){const p=shPool();speakSmart(p[SH.i]||'',+b.dataset.r,b,'ai')}
  if(a==='sh-next'){stopMic();const p=shPool();SH.i=(SH.i+1)%Math.max(1,p.length);SH.res=null;SH.said='';renderShadow()}
  if(a==='sh-rec'){if(recBtn===b){stopMic();shCheck();return}const ta=$('#shSaid');ta.value='';SH.res=null;startMic(ta,b)}
  if(a==='theme'){const order=['auto','light','dark'];S.theme=order[(order.indexOf(S.theme||'auto')+1)%3];save();applyTheme();shell(location.hash.slice(1)||'hom-nay');toast('Giao diện: '+({auto:'theo máy',light:'sáng',dark:'tối'})[S.theme])}
@@ -1548,7 +1604,7 @@ function analysisHTML(r,ctx){if(!r)return '';const c=ctx||'d',x=r.extra||{},lega
  ${(x.collocations||x.topic_vocab)?`<button class="sm mt" type="button" data-act="col2v" data-c="${c}">⭐ Lưu collocation & từ vựng vào "Từ của tôi"</button>`:''}
  ${x.structures&&x.structures.length?`<h2 class="mt2">Cấu trúc nên dùng</h2>${x.structures.map(t=>`<div class="exp s"><b>${esc(t.vi)}</b><br>→ ${esc(t.pattern)}${t.example?`<br><i>${esc(t.example)}</i>`:''}</div>`).join('')}`:''}
  ${x.tips&&x.tips.length?`<h2 class="mt2">Mẹo rút ra</h2><ol style="margin:0;padding-left:20px">${x.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}
- ${r.model||x.model_alt?`<details class="mt2"><summary style="cursor:pointer;font-weight:700">Bản dịch tham khảo hoàn chỉnh</summary>${r.model?`<div class="exp s"><b>Bản 1:</b> ${esc(r.model)} ${sayBtn(r.model)}</div>`:''}${x.model_alt?`<div class="exp s"><b>Bản 2 (trang trọng hơn):</b> ${esc(x.model_alt)} ${sayBtn(x.model_alt)}</div>`:''}</details>`:''}
+ ${r.model||x.model_alt?`<details class="mt2"><summary style="cursor:pointer;font-weight:700">Bản dịch tham khảo hoàn chỉnh</summary>${r.model?`<div class="exp s"><b>Bản 1:</b> ${esc(r.model)} ${sayBtn(r.model,'ai')}</div>`:''}${x.model_alt?`<div class="exp s"><b>Bản 2 (trang trọng hơn):</b> ${esc(x.model_alt)} ${sayBtn(x.model_alt,'ai')}</div>`:''}</details>`:''}
  ${r.extraErr?`<p class="muted mt">Phần học thêm (collocation, từ vựng) chưa tải được: ${esc(r.extraErr)}</p>`:''}`}
 function resultByCtx(c){if(c==='d')return S.draft.result;const m=/^x(\d+)$/.exec(c);return m&&S.dexam&&S.dexam.items[+m[1]]?.result}
 function hintInner(h,lv){if(!h)return '';return `${lv>=1?`<div class="mt"><div class="muted" style="font-weight:700">Từ & cụm khó</div><ul class="list">${(h.terms||[]).map(t=>`<li style="padding:8px 0;display:block"><b>${esc(t.vi)}</b> → <span class="better">${esc(t.en)}</span>${t.note?`<br><span class="muted">${esc(t.note)}</span>`:''}</li>`).join('')}</ul></div>`:''}
@@ -1588,6 +1644,7 @@ ${esc(lastErr)}</div>`:''}<div class="exp s" style="margin-bottom:18px">⚡ <b>M
   <div class="muted mt testres"></div></div>`}).join('')}</div>
  <div class="col">
   <div class="card"><h2>Về bạn (gửi kèm cho AI)</h2><label for="nm">Tên hiển thị</label><input id="nm" value="${esc(S.name)}" placeholder="vd: Lan" style="margin-bottom:12px"><label for="prof">Giới thiệu ngắn</label><textarea id="prof" style="min-height:130px" placeholder="vd: Sinh viên năm 4, mục tiêu IELTS 7.5, thích học bằng cách chép tay…">${esc(S.profile)}</textarea><p class="muted">AI dùng đoạn này để lên kế hoạch hợp với bạn.</p></div>
+  ${voiceCard()}
   <div class="card"><h2>Giao diện & cài app</h2><div class="gap"><button type="button" data-act="theme">🌗 Đổi sáng / tối / theo máy</button><button type="button" id="installB2" onclick="document.getElementById('installB').click()">📲 Cài Mochi như app</button></div><p class="muted">Cài app để có icon ngoài màn hình chính, mở toàn màn hình. iPhone: mở bằng Safari → Chia sẻ → "Thêm vào MH chính".</p></div>
   <div class="card"><h2>Sao lưu dữ liệu</h2><p class="muted">Dữ liệu chỉ nằm trên trình duyệt này. Thỉnh thoảng xuất file cất lên Google Drive, hoặc dùng để chuyển sang máy khác hay điện thoại.</p>
    <div class="gap"><button data-act="export" type="button">⬇ Xuất file sao lưu</button><label class="btn" style="margin:0;color:var(--ink);font-size:15px;font-weight:600">⬆ Nhập file<input type="file" id="imp" accept=".json" hidden></label></div>
@@ -1616,7 +1673,7 @@ async function testAll(btn){await busy(btn,'Đang kiểm tra…',async()=>{for(c
 /* ---------- Router & events ---------- */
 const VIEWS={'hom-nay':renderToday,'lich-thi':renderExams,'luyen-dich':renderDrill,'cau-sai':renderMistakes,'ielts':renderIelts,'tu-vung':renderVocab,'cai-dat':renderSettings};
 function route(){if(location.hash.startsWith('#nhap-lich=')){try{const d=JSON.parse(b64urlDec(location.hash.slice(11)));history.replaceState(null,'',location.pathname+'#lich-thi');setTimeout(()=>askImport(Array.isArray(d)?d:d.exams||[],'Từ đường link nhập lịch.'),300)}catch(e){toast('Link nhập lịch bị lỗi');history.replaceState(null,'',location.pathname+'#lich-thi')}}
- const h=location.hash.slice(1);const v=VIEWS[h]?h:'hom-nay';stopAll();try{speechSynthesis.cancel()}catch(e){}if(v!=='ielts')mkStopTimers();
+ const h=location.hash.slice(1);const v=VIEWS[h]?h:'hom-nay';stopAll();stopSpeak();if(v!=='ielts')mkStopTimers();
  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===v));
  shell(v);VIEWS[v]();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
@@ -1654,7 +1711,7 @@ document.addEventListener('click',e=>{
  if(a==='bk-cancel'){bkEdit=null;renderDrill()}
  if(a==='bk-del'){if(b.dataset.sure){S.book=S.book.filter(x=>x.id!==bkSel);bkSel='';save();renderDrill()}else{b.dataset.sure='1';b.textContent='Chắc chưa? Bấm lần nữa'}}
  if(a==='bk-export'){const blob=new Blob([JSON.stringify({book:S.book},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='sach-dich-'+t+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
- if(a==='say')speak(b.dataset.t);
+ if(a==='say')speak(b.dataset.t,b,b.dataset.k);
  if(a==='mochi'){const L=mochiLines();mi=(mi+1)%L.length;$('#mline').textContent=L[mi]}
  if(a==='explain'){const m=S.mistakes.find(x=>x.id===b.closest('.mist').dataset.id);if(m)explain(m,b)}
  if(a==='delm'){const id=b.closest('.mist').dataset.id;if(b.dataset.sure){S.mistakes=S.mistakes.filter(x=>x.id!==id);save();renderMistakes();shell('cau-sai')}else{b.dataset.sure='1';b.textContent='Chắc chưa? Bấm lần nữa'}}
