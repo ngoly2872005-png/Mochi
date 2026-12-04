@@ -166,6 +166,7 @@ a{color:var(--m)}
 details.fold>summary::-webkit-details-marker{display:none}details.fold[open]>summary .muted:last-child{transform:rotate(180deg);display:inline-block}
 .sent{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;background:var(--paper)}.sent.okline{border-color:#cfe0c9}.errbox{margin-top:10px;padding:10px 12px;border-left:3px solid var(--m2);background:var(--paper2);border-radius:0 12px 12px 0}
 .speaking{color:var(--md)!important;animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+.spbox:empty{display:none}.spbox{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--paper2)}
 .hintbar{margin-top:14px;padding:14px 16px;border:1.5px dashed var(--m2);border-radius:16px;background:var(--paper2)}
 :root[data-theme=dark] .hero{background:linear-gradient(125deg,#3a1f2a 0%,#4a2434 50%,#5e2c40 100%);color:#fbe7ec}
 :root[data-theme=dark] .hero.hot{background:linear-gradient(125deg,#3d1d14 0%,#55261a 50%,#6e3220 100%);color:#ffe3d8}
@@ -451,7 +452,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v5.8';
+let lastErr='';const APPV='v5.9';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -653,7 +654,7 @@ function renderDrill(){
  $('#luyen-dich').innerHTML=`<span class="kick">từng câu một, chậm mà chắc</span><h1>Phòng luyện dịch Việt → Anh</h1><p class="sub">Luyện với đề do AI ra, hoặc với chính các bài trong sách giáo trình của bạn. Dịch xong, AI chấm và sửa từng câu.</p>
  ${segH(mode)}
  <div class="g2e">${left}
-  <div class="card"><label for="trans">Bản dịch của bạn</label><textarea id="trans" style="min-height:290px" placeholder="Gõ bản dịch tiếng Anh ở đây…">${esc(d.translation)}</textarea>
+  <div class="card"><label for="trans">Bản dịch của bạn</label><textarea id="trans" lang="en" spellcheck="true" style="min-height:290px" placeholder="Gõ bản dịch tiếng Anh ở đây…">${esc(d.translation)}</textarea>${spellBoxHTML('trans')}
    <div class="gap mt"><span class="muted grow" id="wc"></span>${aiBtn('gradeB','Chấm bài')}</div></div>
  </div>
  ${mode==='book'?bookAddHTML():''}
@@ -835,7 +836,7 @@ function renderWriting(){
    <div class="card"><div class="row"><div><label for="wT">Loại bài</label><select id="wT">${['Task 1','Task 2'].map(x=>`<option ${w.task===x?'selected':''}>${x}</option>`).join('')}</select></div>${aiBtn('wpB','AI ra đề','')}</div>
     <label class="mt" for="wP">Đề bài</label><textarea id="wP" style="min-height:120px" placeholder="Dán đề bài (Task 1 thì mô tả biểu đồ bằng chữ)…">${esc(w.prompt)}</textarea>
     <p class="muted">AI sẽ không trừ điểm vì bạn viết theo template của thầy, chỉ góp ý trong khuôn khổ đó.</p></div>
-   <div class="card"><label for="wE">Bài viết của bạn</label><textarea id="wE" style="min-height:300px" placeholder="Dán hoặc gõ bài viết…">${esc(w.essay)}</textarea>
+   <div class="card"><label for="wE">Bài viết của bạn</label><textarea id="wE" lang="en" spellcheck="true" style="min-height:300px" placeholder="Dán hoặc gõ bài viết…">${esc(w.essay)}</textarea>${spellBoxHTML('wE')}
     <div class="gap mt"><span class="muted grow" id="wwc"></span>${aiBtn('wrB','Chấm Writing')}</div></div>
   </div><div id="wrRes">${wrResHTML(w.result)}</div>`;
  wwc();
@@ -1318,6 +1319,7 @@ function renderVocab(){
   <div class="col" style="align-self:start">
    <div class="card tape t2"><h2>Thêm từ của bạn</h2><p class="muted" style="margin-top:0">Gõ mỗi từ một dòng, AI tự điền định nghĩa, từ đồng nghĩa và nghĩa tiếng Việt.</p><label for="vcAddDeck">Lưu vào bộ</label><input id="vcAddDeck" list="vcDecks" value="${esc(S.vocab.addDeck||'IELTS')}" placeholder="vd: IELTS, Semantics…"><datalist id="vcDecks">${vDecks().map(d=>`<option value="${esc(d)}">`).join('')}</datalist><textarea class="mt" id="vcAdd" style="min-height:110px" placeholder="vd:\nmeticulous\nbreathtaking\nget the hang of"></textarea><div class="gap mt">${aiBtn('vcAddB','Thêm bằng AI')}</div></div>
    <div class="card tape t3"><h2>AI tạo bộ từ theo chủ đề</h2><div class="row"><div><select id="vcTopic">${['Education','Environment','Technology','Work & Careers','Travel & Tourism','Health','Media & Advertising','Urbanization','Family & Relationships','Art & Culture'].map(t=>`<option>${t}</option>`).join('')}</select></div>${aiBtn('vcGenB','Tạo 15 từ','')}</div></div>
+   <div id="spCard">${spellCardHTML()}</div>
    ${mine?`<div class="card"><h2>Từ bạn đã lưu${S.vocab.deck?' · '+esc(S.vocab.deck):''} (${S.vocab.custom.filter(x=>!S.vocab.deck||(x.deck||'IELTS')===S.vocab.deck).length})</h2><ul class="list" style="max-height:340px;overflow:auto">${S.vocab.custom.slice().reverse().filter(x=>!S.vocab.deck||(x.deck||'IELTS')===S.vocab.deck).map(x=>`<li><span class="grow"><b>${esc(x.w)}</b> <span class="muted">${esc(x.vi||'')}</span></span><span class="pill grey" style="font-size:11.5px">${esc(x.deck||'IELTS')}</span><button class="x" type="button" data-act="vc-del" data-w="${esc(x.w)}" aria-label="Xóa">×</button></li>`).join('')}</ul></div>`:''}
   </div></div>`;
 }
@@ -1415,7 +1417,7 @@ function renderDExam(host){const X=dxState();
    <div class="card" style="align-self:start"><h2>Lịch sử thi thử</h2>${hist.length?`<ul class="list">${hist.map((h,i)=>`<li><span class="grow"><b>${fmtD(h.date)}</b><br><span class="muted">${h.items.length} đoạn · ${mmss(h.used||0)}</span></span><span class="pill gold">${esc(h.total)}/10</span><button class="sm" type="button" data-act="dx-open" data-i="${i}">Xem</button></li>`).join('')}</ul>`:`<div class="empty">${emptyArt}Chưa thi thử lần nào.</div>`}</div></div>`;return}
  if(X.state==='run'){const left=Math.max(0,Math.round((X.start+X.min*60000-Date.now())/1000));
   host.innerHTML=`<div class="card" style="position:sticky;top:8px;z-index:4;padding:14px 20px"><div class="gap"><b class="grow">🎓 Đang thi · ${X.items.length} đoạn</b><span class="timer" id="dxClock" style="font-size:32px">${mmss(left)}</span><button class="pri" type="button" id="dxSubmitB">Nộp bài</button></div></div>
-  ${X.items.map((it,i)=>`<div class="card mt2"><div class="gap"><span class="pill">Đoạn ${i+1}</span><span class="muted">${it.from==='book'?'📖 Trong sách':'✨ Ngoài sách'}</span></div><p style="font-size:17px;line-height:1.7">${esc(it.src)}</p><textarea data-dx="${i}" style="min-height:150px" placeholder="Bản dịch đoạn ${i+1}…">${esc(it.trans||'')}</textarea><details class="mt" ${it.hintLv?'open':''}><summary class="muted" style="cursor:pointer;font-weight:700">💡 Cần gợi ý? Bấm để mở</summary><div class="hintbar" id="dxh${i}">${dxHintHTML(it,i)}</div></details></div>`).join('')}
+  ${X.items.map((it,i)=>`<div class="card mt2"><div class="gap"><span class="pill">Đoạn ${i+1}</span><span class="muted">${it.from==='book'?'📖 Trong sách':'✨ Ngoài sách'}</span></div><p style="font-size:17px;line-height:1.7">${esc(it.src)}</p><textarea data-dx="${i}" lang="en" spellcheck="false" style="min-height:150px" placeholder="Bản dịch đoạn ${i+1}…">${esc(it.trans||'')}</textarea><details class="mt" ${it.hintLv?'open':''}><summary class="muted" style="cursor:pointer;font-weight:700">💡 Cần gợi ý? Bấm để mở</summary><div class="hintbar" id="dxh${i}">${dxHintHTML(it,i)}</div></details></div>`).join('')}
   <div class="gap mt2"><button class="pri" type="button" id="dxSubmitB2">Nộp bài</button><button class="ghost" type="button" data-act="dx-quit">Hủy bài thi</button></div>`;
   clearInterval(dxT);dxT=setInterval(()=>{const c=$('#dxClock');const l=Math.round((X.start+X.min*60000-Date.now())/1000);if(c)c.textContent=mmss(Math.max(0,l));if(l<=0){clearInterval(dxT);toast('Hết giờ! Đang nộp bài…');dxSubmit($('#dxSubmitB')||document.createElement('button'))}},1000);return}
  if(X.state==='done')host.innerHTML=dxResultHTML(X);
@@ -1424,7 +1426,7 @@ function dxResultHTML(X){return `<div class="card tape t3"><div class="gap" styl
  ${(X.common||[]).length?`<h2 class="mt2">Lỗi bạn hay mắc</h2><ol style="margin:0;padding-left:20px">${X.common.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`:''}
  <div class="gap mt2"><button class="pri" type="button" data-act="dx-new">Thi đề khác</button>${X.saved?'':`<button type="button" data-act="dx-save">Lưu các lỗi vào Sổ câu sai</button>`}</div></div>
  ${X.items.map((it,i)=>{const r=it.result||{};return `<div class="card mt2 res"><div class="gap"><span class="pill">Đoạn ${i+1}</span><span class="muted grow">${it.from==='book'?'📖 Trong sách':'✨ Ngoài sách'}</span><span class="pill gold">${esc(r.score??'–')}/10</span></div>
-  <p class="muted" style="margin:10px 0 4px">${esc(it.src)}</p><div><b>Bạn dịch:</b> ${esc(it.trans||'(bỏ trống)')}</div>
+  <p class="muted" style="margin:10px 0 4px">${esc(it.src)}</p><div><b>Bạn dịch:</b> ${esc(it.trans||'(bỏ trống)')}</div>${spellReportHTML(it.trans)}
   ${it.hintLv?`<p class="muted">💡 Có dùng gợi ý tới nấc ${it.hintLv}</p>`:''}
   ${r.overall?`<div class="exp">${esc(r.overall)}</div>`:''}
   ${r.sentences?`<details ${i===0?'open':''}><summary style="cursor:pointer;font-weight:700;margin-top:10px">Xem chữa chi tiết đoạn ${i+1}</summary>${analysisHTML(r,'x'+i)}</details>`:`${(r.errors||[]).length?`<table class="mt"><thead><tr><th>Bạn viết</th><th>Nên viết</th><th>Vì sao</th></tr></thead><tbody>${r.errors.map(e=>`<tr><td data-l="Bạn viết" class="mine">${esc(e.yours)}</td><td data-l="Nên viết" class="better">${esc(e.better)}</td><td data-l="Vì sao">${esc(e.why)}</td></tr>`).join('')}</tbody></table>`:''}${r.model?`<div class="exp s">${esc(r.model)}</div>`:''}`}
@@ -1440,7 +1442,7 @@ Chỉ trả về JSON: {"passages":["đoạn 1","đoạn 2"]}`);
    (r.data.passages||[]).slice(0,need).forEach(p=>items.push({src:String(p),from:'ai'}))}
   if(!items.length)throw new Error('Không soạn được đề (chưa có sách và AI chưa trả lời)');
   Object.assign(X,{state:'run',items:shuffle(items).map(x=>Object.assign(x,{trans:'',result:null})),start:Date.now(),saved:false});save();renderDrill();window.scrollTo(0,0)})}
-async function dxSubmit(btn){const X=dxState();if(X.state!=='run')return;clearInterval(dxT);X.used=Math.round((Date.now()-X.start)/1000);
+async function dxSubmit(btn){loadDict().catch(()=>{});const X=dxState();if(X.state!=='run')return;clearInterval(dxT);X.used=Math.round((Date.now()-X.start)/1000);
  await busy(btn,'Đang chấm kỹ, chờ chút nha…',async()=>{
   let done=0;const prog=()=>{const c=$('#dxClock');if(c){c.style.fontSize='18px';c.textContent=`Đã chấm ${done}/${X.items.length} đoạn`}};prog();
   const one=async it=>{if(!it.trans.trim())it.result={score:0,overall:'Bỏ trống đoạn này.',errors:[]};else{try{it.result=await deepGrade(it.src,it.trans)}catch(e){it.result={score:null,overall:'Chưa chấm được: '+e.message,errors:[]}}}done++;prog()};
@@ -1593,6 +1595,7 @@ Chỉ trả về JSON: {"score":7,"rubric":{"meaning":7,"grammar":7,"vocab":7,"s
   const out=Object.assign({},a.value.data,{by:a.value.by+' · '+(a.value.ms/1000).toFixed(1)+'s'});
   if(b.status==='fulfilled')out.extra=b.value.data;else out.extraErr=b.reason.message;
   out.model=(out.sentences||[]).map(s=>s.better).filter(Boolean).join(' ');out.src=src;out.tr=tr;
+  try{(out.sentences||[]).forEach(s=>(s.errors||[]).forEach(e=>{if(e.type==='Chính tả'&&e.yours&&e.fix&&e.yours.split(/\s+/).length<=2&&e.fix.split(/\s+/).length<=2)spLog(e.yours.replace(/[^A-Za-z'-]/g,''),e.fix.replace(/[^A-Za-z'-]/g,''))}))}catch(e){}
   return out}finally{TMO_X=old}}
 function bar(lbl,v){const n=Math.max(0,Math.min(10,+v||0));return `<div style="margin:4px 0"><div class="gap" style="justify-content:space-between"><span class="muted">${lbl}</span><b>${esc(v??'–')}</b></div><div class="prog" style="margin:3px 0 0"><i style="width:${n*10}%"></i></div></div>`}
 
@@ -1666,6 +1669,63 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='col1'){const r=resultByCtx(b.dataset.c),x=r&&r.extra||{};const k=(b.dataset.t==='col'?x.collocations:x.topic_vocab)[+b.dataset.i];if(!k)return;const n=vMerge([{w:k.en,pos:b.dataset.t==='col'?'collocation':(k.pos||''),d:k.example||k.note||k.vi,syn:[],vi:k.vi}],'Dịch Việt–Anh');b.textContent='★';b.style.color='var(--md)';b.disabled=true;toast(n?'Đã lưu “'+k.en+'”':'Từ này đã có rồi')}
  if(a==='col2v'){const r=resultByCtx(b.dataset.c),x=r&&r.extra||{};const list=[...(x.collocations||[]).map(k=>({w:k.en,pos:'collocation',d:k.example||k.vi,syn:[],vi:k.vi})),...(x.topic_vocab||[]).map(k=>({w:k.en,pos:k.pos||'',d:k.note||k.vi,syn:[],vi:k.vi}))];const n=vMerge(list,'Dịch Việt–Anh');b.textContent=`Đã lưu ${n} từ mới ✓`;b.disabled=true}
 });
+
+/* ================= SPELL CHECK (own dictionary, no AI) ================= */
+let DICT=null,dictP=null;
+function loadDict(){if(DICT)return Promise.resolve(DICT);if(dictP)return dictP;
+ const urls=['en-words.txt','https://ngoly2872005-png.github.io/Mochi/en-words.txt'];
+ dictP=(async()=>{for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const t=await r.text();if(t.length<100000)continue;DICT=new Set(t.split('\n'));return DICT}catch(e){}}dictP=null;throw new Error('Chưa tải được từ điển chính tả (kiểm tra mạng)')})();return dictP}
+const SPX=()=>S.spell||(S.spell={log:{},ignore:[]});
+function known(w){const l=w.toLowerCase();if(DICT.has(l)||SPX().ignore.includes(l))return true;
+ for(const s of ["'s","'","s'"]){if(l.endsWith(s)&&DICT.has(l.slice(0,-s.length)))return true}
+ if(/n't$/.test(l)&&DICT.has(l.replace(/n't$/,'')))return true;if(/'(ll|re|ve|d|m)$/.test(l)&&DICT.has(l.replace(/'(ll|re|ve|d|m)$/,'')))return true;
+ if(l.includes('-'))return l.split('-').every(p=>!p||DICT.has(p));return false}
+function edits1(w){const a='abcdefghijklmnopqrstuvwxyz',out=new Set();for(let i=0;i<=w.length;i++){const L=w.slice(0,i),R=w.slice(i);
+  if(R)out.add(L+R.slice(1));if(R.length>1)out.add(L+R[1]+R[0]+R.slice(2));for(const c of a){if(R)out.add(L+c+R.slice(1));out.add(L+c+R)}}return out}
+function suggest(w){const l=w.toLowerCase(),e1=edits1(l),c1=[...e1].filter(x=>DICT.has(x));
+ const rank=x=>(x[0]===l[0]?0:2)+Math.abs(x.length-l.length)*.5+([...new Set(x)].filter(ch=>!l.includes(ch)).length);
+ let res=c1.sort((a,b)=>rank(a)-rank(b));
+ if(res.length<3&&l.length>3&&l.length<16){const c2=new Set();for(const x of e1)for(const y of edits1(x))if(DICT.has(y)&&!e1.has(y))c2.add(y);res=[...res,...[...c2].sort((a,b)=>rank(a)-rank(b)+(a.length-b.length)*0)].slice(0,6)}
+ const cap=w[0]===w[0].toUpperCase();return res.slice(0,4).map(x=>cap?x[0].toUpperCase()+x.slice(1):x)}
+function spellErrors(text){const out=[],re=/[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g;let m;
+ while((m=re.exec(text))){const w=m[0].replace(/’/g,"'");if(w.length<2||/^[A-Z]{2,}$/.test(w))continue;
+  const prev=text.slice(0,m.index).trimEnd(),start=!prev||/[.!?:"“]$/.test(prev);if(!start&&/^[A-Z]/.test(w)&&DICT.has(w.toLowerCase())===false)continue;
+  if(!known(w))out.push({w:m[0],i:m.index})}return out}
+async function spellRun(taId,boxId){const ta=document.getElementById(taId),box=document.getElementById(boxId);if(!ta||!box)return;
+ box.innerHTML='<span class="muted"><span class="spin"></span> Đang soát…</span>';
+ try{await loadDict()}catch(e){box.innerHTML=`<span class="bad">${esc(e.message)}</span>`;return}
+ const errs=spellErrors(ta.value);
+ if(!errs.length){box.innerHTML='<span class="ok">✓ Không thấy lỗi chính tả.</span> <span class="muted">(Chỉ soát chính tả từng chữ, ngữ pháp thì để AI chấm.)</span>';return}
+ const seen=new Set(),uniq=errs.filter(e=>{const k=e.w.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+ box.innerHTML=`<div class="muted" style="margin-bottom:6px"><b class="bad">${uniq.length} từ có thể sai chính tả.</b> Bấm từ đúng để sửa ngay:</div>`+uniq.map(e=>{const sg=suggest(e.w);return `<div class="gap" style="gap:6px;margin:6px 0"><s class="mine">${esc(e.w)}</s> →${sg.length?sg.map(s=>`<button class="sm" type="button" data-act="sp-fix" data-ta="${taId}" data-box="${boxId}" data-w="${esc(e.w)}" data-r="${esc(s)}">${esc(s)}</button>`).join(''):'<span class="muted">không có gợi ý</span>'}<button class="sm ghost" type="button" data-act="sp-ign" data-ta="${taId}" data-box="${boxId}" data-w="${esc(e.w)}" title="Từ này đúng (tên riêng, thuật ngữ)">Từ này đúng</button></div>`}).join('');
+}
+function spLog(wrong,right){const L=SPX().log,k=right.toLowerCase();const x=L[k]||(L[k]={right:k,wrong:[],n:0,ok:0});x.n++;x.last=today();const w=wrong.toLowerCase();if(w!==k&&!x.wrong.includes(w))x.wrong.push(w);x.wrong=x.wrong.slice(-4);save()}
+function spellBoxHTML(taId){return `<div class="gap mt" style="gap:8px"><button class="sm" type="button" data-act="sp-run" data-ta="${taId}" data-box="sp_${taId}">🔤 Soát chính tả</button></div><div id="sp_${taId}" class="spbox"></div>`}
+function spellReportHTML(text){if(!DICT)return '';const errs=spellErrors(text||'');if(!errs.length)return '';const seen=new Set();
+ return `<div class="exp" style="border-color:#e7b9a8"><b>🔤 Lỗi chính tả (${errs.length}):</b> ${errs.filter(e=>{const k=e.w.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).map(e=>{const s=suggest(e.w)[0];return `<s class="mine">${esc(e.w)}</s>${s?` → <b class="better">${esc(s)}</b>`:''}`}).join(' · ')}</div>`}
+/* --- dictation practice for words she often misspells --- */
+let SPQ=null;
+function spellCardHTML(){const L=Object.values(SPX().log).sort((a,b)=>(b.n-b.ok)-(a.n-a.ok));
+ if(SPQ){const x=SPQ.list[SPQ.i];return `<div class="card tape t3"><span class="kick">nghe rồi viết</span><h2 style="margin:4px 0 10px">Luyện chính tả · ${SPQ.i+1}/${SPQ.list.length}</h2>
+  <div class="gap"><button type="button" data-act="sp-say">🔊 Nghe từ</button><button class="ghost" type="button" data-act="sp-say" data-slow="1">🐢 Chậm</button></div>
+  <input id="spIn" class="mt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ vừa nghe rồi Enter" value="">
+  <div id="spRes" class="mt"></div><div class="gap mt"><button class="pri" type="button" data-act="sp-check">Kiểm tra</button><button class="ghost" type="button" data-act="sp-stop">Dừng</button></div></div>`}
+ return `<div class="card"><h2>🔤 Từ bạn hay viết sai (${L.length})</h2>${L.length?`<ul class="list" style="max-height:260px;overflow:auto">${L.slice(0,60).map(x=>`<li><span class="grow"><b class="better">${esc(x.right)}</b> <span class="muted">· từng viết: ${x.wrong.map(esc).join(', ')}</span></span><span class="pill ${x.ok>=3?'sage':'hot'}">${x.ok>=3?'đã nhớ':'sai '+x.n}</span></li>`).join('')}</ul><button class="pri mt" type="button" data-act="sp-start">🎧 Luyện chính tả (nghe – viết)</button>`:'<p class="muted">Khi bạn bấm sửa lỗi ở nút "Soát chính tả" hoặc AI bắt lỗi Chính tả, từ đó sẽ được lưu vào đây để luyện lại.</p>'}</div>`}
+function spRender(){const h=$('#spCard');if(h)h.innerHTML=spellCardHTML();const i=$('#spIn');if(i)i.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='sp-run')spellRun(b.dataset.ta,b.dataset.box);
+ if(a==='sp-fix'){const ta=document.getElementById(b.dataset.ta);if(!ta)return;const w=b.dataset.w,r=b.dataset.r;const re=new RegExp('(^|[^A-Za-z\'’])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z])','g');ta.value=ta.value.replace(re,(m0,p1)=>p1+r);ta.dispatchEvent(new Event('input',{bubbles:true}));spLog(w,r);spellRun(b.dataset.ta,b.dataset.box)}
+ if(a==='sp-ign'){const l=b.dataset.w.toLowerCase().replace(/’/g,"'");if(!SPX().ignore.includes(l))SPX().ignore.push(l);save();spellRun(b.dataset.ta,b.dataset.box)}
+ if(a==='sp-start'){const L=Object.values(SPX().log).sort((x,y)=>(y.n-y.ok)-(x.n-x.ok)).filter(x=>x.ok<3);const list=shuffle((L.length?L:Object.values(SPX().log)).slice(0,15));if(!list.length)return;SPQ={list,i:0};spRender();speakP(list[0].right,.85)}
+ if(a==='sp-say'&&SPQ)speakP(SPQ.list[SPQ.i].right,b.dataset.slow?.6:.85);
+ if(a==='sp-stop'){SPQ=null;spRender()}
+ if(a==='sp-check'&&SPQ)spCheck();
+ if(a==='sp-next'&&SPQ){SPQ.i++;if(SPQ.i>=SPQ.list.length){SPQ=null;toast('Xong lượt luyện chính tả!');petals(null);spRender();return}spRender();speakP(SPQ.list[SPQ.i].right,.85)}
+});
+function spCheck(){const x=SPQ.list[SPQ.i],v=($('#spIn').value||'').trim().toLowerCase(),ok=v===x.right;const rec=SPX().log[x.right];if(rec){if(ok)rec.ok=(rec.ok||0)+1;else{rec.n++;rec.ok=0}save()}
+ $('#spRes').innerHTML=ok?`<b class="ok">✓ Đúng rồi!</b> <b>${esc(x.right)}</b>`:`<b class="bad">✗ Chưa đúng.</b> Bạn gõ <s class="mine">${esc(v||'(trống)')}</s>, đúng là <b class="better" style="font-size:20px;letter-spacing:.5px">${esc(x.right)}</b>`;
+ const bt=document.querySelector('[data-act=sp-check]');if(bt){bt.dataset.act='sp-next';bt.textContent='Từ tiếp ▶'}}
+document.addEventListener('keydown',e=>{if(e.target.id==='spIn'&&e.key==='Enter'){e.preventDefault();const b=document.querySelector('[data-act=sp-check],[data-act=sp-next]');if(b)b.click()}});
 
 /* ---------- Cài đặt ---------- */
 function renderSettings(){
