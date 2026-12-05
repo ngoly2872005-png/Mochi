@@ -294,11 +294,27 @@ main{margin-left:236px;max-width:1220px;padding-top:30px}
 .fc{min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:14px;font-size:19px;line-height:1.6}
 .erow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.erow .bar{flex:1;height:8px;border-radius:4px;background:var(--paper2);overflow:hidden}.erow .bar i{display:block;height:100%;background:var(--m2)}
 @media(max-width:900px){main{margin-left:0;padding:18px 14px 104px}.hero{grid-template-columns:minmax(0,1fr);padding:20px}.hero .art{display:none}.bottom{box-shadow:none;background:var(--paper)}.bottom a.on{background:transparent;color:var(--m)}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.trk .hm{display:none}}
+
+.brand{position:relative;padding-right:34px}.sidetog{position:absolute;right:0;top:4px;min-height:30px!important;width:30px;padding:0!important;border-radius:8px!important;background:transparent;border:0;color:var(--muted)}.sidetog:hover{background:var(--paper)!important;color:var(--ink)}
+.side,main{transition:width .2s ease,margin-left .2s ease,padding .2s ease}
+@media(min-width:901px){
+:root[data-side=mini] .side{width:72px;padding:18px 10px;overflow:visible}
+:root[data-side=mini] main{margin-left:72px}
+:root[data-side=mini] .brand{padding:0 0 18px;justify-content:center;flex-direction:column;gap:10px}
+:root[data-side=mini] #brandName{display:none}
+:root[data-side=mini] .sidetog{position:static;transform:scaleX(-1)}
+:root[data-side=mini] .nav a{justify-content:center;padding:10px 0}
+:root[data-side=mini] .nav a span:not(.cnt){display:none}
+:root[data-side=mini] .nav a{position:relative}:root[data-side=mini] .nav a .cnt{position:absolute;top:2px;right:6px;margin:0;font-size:10px;padding:0 5px}
+:root[data-side=mini] .sidefoot{flex-direction:column;padding:0 0 10px}
+:root[data-side=mini] .swatches{flex-direction:column;gap:7px}:root[data-side=mini] .sidefoot>.gap{flex-direction:column}
+:root[data-side=mini] .side .ai{padding:10px 0;text-align:center;font-size:0}:root[data-side=mini] .side .ai b{font-size:0}:root[data-side=mini] .side .ai>*:not(b){display:none}:root[data-side=mini] .side .ai .dot{width:10px;height:10px;margin:0}
+}
 </style>
 </head>
 <body>
 <aside class="side">
-  <div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15c0 8 6 13 13 13s13-5 13-13z" fill="#fbe7ec"/><ellipse cx="16" cy="15" rx="13" ry="3.6" fill="#f3d5dc"/><ellipse cx="16" cy="15.4" rx="11" ry="2.6" fill="#e39aae"/><circle cx="23" cy="7" r="3" fill="#f0b9c8"/><circle cx="23" cy="7" r="1" fill="#b07f3f"/></svg></span><span id="brandName">Study OS<small>Học có gu, deadline có kế</small></span></div>
+  <div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15c0 8 6 13 13 13s13-5 13-13z" fill="#fbe7ec"/><ellipse cx="16" cy="15" rx="13" ry="3.6" fill="#f3d5dc"/><ellipse cx="16" cy="15.4" rx="11" ry="2.6" fill="#e39aae"/><circle cx="23" cy="7" r="3" fill="#f0b9c8"/><circle cx="23" cy="7" r="1" fill="#b07f3f"/></svg></span><span id="brandName">Study OS<small>Học có gu, deadline có kế</small></span><button class="sidetog" type="button" data-act="side-tog" title="Thu gọn / mở thanh bên (phím [ )" aria-label="Thu gọn thanh bên"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M15 10l-2 2 2 2"/></svg></button></div>
   <nav class="nav" id="nav"></nav>
   <div class="sidefoot"><div class="swatches" role="group" aria-label="Màu giao diện"><button class="sw" type="button" data-act="accent" data-k="rose" title="Hồng sakura" aria-label="Màu hồng"></button><button class="sw" type="button" data-act="accent" data-k="matcha" title="Xanh matcha" aria-label="Màu xanh matcha"></button><button class="sw" type="button" data-act="accent" data-k="lavender" title="Tím oải hương" aria-label="Màu tím oải hương"></button></div><div class="gap" style="gap:6px"><button class="icob" type="button" data-act="theme" id="themeB" title="Sáng / tối" aria-label="Đổi sáng tối">🌗</button><button class="icob" type="button" id="installB" title="Cài app" aria-label="Cài app">📲</button></div></div>
   <div class="ai" id="aibox" role="button" tabindex="0" style="margin-top:0"></div>
@@ -498,7 +514,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.0';
+let lastErr='';const APPV='v6.1';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -534,7 +550,7 @@ const aiBtn=(id,label,cls='pri')=>`<button class="${cls}" id="${id}" type="butto
 function shell(v){
  const due=S.mistakes.filter(m=>m.due<=today()).length;
  const short={'lich-thi':'Ôn thi','cai-dat':'AI','cau-sai':'Câu sai','luyen-dich':'Dịch','tu-vung':'Từ'};
- const item=([id,l,ic],b)=>`<a href="#${id}" class="${v===id?'on':''}">${ic}<span>${b&&short[id]||l}</span>${id==='cau-sai'&&due?`<span class="cnt">${due}</span>`:''}</a>`;
+ const item=([id,l,ic],b)=>`<a href="#${id}" class="${v===id?'on':''}" title="${l}">${ic}<span>${b&&short[id]||l}</span>${id==='cau-sai'&&due?`<span class="cnt">${due}</span>`:''}</a>`;
  $('#brandName').innerHTML=esc(S.name?S.name+"'s Study OS":'Mochi Study')+'<small>Học có gu, deadline có kế</small>';document.title=S.name?S.name+"'s Study OS":'Mochi Study';
  $('#nav').innerHTML=TABS.map(t=>item(t,0)).join('');$('#bnav').innerHTML=TABS.map(t=>item(t,1)).join('');
  const l=ready();
@@ -1575,7 +1591,7 @@ function weekCard(){const t=today(),d=parseK(t),dow=(d.getDay()+6)%7,mon=addDays
  <p class="muted" style="margin:12px 0 0">🐰 ${tip}</p></div>`}
 
 /* ================= THEME & INSTALL ================= */
-function applyTheme(){const t=S.theme||'auto',r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;const a=S.accent||'rose';if(a==='rose')r.removeAttribute('data-accent');else r.dataset.accent=a;document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.k===a));const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=({rose:'#f8f0f1',matcha:'#f0f4ec',lavender:'#f2f0f9'})[a]}
+function applyTheme(){const t=S.theme||'auto',r=document.documentElement;if(S.ui&&S.ui.mini)r.dataset.side='mini';else r.removeAttribute('data-side');if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;const a=S.accent||'rose';if(a==='rose')r.removeAttribute('data-accent');else r.dataset.accent=a;document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.k===a));const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=({rose:'#f8f0f1',matcha:'#f0f4ec',lavender:'#f2f0f9'})[a]}
 let deferredInstall=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=$('#installB');if(b)b.style.display=''});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
@@ -1600,6 +1616,7 @@ document.addEventListener('click',e=>{const tg=e.target.closest('button');
  if(a==='sh-play'){const p=shPool();speakSmart(p[SH.i]||'',+b.dataset.r,b,'ai')}
  if(a==='sh-next'){stopMic();const p=shPool();SH.i=(SH.i+1)%Math.max(1,p.length);SH.res=null;SH.said='';renderShadow()}
  if(a==='sh-rec'){if(recBtn===b){stopMic();shCheck();return}const ta=$('#shSaid');ta.value='';SH.res=null;startMic(ta,b)}
+ if(a==='side-tog'){S.ui=S.ui||{};S.ui.mini=!S.ui.mini;save();applyTheme()}
  if(a==='accent'){S.accent=b.dataset.k;save();applyTheme();if(location.hash==='#cai-dat')shell('cai-dat');toast(({rose:'Hồng sakura',matcha:'Xanh matcha',lavender:'Tím oải hương'})[S.accent]+' 🌸')}
  if(a==='theme'){const order=['auto','light','dark'];S.theme=order[(order.indexOf(S.theme||'auto')+1)%3];save();applyTheme();shell(location.hash.slice(1)||'hom-nay');toast('Giao diện: '+({auto:'theo máy',light:'sáng',dark:'tối'})[S.theme])}
 });
@@ -1895,6 +1912,7 @@ document.addEventListener('click',e=>{const tg=e.target.closest('button');if(tg&
 });
 document.addEventListener('input',e=>{if(e.target.id==='nbQ'){nbQ=e.target.value;const pos=e.target.selectionStart;renderDrill();const i=$('#nbQ');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
 document.addEventListener('change',e=>{if(e.target.id==='goalSel'){S.goal=+e.target.value;save();renderToday()}if(e.target.id==='fcSel'){S.fcSel=e.target.value;save()}});
+document.addEventListener('keydown',e=>{if(e.key==='['&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.ctrlKey&&!e.metaKey){S.ui=S.ui||{};S.ui.mini=!S.ui.mini;save();applyTheme()}});
 document.addEventListener('keydown',e=>{if(location.hash!=='#luyen-dich'||!FCD||FCD.done||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(!FCD.flip&&(e.key===' '||e.key==='Enter')){e.preventDefault();FCD.flip=true;renderDrill()}else if(FCD.flip&&(e.key==='1'||e.key==='2')){fcRate(e.key==='1')}});
 
