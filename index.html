@@ -514,7 +514,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.2';
+let lastErr='';const APPV='v6.3';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -702,8 +702,8 @@ function bookParas(text){let ps=String(text||'').split(/\n\s*\n/).map(x=>x.repla
  const out=[];for(const x of ps){if(out.length&&words(out[out.length-1])<25)out[out.length-1]+=' '+x;else out.push(x)}return out}
 let bkSel='';
 function renderDrill(){
- const segH=m=>`<div class="seg" style="margin-bottom:18px">${[['ai','Đề AI ra'],['book','Bài trong sách'],['exam','Thi thử'],['flash','Dịch nhẩm'],['track','Tiến độ'],['note','Sổ tay']].map(([k,l])=>`<button type="button" class="${m===k?'on':''}" data-act="dr-mode" data-k="${k}">${l}</button>`).join('')}</div>`;
- {const M=S.draft.mode||'ai',X={flash:['Dịch nhẩm theo câu','Lật thẻ từng câu trong sách để ôn nhanh cả cuốn.',renderFlash],track:['Tiến độ luyện dịch','Bài nào đã dịch, dịch mấy lần, điểm ra sao, và bạn hay sai loại lỗi nào.',renderTrack],note:['Sổ tay dịch','Cấu trúc, collocation và từ vựng gom từ tất cả các lần chấm.',renderNotebook]}[M];
+ const segH=m=>`<div class="seg" style="margin-bottom:18px">${[['ai','Đề AI ra'],['book','Bài trong sách'],['exam','Thi thử'],['flash','Dịch nhẩm'],['track','Tiến độ'],['note','Sổ tay'],['tips','💡 Mẹo thi']].map(([k,l])=>`<button type="button" class="${m===k?'on':''}" data-act="dr-mode" data-k="${k}">${l}</button>`).join('')}</div>`;
+ {const M=S.draft.mode||'ai',X={flash:['Dịch nhẩm theo câu','Lật thẻ từng câu trong sách để ôn nhanh cả cuốn.',renderFlash],track:['Tiến độ luyện dịch','Bài nào đã dịch, dịch mấy lần, điểm ra sao, và bạn hay sai loại lỗi nào.',renderTrack],note:['Sổ tay dịch','Cấu trúc, collocation và từ vựng gom từ tất cả các lần chấm.',renderNotebook],tips:['Mẹo thi dịch Việt → Anh','Những điều cần nhớ trong đầu trước khi vào phòng thi.',renderTips]}[M];
   if(X){$('#luyen-dich').innerHTML=`<h1>${X[0]}</h1><p class="sub">${X[1]}</p>${segH(M)}<div id="dxHost"></div>`;X[2]($('#dxHost'));return}}
  if((S.draft.mode||'ai')==='exam'){$('#luyen-dich').innerHTML=`<span class="kick">từng câu một, chậm mà chắc</span><h1>Phòng luyện dịch Việt → Anh</h1><p class="sub">Thi thử như thật: nhiều đoạn, bấm giờ, AI chấm từng đoạn và tổng kết lỗi hay mắc.</p>${segH('exam')}<div id="dxHost"></div>`;renderDExam($('#dxHost'));return}
  const d=S.draft,mode=d.mode||'ai',bk=S.book.find(x=>x.id===bkSel)||S.book.find(x=>x.id===d.ref?.lesson)||S.book[0];if(bk)bkSel=bk.id;
@@ -2025,6 +2025,54 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='idi-today'){S.idiOff=0;renderToday()}
  if(a==='idi-save'){const [ph,k,ipa,vi,en,ex]=IDI[idiomIdx()];const n=vMerge([{w:ph,pos:k==='i'?'idiom':'collocation',d:en,syn:[],vi,ipa,ex}],'IELTS');toast(n?'Đã lưu “'+ph+'” vào bộ IELTS':'Cụm này đã có trong bộ từ rồi')}
 });
+
+/* ================= EXAM TIPS for Vietnamese→English translation ================= */
+const TIPS={
+ flow:[
+  ['Đọc hết cả đoạn trước khi dịch (1–2 phút)','Gạch chân chủ đề, các ý chính và những chữ "khó" (thành ngữ, Hán Việt, cụm cố định). Hiểu ý cả đoạn rồi mới dịch thì không bị dịch sai ngữ cảnh.'],
+  ['Chia giờ đều cho các đoạn','Ví dụ 75 phút cho 5 đoạn: ~13 phút dịch + 2 phút soát mỗi đoạn. Đoạn nào kẹt quá 3 phút thì đánh dấu, làm đoạn sau rồi quay lại.'],
+  ['Không bỏ trống câu nào','Bỏ trống = 0 điểm. Không nhớ từ thì diễn giải bằng từ đơn giản (paraphrase), vẫn được điểm ý.'],
+  ['Dịch ý, không dịch chữ','Đọc xong câu tiếng Việt, hỏi: "Người bản xứ sẽ nói ý này thế nào?" rồi mới viết. Tránh xếp từ tiếng Anh theo trật tự tiếng Việt.'],
+  ['Chừa 5 phút cuối để soát cả bài','Soát theo checklist bên dưới: thì, mạo từ, số nhiều, chủ–vị, chính tả. Lỗi nhỏ mất điểm nhiều nhất.']],
+ rules:[
+  ['Xác định chủ ngữ thật','Tiếng Việt hay bỏ chủ ngữ hoặc dùng cấu trúc đề–thuyết. Tiếng Anh bắt buộc có chủ ngữ.','Nhà này cửa sổ to. → <b>This house has</b> large windows.'],
+  ['Giữ thì nhất quán','Tiếng Việt không chia thì; tiếng Anh phải chọn một thì và giữ xuyên suốt. Sự kiện đã xong → quá khứ; sự thật, xu hướng → hiện tại.','Năm 2006, Việt Nam gia nhập WTO. → In 2006, Vietnam <b>joined</b> the WTO.'],
+  ['Mạo từ a / an / the','Danh từ đếm được số ít luôn cần mạo từ. Nhắc lần 2, hoặc chỉ cái cụ thể → the. Nói chung chung → số nhiều không mạo từ.','<b>Students</b> should respect <b>the</b> teachers who taught them.'],
+  ['Số nhiều & chủ–vị','"Các, những, nhiều" → danh từ số nhiều. Kiểm tra động từ chia theo chủ ngữ (he/she/it + V-s).','Nhiều sinh viên… → Many <b>students are</b>…'],
+  ['"Được / bị" → bị động (khi cần)','Không phải "được" nào cũng là bị động. "Được + lợi ích" thường dịch chủ động (benefit from, receive).','Học sinh được học miễn phí. → Students <b>receive</b> free education.'],
+  ['Bỏ "thì, là, mà" thừa','Các hư từ này thường không cần dịch. "Là" trước tính từ → be; trước danh từ → be hoặc bỏ tùy cấu trúc.','Cô ấy thì rất giỏi. → She <b>is</b> very good.'],
+  ['"Có" không phải lúc nào cũng là have','Tồn tại → there is/are; sở hữu → have; xuất hiện, xảy ra → occur, emerge…','Có nhiều lý do… → <b>There are</b> several reasons…'],
+  ['Danh từ Hán Việt → đổi từ loại cho tự nhiên','Câu tiếng Việt nhiều danh từ ("sự phát triển của…") có thể đổi sang động từ cho gọn.','Sự phát triển của kinh tế đã… → The economy <b>has grown</b>…'],
+  ['Câu dài → tách hoặc nối đúng cách','Không nối 2 mệnh đề chỉ bằng dấu phẩy (comma splice). Dùng and, but, which, while… hoặc tách thành 2 câu.','…, <b>which</b> has led to… / …. <b>This</b> has led to…'],
+  ['Collocation đúng cặp','Động từ + danh từ phải đi đúng cặp. Không chắc thì chọn cụm quen thuộc nhất.','commit a crime (✗ make a crime) · make progress (✗ do progress)']],
+ kit:[
+  ['Không những… mà còn…','Not only … but also … / Not only + đảo ngữ'],
+  ['Chính … mà / là …','It is/was … that …'],
+  ['Mặc dù … nhưng …','Although S V, S V (không dùng "but")'],
+  ['Càng … càng …','The + so sánh hơn …, the + so sánh hơn …'],
+  ['Người ta cho rằng …','It is believed/said that … / S is believed to …'],
+  ['Nhờ … mà …','Thanks to …, S V / … owing to …'],
+  ['Do … nên …','As/Since S V, S V / Due to + N'],
+  ['Ngày càng …','increasingly + adj / more and more …'],
+  ['Đã đến lúc …','It is (high) time S V-ed / to V'],
+  ['Điều đáng nói là …','What is noteworthy is that …'],
+  ['… đến nỗi …','so + adj + that … / such + N + that …'],
+  ['Cần phải …','It is essential/necessary to … / S need(s) to …']],
+ check:['Mỗi câu có chủ ngữ + động từ chính','Thì nhất quán trong cả đoạn','Mạo từ trước danh từ số ít đếm được','Danh từ số nhiều có -s, động từ chia đúng','Không có comma splice, không câu cụt','Giới từ & collocation đúng cặp','Tên riêng, đầu câu viết hoa','Chính tả: đọc lại từng từ dài','Không sót ý, không thêm ý của mình','Đọc lại thành tiếng trong đầu: có tự nhiên không?'],
+ day:['Ngủ đủ, sáng ăn nhẹ, mang từ điển giấy quen tay + 2 bút.','Sáng thi: lướt Sổ tay (cấu trúc, collocation) và thẻ "Câu hay vấp", không học bài mới.','Vào phòng: đọc đề hết một lượt, chia giờ, làm đoạn dễ trước.','Gặp đoạn trong sách: viết lại bản bạn nhớ, nhưng vẫn soát kỹ ngữ pháp.','Gặp đoạn lạ: bình tĩnh, dịch ý từng câu, dùng cấu trúc trong "Hộp đồ nghề".']};
+function myErrTips(){const E=S.errlog||[];if(!E.length)return '';const c={};E.forEach(e=>{(c[e.t]=c[e.t]||{n:0,r:[]}).n++;if(e.r&&c[e.t].r.length<3&&!c[e.t].r.includes(e.r))c[e.t].r.push(e.r)});
+ const top=Object.entries(c).sort((a,b)=>b[1].n-a[1].n).slice(0,3);
+ return `<div class="card" style="border-color:var(--m2)"><h2>🎯 3 lỗi bạn hay mắc nhất, nhớ kỹ nha</h2>${top.map(([t,x],i)=>`<div class="sent" style="padding:12px 14px"><b>${i+1}. ${esc(t)}</b> <span class="muted">· ${x.n} lần</span>${x.r.length?`<ul style="margin:6px 0 0;padding-left:18px">${x.r.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</div>`).join('')}<p class="muted" style="margin:10px 0 0">Lấy từ các bài bạn đã chấm. Bấm "Tiến độ" để xem chi tiết từng câu sai.</p></div>`}
+function renderTips(host){const ck=S.tipChk||{};
+ host.innerHTML=`${myErrTips()}
+ <div class="g2 mt2"><div class="card"><h2>⏱ Quy trình làm bài</h2><ol style="margin:0;padding-left:20px">${TIPS.flow.map(([t,d])=>`<li style="margin-bottom:10px"><b>${t}</b><div class="muted">${d}</div></li>`).join('')}</ol></div>
+ <div class="card"><h2>✅ Checklist soát bài (5 phút cuối)</h2><p class="muted" style="margin-top:0">Luyện tick thử sau mỗi bài dịch cho thành phản xạ.</p>${TIPS.check.map((t,i)=>`<label class="gap" style="gap:10px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:500"><input type="checkbox" data-tchk="${i}" ${ck[i]?'checked':''} style="width:18px;height:18px">${t}</label>`).join('')}<button class="sm ghost mt" type="button" data-act="tchk-reset">Bỏ tick hết</button></div></div>
+ <div class="card mt2"><h2>📐 10 quy tắc Việt → Anh hay bị trừ điểm</h2>${TIPS.rules.map(([t,d,ex],i)=>`<details class="fold sent" ${i<3?'open':''}><summary style="cursor:pointer;list-style:none"><b>${i+1}. ${t}</b> <span class="muted">▾</span></summary><div class="muted" style="margin-top:6px">${d}</div><div class="exp s" style="margin-top:8px">${ex}</div></details>`).join('')}</div>
+ <div class="g2 mt2"><div class="card"><h2>🧰 Hộp đồ nghề: cấu trúc ăn điểm</h2><table class="trk"><tbody>${TIPS.kit.map(([vi,en])=>`<tr style="cursor:default"><td style="width:42%"><b>${vi}</b></td><td>${en}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h2>🌸 Ngày thi</h2><ol style="margin:0;padding-left:20px">${TIPS.day.map(t=>`<li style="margin-bottom:8px">${t}</li>`).join('')}</ol>
+ <div class="exp mt2"><b>Câu thần chú:</b> Hiểu ý → Tìm chủ ngữ → Chọn thì → Viết tự nhiên → Soát mạo từ, số nhiều, chính tả.</div></div></div>`}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.tchk!=null){S.tipChk=S.tipChk||{};S.tipChk[e.target.dataset.tchk]=e.target.checked;save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=tchk-reset]');if(b){S.tipChk={};save();renderDrill()}});
 
 /* ---------- Cài đặt ---------- */
 function renderSettings(){
