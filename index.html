@@ -514,7 +514,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.1';
+let lastErr='';const APPV='v6.2';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -643,7 +643,7 @@ function renderToday(){
    <div class="mt">${aiBtn('planB','Lên kế hoạch','pri full')}</div>
    <div id="planBox" class="mt">${planHTML()}</div>
   </div>
-  ${(w=>`<div class="card tape t3"><span class="kick">cụm từ của ngày</span><div class="word mt"><div class="grow"><div class="en">${esc(w[0])}</div><div class="muted">${esc(w[1])}</div></div>${sayBtn(w[0])}</div><p class="muted" style="margin:12px 0 0">${w[2]?'Lấy từ bài bạn đã luyện. ':''}Chép tay 3 lần rồi đặt 1 câu với nó nha ✍️</p></div>`)(wordOfDay())}
+  ${idiomCard()}
   </div>
  </div>`;
 }
@@ -1915,6 +1915,116 @@ document.addEventListener('change',e=>{if(e.target.id==='goalSel'){S.goal=+e.tar
 document.addEventListener('keydown',e=>{if(e.key==='['&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.ctrlKey&&!e.metaKey){S.ui=S.ui||{};S.ui.mini=!S.ui.mini;save();applyTheme()}});
 document.addEventListener('keydown',e=>{if(location.hash!=='#luyen-dich'||!FCD||FCD.done||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(!FCD.flip&&(e.key===' '||e.key==='Enter')){e.preventDefault();FCD.flip=true;renderDrill()}else if(FCD.flip&&(e.key==='1'||e.key==='2')){fcRate(e.key==='1')}});
+
+/* ================= IDIOM / COLLOCATION OF THE DAY ================= */
+/* [phrase, kind (i=idiom, c=collocation), IPA, nghĩa tiếng Việt, English meaning, example, dịch ví dụ] */
+const IDI=[
+["a blessing in disguise","i","/ə ˈblesɪŋ ɪn dɪsˈɡaɪz/","trong cái rủi có cái may","something that seems bad at first but turns out to be good","Losing that job was a blessing in disguise – it pushed me to start my own business.","Mất việc hóa ra lại là may – nó thúc tôi tự kinh doanh."],
+["bridge the gap","c","/brɪdʒ ðə ɡæp/","thu hẹp khoảng cách","reduce the difference between two groups or things","Online courses can help bridge the gap between rural and urban students.","Các khóa học trực tuyến có thể giúp thu hẹp khoảng cách giữa học sinh nông thôn và thành thị."],
+["hit the books","i","/hɪt ðə bʊks/","cắm đầu vào học","start studying hard","I can't go out tonight; I really need to hit the books before Monday's exam.","Tối nay mình không đi được, phải cắm đầu học trước kỳ thi thứ Hai."],
+["play a pivotal role in","c","/pleɪ ə ˈpɪvətl rəʊl ɪn/","đóng vai trò then chốt trong","be extremely important in something","Teachers play a pivotal role in shaping young people's values.","Giáo viên đóng vai trò then chốt trong việc định hình giá trị của giới trẻ."],
+["once in a blue moon","i","/wʌns ɪn ə bluː muːn/","hiếm khi, năm thì mười họa","very rarely","I only eat fast food once in a blue moon.","Năm thì mười họa tôi mới ăn đồ ăn nhanh."],
+["raise awareness of","c","/reɪz əˈweənəs əv/","nâng cao nhận thức về","make people know more about an issue","The campaign aims to raise awareness of plastic pollution.","Chiến dịch nhằm nâng cao nhận thức về ô nhiễm nhựa."],
+["the tip of the iceberg","i","/ðə tɪp əv ði ˈaɪsbɜːɡ/","phần nổi của tảng băng","a small visible part of a much bigger problem","The reported cases are just the tip of the iceberg.","Những ca được báo cáo chỉ là phần nổi của tảng băng."],
+["meet the demand for","c","/miːt ðə dɪˈmɑːnd fɔː/","đáp ứng nhu cầu về","supply enough of what people need","The city is building more schools to meet the demand for education.","Thành phố đang xây thêm trường để đáp ứng nhu cầu học tập."],
+["break the ice","i","/breɪk ði aɪs/","phá vỡ bầu không khí ngại ngùng","make people feel more relaxed at the start of a meeting","Our teacher told a joke to break the ice on the first day.","Cô giáo kể một câu chuyện cười để phá vỡ không khí ngại ngùng ngày đầu."],
+["pose a threat to","c","/pəʊz ə θret tə/","đe dọa, gây mối đe dọa cho","be a danger to someone or something","Rising sea levels pose a serious threat to coastal cities.","Mực nước biển dâng gây mối đe dọa nghiêm trọng cho các thành phố ven biển."],
+["under the weather","i","/ˈʌndə ðə ˈweðə/","hơi mệt, không khỏe","feeling slightly ill","I'm feeling a bit under the weather, so I'll stay home today.","Hôm nay tôi hơi mệt nên sẽ ở nhà."],
+["have a profound impact on","c","/hæv ə prəˈfaʊnd ˈɪmpækt ɒn/","có tác động sâu sắc đến","strongly affect something","Social media has had a profound impact on how we communicate.","Mạng xã hội đã tác động sâu sắc đến cách chúng ta giao tiếp."],
+["cost an arm and a leg","i","/kɒst ən ɑːm ənd ə leɡ/","đắt cắt cổ","be very expensive","Renting a flat in the city centre costs an arm and a leg.","Thuê căn hộ ở trung tâm thành phố đắt cắt cổ."],
+["make ends meet","i","/meɪk endz miːt/","xoay xở đủ sống","have just enough money for basic needs","Many migrant workers take two jobs to make ends meet.","Nhiều lao động nhập cư làm hai việc để xoay xở đủ sống."],
+["eradicate poverty","c","/ɪˈrædɪkeɪt ˈpɒvəti/","xóa đói giảm nghèo","completely remove poverty","The government has launched a programme to eradicate poverty in remote areas.","Chính phủ phát động chương trình xóa nghèo ở vùng sâu vùng xa."],
+["on the same page","i","/ɒn ðə seɪm peɪdʒ/","cùng quan điểm, hiểu ý nhau","agreeing or understanding something in the same way","Let's meet before the presentation so we're all on the same page.","Gặp nhau trước buổi thuyết trình để cả nhóm thống nhất nhé."],
+["take measures to","c","/teɪk ˈmeʒəz tə/","thực hiện biện pháp để","do something officially to deal with a problem","Authorities must take measures to reduce traffic congestion.","Chính quyền phải có biện pháp giảm ùn tắc giao thông."],
+["get the hang of","i","/ɡet ðə hæŋ əv/","dần quen, nắm được cách làm","learn how to do something","It took me a month to get the hang of IELTS Writing Task 1.","Mình mất một tháng mới quen được Writing Task 1."],
+["a double-edged sword","i","/ə ˌdʌbl ˈedʒd sɔːd/","con dao hai lưỡi","something with both good and bad effects","Technology is a double-edged sword for young learners.","Công nghệ là con dao hai lưỡi với người học nhỏ tuổi."],
+["broaden one's horizons","c","/ˈbrɔːdn wʌnz həˈraɪznz/","mở mang tầm mắt","gain new knowledge and experiences","Studying abroad really broadened my horizons.","Đi du học thực sự giúp tôi mở mang tầm mắt."],
+["burn the midnight oil","i","/bɜːn ðə ˈmɪdnaɪt ɔɪl/","thức khuya học/làm việc","work or study late into the night","She burned the midnight oil to finish her thesis on time.","Cô ấy thức khuya để kịp hoàn thành khóa luận."],
+["foster a sense of community","c","/ˈfɒstə ə sens əv kəˈmjuːnəti/","nuôi dưỡng tinh thần cộng đồng","help people feel connected to each other","Village festivals foster a sense of community.","Lễ hội làng nuôi dưỡng tinh thần cộng đồng."],
+["keep an eye on","i","/kiːp ən aɪ ɒn/","để mắt tới, trông chừng","watch carefully","Parents should keep an eye on how much time children spend online.","Cha mẹ nên để mắt tới thời gian con cái lên mạng."],
+["preserve cultural heritage","c","/prɪˈzɜːv ˈkʌltʃərəl ˈherɪtɪdʒ/","bảo tồn di sản văn hóa","protect traditions and historic things","Local communities play a key role in preserving cultural heritage.","Cộng đồng địa phương đóng vai trò chủ chốt trong bảo tồn di sản văn hóa."],
+["the ball is in your court","i","/ðə bɔːl ɪz ɪn jɔː kɔːt/","giờ đến lượt bạn quyết định","it is your turn to take action","I've sent my application; now the ball is in their court.","Tôi đã nộp hồ sơ, giờ quyền quyết định là ở họ."],
+["bear the brunt of","c","/beə ðə brʌnt əv/","hứng chịu nặng nề nhất","suffer the worst part of something","The poor often bear the brunt of economic crises.","Người nghèo thường hứng chịu nặng nề nhất trong khủng hoảng kinh tế."],
+["learn by heart","i","/lɜːn baɪ hɑːt/","học thuộc lòng","memorise something completely","We had to learn the poem by heart.","Chúng tôi phải học thuộc lòng bài thơ."],
+["strike a balance between","c","/straɪk ə ˈbæləns bɪˈtwiːn/","cân bằng giữa","find a fair middle point between two things","Students need to strike a balance between study and rest.","Sinh viên cần cân bằng giữa học và nghỉ ngơi."],
+["every cloud has a silver lining","i","/ˈevri klaʊd hæz ə ˈsɪlvə ˈlaɪnɪŋ/","sau cơn mưa trời lại sáng","there is something good in every bad situation","I failed the first test, but every cloud has a silver lining – I learned how to revise properly.","Lần đầu thi trượt, nhưng sau cơn mưa trời lại sáng – tôi học được cách ôn bài."],
+["widen the gap between","c","/ˈwaɪdn ðə ɡæp bɪˈtwiːn/","nới rộng khoảng cách giữa","make the difference bigger","Unequal access to the internet may widen the gap between rich and poor.","Tiếp cận internet không đồng đều có thể nới rộng khoảng cách giàu nghèo."],
+["a piece of cake","i","/ə piːs əv keɪk/","dễ như ăn bánh","very easy","The reading section was a piece of cake.","Phần đọc dễ như ăn bánh."],
+["gain valuable experience","c","/ɡeɪn ˈvæljuəbl ɪkˈspɪəriəns/","tích lũy kinh nghiệm quý báu","get useful practical knowledge","Internships allow students to gain valuable experience.","Thực tập giúp sinh viên tích lũy kinh nghiệm quý báu."],
+["see eye to eye","i","/siː aɪ tə aɪ/","đồng quan điểm","agree completely","My parents and I don't always see eye to eye on my career.","Bố mẹ và tôi không phải lúc nào cũng đồng quan điểm về nghề nghiệp của tôi."],
+["fulfil one's obligations","c","/fʊlˈfɪl wʌnz ˌɒblɪˈɡeɪʃnz/","làm tròn nghĩa vụ","do what one has to do","Every citizen must fulfil their obligations to society.","Mọi công dân phải làm tròn nghĩa vụ với xã hội."],
+["go the extra mile","i","/ɡəʊ ði ˈekstrə maɪl/","nỗ lực hơn mức cần thiết","make more effort than expected","Good teachers always go the extra mile for their students.","Giáo viên giỏi luôn tận tâm hơn mức cần thiết vì học trò."],
+["exert pressure on","c","/ɪɡˈzɜːt ˈpreʃə ɒn/","gây áp lực lên","try to force someone to do something","Parents shouldn't exert too much pressure on their children.","Cha mẹ không nên gây quá nhiều áp lực lên con cái."],
+["in the long run","i","/ɪn ðə lɒŋ rʌn/","về lâu dài","over a long period of time","Investing in education pays off in the long run.","Đầu tư cho giáo dục sẽ có lợi về lâu dài."],
+["a heavy workload","c","/ə ˈhevi ˈwɜːkləʊd/","khối lượng công việc nặng","a large amount of work","Final-year students often struggle with a heavy workload.","Sinh viên năm cuối thường vật lộn với khối lượng bài vở nặng."],
+["let the cat out of the bag","i","/let ðə kæt aʊt əv ðə bæɡ/","lỡ miệng để lộ bí mật","reveal a secret by mistake","Who let the cat out of the bag about the surprise party?","Ai lỡ miệng làm lộ chuyện tiệc bất ngờ vậy?"],
+["make a significant contribution to","c","/meɪk ə sɪɡˈnɪfɪkənt ˌkɒntrɪˈbjuːʃn tə/","đóng góp đáng kể cho","help greatly in achieving something","Remittances make a significant contribution to the national economy.","Kiều hối đóng góp đáng kể cho nền kinh tế quốc gia."],
+["hit the nail on the head","i","/hɪt ðə neɪl ɒn ðə hed/","nói trúng phóc","describe exactly what is causing a problem","You hit the nail on the head – the real issue is lack of time.","Bạn nói trúng phóc – vấn đề thật sự là thiếu thời gian."],
+["boost economic growth","c","/buːst ˌiːkəˈnɒmɪk ɡrəʊθ/","thúc đẩy tăng trưởng kinh tế","make the economy grow faster","Joining the WTO helped boost economic growth.","Gia nhập WTO giúp thúc đẩy tăng trưởng kinh tế."],
+["by the skin of one's teeth","i","/baɪ ðə skɪn əv wʌnz tiːθ/","suýt soát, sát nút","only just","I passed the exam by the skin of my teeth.","Tôi qua môn sát nút."],
+["a sedentary lifestyle","c","/ə ˈsedntri ˈlaɪfstaɪl/","lối sống ít vận động","a way of life with little physical activity","A sedentary lifestyle increases the risk of heart disease.","Lối sống ít vận động làm tăng nguy cơ bệnh tim."],
+["put oneself in someone's shoes","i","/pʊt wʌnˈself ɪn ˈsʌmwʌnz ʃuːz/","đặt mình vào vị trí người khác","imagine being in another person's situation","Put yourself in her shoes – how would you feel?","Đặt mình vào vị trí của cô ấy xem – bạn sẽ thấy thế nào?"],
+["address the issue of","c","/əˈdres ði ˈɪʃuː əv/","giải quyết vấn đề","start dealing with a problem","We must address the issue of youth unemployment.","Chúng ta phải giải quyết vấn đề thất nghiệp ở giới trẻ."],
+["call it a day","i","/kɔːl ɪt ə deɪ/","dừng lại, nghỉ thôi","stop working for the day","We've translated five passages – let's call it a day.","Dịch được năm đoạn rồi, nghỉ thôi."],
+["deteriorate rapidly","c","/dɪˈtɪəriəreɪt ˈræpɪdli/","xuống cấp nhanh chóng","become worse quickly","Air quality in big cities has deteriorated rapidly.","Chất lượng không khí ở các thành phố lớn xuống cấp nhanh chóng."],
+["think outside the box","i","/θɪŋk ˌaʊtˈsaɪd ðə bɒks/","tư duy sáng tạo, khác lối mòn","think in a new and creative way","Employers value graduates who can think outside the box.","Nhà tuyển dụng đánh giá cao sinh viên biết tư duy sáng tạo."],
+["at the expense of","c","/ət ði ɪkˈspens əv/","đánh đổi bằng, gây thiệt hại cho","causing harm or loss to something","Economic growth should not come at the expense of the environment.","Tăng trưởng kinh tế không nên đánh đổi bằng môi trường."],
+["out of the blue","i","/aʊt əv ðə bluː/","bất ngờ, không báo trước","unexpectedly","An old friend called me out of the blue last night.","Tối qua một người bạn cũ bất ngờ gọi cho tôi."],
+["a pressing concern","c","/ə ˈpresɪŋ kənˈsɜːn/","mối lo cấp bách","a problem that needs urgent attention","Housing for young people is a pressing concern.","Nhà ở cho người trẻ là mối lo cấp bách."],
+["kill two birds with one stone","i","/kɪl tuː bɜːdz wɪð wʌn stəʊn/","một công đôi việc","achieve two things with one action","Translating news articles kills two birds with one stone: I learn vocabulary and current affairs.","Dịch báo là một công đôi việc: vừa học từ vừa nắm thời sự."],
+["shoulder the responsibility","c","/ˈʃəʊldə ðə rɪˌspɒnsəˈbɪləti/","gánh vác trách nhiệm","accept a duty or burden","The eldest child often shoulders the responsibility of caring for the family.","Con cả thường gánh vác trách nhiệm chăm lo gia đình."],
+["practice makes perfect","i","/ˈpræktɪs meɪks ˈpɜːfɪkt/","có công mài sắt có ngày nên kim","doing something repeatedly makes you good at it","Keep translating every day – practice makes perfect.","Cứ dịch mỗi ngày – có công mài sắt có ngày nên kim."],
+["a growing tendency","c","/ə ˈɡrəʊɪŋ ˈtendənsi/","xu hướng ngày càng tăng","a trend that is becoming stronger","There is a growing tendency for young couples to cohabit before marriage.","Ngày càng có nhiều cặp đôi trẻ sống thử trước hôn nhân."],
+["get cold feet","i","/ɡet kəʊld fiːt/","chùn bước, sợ vào phút chót","become nervous and want to withdraw","He got cold feet just before his first presentation.","Anh ấy chùn bước ngay trước buổi thuyết trình đầu tiên."],
+["alleviate the burden","c","/əˈliːvieɪt ðə ˈbɜːdn/","giảm nhẹ gánh nặng","make a problem less severe","Scholarships help alleviate the financial burden on families.","Học bổng giúp giảm nhẹ gánh nặng tài chính cho gia đình."],
+["the last straw","i","/ðə lɑːst strɔː/","giọt nước tràn ly","the final problem that makes you lose patience","The noise at midnight was the last straw.","Tiếng ồn lúc nửa đêm là giọt nước tràn ly."],
+["deeply rooted in","c","/ˈdiːpli ˈruːtɪd ɪn/","ăn sâu vào","firmly established in","Respect for elders is deeply rooted in Vietnamese culture.","Sự kính trọng người lớn tuổi ăn sâu vào văn hóa Việt Nam."],
+["bite off more than one can chew","i","/baɪt ɒf mɔː ðæn wʌn kən tʃuː/","ôm đồm quá sức","try to do more than one can manage","Don't bite off more than you can chew – take three courses, not six.","Đừng ôm đồm quá sức – học ba môn thôi, đừng sáu."],
+["a viable alternative","c","/ə ˈvaɪəbl ɔːlˈtɜːnətɪv/","giải pháp thay thế khả thi","another option that can work","Public transport is a viable alternative to private cars.","Giao thông công cộng là giải pháp thay thế khả thi cho xe cá nhân."],
+["on cloud nine","i","/ɒn klaʊd naɪn/","sướng như lên mây","extremely happy","She was on cloud nine after getting band 7.5.","Cô ấy sướng như lên mây khi đạt band 7.5."],
+["take into account","c","/teɪk ˈɪntə əˈkaʊnt/","tính đến, xem xét","consider something when making a decision","We should take students' opinions into account.","Chúng ta nên tính đến ý kiến của sinh viên."],
+["a drop in the ocean","i","/ə drɒp ɪn ði ˈəʊʃn/","muối bỏ biển","a very small amount compared with what is needed","The donation is just a drop in the ocean.","Khoản quyên góp chỉ như muối bỏ biển."],
+["achieve sustainable development","c","/əˈtʃiːv səˈsteɪnəbl dɪˈveləpmənt/","đạt được phát triển bền vững","grow without harming the future","Countries must cooperate to achieve sustainable development.","Các quốc gia phải hợp tác để phát triển bền vững."],
+["cut corners","i","/kʌt ˈkɔːnəz/","làm ẩu, đốt cháy giai đoạn","do something badly to save time or money","Never cut corners when checking your translation.","Đừng bao giờ làm ẩu khi soát lại bản dịch."],
+["a vicious circle","c","/ə ˈvɪʃəs ˈsɜːkl/","vòng luẩn quẩn","a bad situation that keeps causing itself","Poverty and lack of education create a vicious circle.","Nghèo đói và thiếu giáo dục tạo thành vòng luẩn quẩn."],
+["learn the ropes","i","/lɜːn ðə rəʊps/","học việc, làm quen công việc","learn how to do a job","New interns need a few weeks to learn the ropes.","Thực tập sinh mới cần vài tuần để làm quen công việc."],
+["have access to","c","/hæv ˈækses tə/","được tiếp cận","be able to use or get something","All children should have access to quality education.","Mọi trẻ em đều cần được tiếp cận giáo dục chất lượng."],
+["a far cry from","i","/ə fɑː kraɪ frəm/","khác xa với","very different from","Life in the city is a far cry from my quiet hometown.","Cuộc sống thành phố khác xa quê tôi yên bình."],
+["play truant","c","/pleɪ ˈtruːənt/","trốn học","stay away from school without permission","Students who lose interest in learning may start to play truant.","Học sinh mất hứng thú học tập có thể bắt đầu trốn học."],
+["the apple of one's eye","i","/ði ˈæpl əv wʌnz aɪ/","con cưng, báu vật","a person someone loves very much","The youngest daughter is the apple of her father's eye.","Cô con gái út là báu vật của bố."],
+["reach a consensus","c","/riːtʃ ə kənˈsensəs/","đạt được đồng thuận","come to a general agreement","After a long discussion, the group reached a consensus.","Sau buổi thảo luận dài, nhóm đã đạt được đồng thuận."],
+["speak volumes","i","/spiːk ˈvɒljuːmz/","nói lên nhiều điều","show something very clearly","Her silence spoke volumes.","Sự im lặng của cô ấy nói lên nhiều điều."],
+["curb inflation","c","/kɜːb ɪnˈfleɪʃn/","kiềm chế lạm phát","control rising prices","The central bank raised interest rates to curb inflation.","Ngân hàng trung ương tăng lãi suất để kiềm chế lạm phát."],
+["turn over a new leaf","i","/tɜːn ˈəʊvər ə njuː liːf/","làm lại cuộc đời, thay đổi tốt hơn","start behaving in a better way","After failing the course, he turned over a new leaf.","Sau khi rớt môn, cậu ấy quyết tâm thay đổi."],
+["a sharp rise in","c","/ə ʃɑːp raɪz ɪn/","sự gia tăng mạnh","a sudden large increase","There has been a sharp rise in the number of online learners.","Số người học trực tuyến đã tăng mạnh."],
+["face the music","i","/feɪs ðə ˈmjuːzɪk/","chịu trận, đối mặt hậu quả","accept the consequences of what you did","If you don't revise, you'll have to face the music on exam day.","Không ôn thì ngày thi phải chịu trận thôi."],
+["promote mutual understanding","c","/prəˈməʊt ˈmjuːtʃuəl ˌʌndəˈstændɪŋ/","thúc đẩy hiểu biết lẫn nhau","help groups understand each other","Cultural exchanges promote mutual understanding between nations.","Giao lưu văn hóa thúc đẩy sự hiểu biết lẫn nhau giữa các quốc gia."],
+["sit on the fence","i","/sɪt ɒn ðə fens/","lưỡng lự, không chọn phe","avoid taking sides","In an opinion essay, don't sit on the fence – state your view clearly.","Bài nghị luận thì đừng lưỡng lự – nêu rõ quan điểm."],
+["tackle the root cause","c","/ˈtækl ðə ruːt kɔːz/","giải quyết tận gốc","deal with the basic reason for a problem","To reduce crime, we must tackle its root causes.","Muốn giảm tội phạm phải giải quyết tận gốc."],
+["back to square one","i","/bæk tə skweə wʌn/","trở lại vạch xuất phát","back to the beginning after a failure","The file was deleted, so we're back to square one.","File bị xóa, thế là quay lại vạch xuất phát."],
+["a dire shortage of","c","/ə ˈdaɪə ˈʃɔːtɪdʒ əv/","sự thiếu hụt trầm trọng","a very serious lack of something","Rural hospitals face a dire shortage of doctors.","Các bệnh viện nông thôn thiếu bác sĩ trầm trọng."],
+["keep one's fingers crossed","i","/kiːp wʌnz ˈfɪŋɡəz krɒst/","cầu may, cầu mong","hope for good luck","Keep your fingers crossed for my translation exam!","Cầu may cho bài thi dịch của mình nha!"],
+["lay the foundation for","c","/leɪ ðə faʊnˈdeɪʃn fɔː/","đặt nền móng cho","create the basis for future development","Primary education lays the foundation for lifelong learning.","Giáo dục tiểu học đặt nền móng cho việc học suốt đời."],
+["better late than never","i","/ˈbetə leɪt ðən ˈnevə/","muộn còn hơn không","it is better to do something late than not at all","I started IELTS a bit late, but better late than never.","Mình bắt đầu học IELTS hơi muộn, nhưng muộn còn hơn không."],
+["express gratitude to","c","/ɪkˈspres ˈɡrætɪtjuːd tə/","bày tỏ lòng biết ơn tới","say thank you to someone","Students expressed their gratitude to their teachers on 20 November.","Học sinh bày tỏ lòng biết ơn thầy cô ngày 20/11."],
+["actions speak louder than words","i","/ˈækʃnz spiːk ˈlaʊdə ðən wɜːdz/","việc làm hơn lời nói","what you do matters more than what you say","Don't just promise to study – actions speak louder than words.","Đừng chỉ hứa sẽ học – việc làm quan trọng hơn lời nói."],
+["enhance the quality of","c","/ɪnˈhɑːns ðə ˈkwɒləti əv/","nâng cao chất lượng","improve how good something is","The ministry plans to enhance the quality of teacher training.","Bộ dự định nâng cao chất lượng đào tạo giáo viên."],
+["steal the show","i","/stiːl ðə ʃəʊ/","chiếm spotlight, nổi bật nhất","attract the most attention","The youngest dancer stole the show.","Vũ công nhỏ tuổi nhất chiếm trọn spotlight."],
+["a heated debate","c","/ə ˈhiːtɪd dɪˈbeɪt/","cuộc tranh luận gay gắt","an argument with strong feelings","Cohabitation before marriage is the subject of a heated debate.","Sống thử trước hôn nhân là chủ đề tranh luận gay gắt."],
+["easier said than done","i","/ˈiːziə sed ðən dʌn/","nói thì dễ, làm mới khó","something is harder to do than to talk about","Waking up at 5 a.m. to study is easier said than done.","Dậy 5 giờ sáng học thì nói dễ làm khó."]
+];
+function idiomIdx(){if(S.idiDay!==today()){S.idiOff=0;S.idiDay=today()}const n=Math.floor(parseK(today())/864e5);return ((n+(S.idiOff||0))%IDI.length+IDI.length)%IDI.length}
+function idiomCard(){const i=idiomIdx(),[ph,k,ipa,vi,en,ex,exvi]=IDI[i],off=S.idiOff||0;
+ return `<div class="card"><div class="gap"><span class="kick grow" style="margin:0">${off?'cụm khác':'cụm từ của ngày'} · ${k==='i'?'idiom':'collocation'}</span><button class="x" type="button" data-act="idi-nav" data-d="-1" aria-label="Cụm trước" title="Cụm trước">‹</button><button class="x" type="button" data-act="idi-nav" data-d="1" aria-label="Cụm sau" title="Cụm sau">›</button></div>
+ <div class="word mt"><div class="grow"><div class="en">${esc(ph)}</div><div class="muted" style="font-family:'Segoe UI','Noto Sans','Lucida Sans Unicode',system-ui,sans-serif;font-size:15px;margin-top:2px;letter-spacing:.02em">${esc(ipa)}</div></div>${sayBtn(ph,'ai')}</div>
+ <p style="margin:12px 0 2px"><b>${esc(vi)}</b></p><p class="muted" style="margin:0">${esc(en)}</p>
+ <div class="exp s"><i>${esc(ex)}</i> ${sayBtn(ex,'ai')}<div class="muted" style="margin-top:4px;font-size:14px">${esc(exvi)}</div></div>
+ <div class="gap mt"><button class="sm" type="button" data-act="idi-save">⭐ Lưu vào bộ IELTS</button>${off?`<button class="sm ghost" type="button" data-act="idi-today">Về cụm hôm nay</button>`:''}<span class="muted grow" style="text-align:right;font-size:13px">Chép 3 lần rồi đặt 1 câu của riêng bạn ✍️</span></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='idi-nav'){S.idiOff=(S.idiOff||0)+(+b.dataset.d);renderToday()}
+ if(a==='idi-today'){S.idiOff=0;renderToday()}
+ if(a==='idi-save'){const [ph,k,ipa,vi,en,ex]=IDI[idiomIdx()];const n=vMerge([{w:ph,pos:k==='i'?'idiom':'collocation',d:en,syn:[],vi,ipa,ex}],'IELTS');toast(n?'Đã lưu “'+ph+'” vào bộ IELTS':'Cụm này đã có trong bộ từ rồi')}
+});
 
 /* ---------- Cài đặt ---------- */
 function renderSettings(){
