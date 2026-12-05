@@ -514,7 +514,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.3';
+let lastErr='';const APPV='v6.4';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -1641,6 +1641,7 @@ function enrichPrompt(src,tr){return `Bạn là giảng viên Dịch Việt–An
 - "structures": 2–4 cấu trúc câu hay để dịch các câu khó trong đoạn: "vi" phần câu gốc, "pattern" khung tiếng Anh, "example" câu áp dụng cho đoạn này.
 - "model_alt": một bản dịch hoàn chỉnh khác phong cách (trang trọng/học thuật hơn).
 - "tips": 2–3 mẹo dịch Việt–Anh rút ra từ đoạn này.
+QUY TẮC BẮT BUỘC: chỉ đưa collocation/từ CÓ THẬT, phổ biến, tra được trong từ điển Oxford/Cambridge; TUYỆT ĐỐI không tự chế thành ngữ hay dịch word-for-word từ tiếng Việt; nghĩa tiếng Việt phải đúng nghĩa từ điển; không chắc chắn thì BỎ, ít mà đúng còn hơn nhiều mà sai.
 Chỉ trả về JSON: {"topic":"","collocations":[{"en":"","vi":"","example":"","avoid":""}],"topic_vocab":[{"en":"","pos":"","vi":"","note":""}],"structures":[{"vi":"","pattern":"","example":""}],"model_alt":"","tips":[""]}`}
 async function enrichAgain(btn,c){const r=resultByCtx(c);if(!r)return;let src=r.src,tr=r.tr;
  if(!src){if(c==='d'){src=S.draft.source;tr=S.draft.translation}else{const it=S.dexam.items[+c.slice(1)];src=it.src;tr=it.trans}}
@@ -1725,6 +1726,7 @@ Hãy đưa ra:
 - "terms": 6–10 từ/cụm khó trong đoạn (đặc biệt thành ngữ, từ Hán Việt, cụm cố định) kèm 1–2 cách dịch tự nhiên + collocation đi kèm nếu có, "note" ngắn bằng tiếng Việt nếu cần lưu ý (văn phong, collocation, bẫy hay sai).
 - "structs": 2–4 cấu trúc câu nên dùng cho những câu khó nhất: "vi" là phần câu tiếng Việt, "pattern" là khung cấu trúc tiếng Anh, "example" là ví dụ ngắn KHÁC với câu trong đoạn.
 - "first": dịch mẫu CHỈ câu đầu tiên của đoạn.
+Chỉ dùng cách diễn đạt CÓ THẬT, tự nhiên với người bản xứ; không tự chế thành ngữ.
 Chỉ trả về JSON: {"terms":[{"vi":"","en":"","note":""}],"structs":[{"vi":"","pattern":"","example":""}],"first":{"vi":"","en":""}}`);return r.data}
 async function dxHint(btn,i,lv){const it=S.dexam.items[i];
  if(!it.hints)await busy(btn,'Đang nghĩ…',async()=>{it.hints=await fetchHints(it.src)});
