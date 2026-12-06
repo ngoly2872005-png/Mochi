@@ -514,11 +514,11 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.5';
-async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
+let lastErr='';const APPV='v6.6';
+const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
- const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
- const errs=[],race=S.ai.race!==false&&list.length>1;
+ const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
+ const errs=[],race=S.ai.race!==false&&list.length>1&&!TMO_X;
  if(race){const two=list.slice(0,2);
   try{const r=await Promise.any(two.map(p=>tryProv(p,prompt,json).catch(e=>{errs.push(viErr(p,e));throw e})));lastErr='';return r}catch(_){}
   for(const p of list.slice(2)){try{const r=await tryProv(p,prompt,json);lastErr='';return r}catch(e){errs.push(viErr(p,e))}}}
@@ -1653,7 +1653,8 @@ Chỉ trả về JSON: {"topic":"","collocations":[{"en":"","vi":"","example":""
 async function enrichAgain(btn,c){const r=resultByCtx(c);if(!r)return;let src=r.src,tr=r.tr;
  if(!src){if(c==='d'){src=S.draft.source;tr=S.draft.translation}else{const it=S.dexam.items[+c.slice(1)];src=it.src;tr=it.trans}}
  await busy(btn,'Đang soạn (20–60s)…',async()=>{const old=TMO_X;TMO_X=Math.max(120000,(S.ai.timeout||25)*4000);try{const x=await ask(enrichPrompt(src,tr||''));r.extra=x.data;delete r.extraErr;noteAdd(x.data);save();if(c==='d')renderDrill();else renderDrill()}finally{TMO_X=old}})}
-async function deepGrade(src,tr,onStep){
+async function deepGrade(src,tr,onStep){try{return await deepGrade1(src,tr,onStep)}catch(e){toast('AI đang quá tải, chờ 20 giây rồi thử lại…');await new Promise(r=>setTimeout(r,20000));return await deepGrade1(src,tr,onStep)}}
+async function deepGrade1(src,tr,onStep){
  const P1=`Bạn là giảng viên đại học chấm môn Dịch Việt–Anh, giỏi ngôn ngữ học đối chiếu, nghiêm khắc nhưng tận tâm. Hãy chữa bài thật CHI TIẾT như chữa trên lớp.
 ĐOẠN GỐC (tiếng Việt):\n${src}\n\nBẢN DỊCH CỦA SINH VIÊN:\n${tr}\n${notesBlock(src)}
 Yêu cầu (nhận xét bằng tiếng Việt, ví dụ bằng tiếng Anh):
