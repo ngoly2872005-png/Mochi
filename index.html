@@ -514,7 +514,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.4';
+let lastErr='';const APPV='v6.5';
 async function tryProv(p,prompt,json){const t0=Date.now();const t=await callOne(p,prompt,json);const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready();if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -1479,7 +1479,7 @@ function renderDExam(host){const X=dxState();
    ${S.book.length?'':'<p class="bad mt">Chưa có bài nào trong sách, nên đề sẽ do AI ra hết.</p>'}
    <p class="muted mt">Mẹo: làm như thật, không bấm gợi ý, chỉ dùng từ điển giấy nếu có.</p>
    <button class="pri mt" type="button" id="dxStartB">${I.spark} Phát đề</button></div>
-   <div class="card" style="align-self:start"><h2>Lịch sử thi thử</h2>${hist.length?`<ul class="list">${hist.map((h,i)=>`<li><span class="grow"><b>${fmtD(h.date)}</b><br><span class="muted">${h.items.length} đoạn · ${mmss(h.used||0)}</span></span><span class="pill gold">${esc(h.total)}/10</span><button class="sm" type="button" data-act="dx-open" data-i="${i}">Xem</button></li>`).join('')}</ul>`:`<div class="empty">${emptyArt}Chưa thi thử lần nào.</div>`}</div></div>`;return}
+   <div class="card" style="align-self:start"><h2>Lịch sử thi thử</h2>${hist.length?`<ul class="list">${hist.map((h,i)=>`<li><span class="grow"><b>${fmtD(h.date)}</b><br><span class="muted">${h.items.length} đoạn · ${mmss(h.used||0)}</span></span><span class="pill gold">${esc(dxTotal(h))}/10</span>${dxPend(h).length?`<span class="pill hot">${dxPend(h).length} đoạn chưa chấm</span>`:''}<button class="sm" type="button" data-act="dx-open" data-i="${i}">Xem</button></li>`).join('')}</ul>`:`<div class="empty">${emptyArt}Chưa thi thử lần nào.</div>`}</div></div>`;return}
  if(X.state==='run'){const left=Math.max(0,Math.round((X.start+X.min*60000-Date.now())/1000));
   host.innerHTML=`<div class="card" style="position:sticky;top:8px;z-index:4;padding:14px 20px"><div class="gap"><b class="grow">🎓 Đang thi · ${X.items.length} đoạn</b><span class="timer" id="dxClock" style="font-size:32px">${mmss(left)}</span><button class="pri" type="button" id="dxSubmitB">Nộp bài</button></div></div>
   ${X.items.map((it,i)=>`<div class="card mt2"><div class="gap"><span class="pill">Đoạn ${i+1}</span><span class="muted">${it.from==='book'?'📖 Trong sách':'✨ Ngoài sách'}</span></div><p style="font-size:17px;line-height:1.7">${esc(it.src)}</p><textarea data-dx="${i}" lang="en" spellcheck="false" style="min-height:150px" placeholder="Bản dịch đoạn ${i+1}…">${esc(it.trans||'')}</textarea><details class="mt" ${it.hintLv?'open':''}><summary class="muted" style="cursor:pointer;font-weight:700">💡 Cần gợi ý? Bấm để mở</summary><div class="hintbar" id="dxh${i}">${dxHintHTML(it,i)}</div></details></div>`).join('')}
@@ -1487,10 +1487,16 @@ function renderDExam(host){const X=dxState();
   clearInterval(dxT);dxT=setInterval(()=>{const c=$('#dxClock');const l=Math.round((X.start+X.min*60000-Date.now())/1000);if(c)c.textContent=mmss(Math.max(0,l));if(l<=0){clearInterval(dxT);toast('Hết giờ! Đang nộp bài…');dxSubmit($('#dxSubmitB')||document.createElement('button'))}},1000);return}
  if(X.state==='done')host.innerHTML=dxResultHTML(X);
 }
-function dxResultHTML(X){return `<div class="card tape t3"><div class="gap" style="gap:24px"><div><span class="kick">kết quả</span><div class="score">${esc(X.total)}<small>/10</small></div></div><div class="grow"><h2 style="margin:0 0 4px">Tổng kết bài thi</h2><p style="margin:0">${esc(X.summary||'')}</p><p class="muted">Làm trong ${mmss(X.used||0)}</p></div></div>
+const dxPend=X=>(X.items||[]).filter(it=>it.result&&it.result.score==null&&(it.trans||'').trim());
+function dxTotal(X){const sc=(X.items||[]).filter(it=>it.result&&it.result.score!=null&&!isNaN(+it.result.score)).map(it=>+it.result.score);X.total=sc.length?(Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*2)/2):'–';return X.total}
+async function dxRegrade(btn,only){const X=S.dexam;if(!X)return;const list=X.items.filter((it,i)=>(only==null||i===only)&&it.result&&it.result.score==null&&(it.trans||'').trim());if(!list.length)return;
+ await busy(btn,'Đang chấm lại…',async()=>{let ok=0;for(const it of list){try{it.result=await deepGrade(it.src,it.trans);ok++;try{const hit=paraIndex().get((it.src||'').trim());logGrade({src:it.src,res:it.result,from:'thi thử',lesson:hit&&hit.b.id,para:hit&&hit.i})}catch(e){}}catch(e){it.result={score:null,overall:'Chưa chấm được: '+e.message,errors:[]}}}
+  dxTotal(X);const hi=(S.dexams||[]).findIndex(d=>d.start===X.start);if(hi>=0){S.dexams[hi]=JSON.parse(JSON.stringify(Object.assign({},X,{state:'done',date:S.dexams[hi].date})))}save();renderDrill();
+  toast(ok===list.length?'Đã chấm xong '+ok+' đoạn ✓':'Chấm được '+ok+'/'+list.length+' đoạn. AI vẫn đang hết lượt, lát nữa bấm lại nha')})}
+function dxResultHTML(X){const pend=dxPend(X);return `${pend.length?`<div class="card" style="border-color:var(--hot);margin-bottom:16px"><div class="gap"><div class="grow"><b class="bad">⚠️ Còn ${pend.length} đoạn chưa chấm được</b> (AI hết lượt lúc chấm).<div class="muted">Điểm tổng bên dưới mới tạm tính từ ${X.items.length-pend.length} đoạn đã chấm. Bài làm của bạn vẫn được lưu, chỉ cần chấm lại.</div></div>${aiBtn('dxRegB','Chấm lại '+pend.length+' đoạn','pri')}</div></div>`:''}<div class="card tape t3"><div class="gap" style="gap:24px"><div><span class="kick">kết quả${pend.length?' (tạm tính)':''}</span><div class="score">${esc(X.total)}<small>/10</small></div></div><div class="grow"><h2 style="margin:0 0 4px">Tổng kết bài thi</h2><p style="margin:0">${esc(X.summary||'')}</p><p class="muted">Làm trong ${mmss(X.used||0)}</p></div></div>
  ${(X.common||[]).length?`<h2 class="mt2">Lỗi bạn hay mắc</h2><ol style="margin:0;padding-left:20px">${X.common.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`:''}
  <div class="gap mt2"><button class="pri" type="button" data-act="dx-new">Thi đề khác</button>${X.saved?'':`<button type="button" data-act="dx-save">Lưu các lỗi vào Sổ câu sai</button>`}</div></div>
- ${X.items.map((it,i)=>{const r=it.result||{};return `<div class="card mt2 res"><div class="gap"><span class="pill">Đoạn ${i+1}</span><span class="muted grow">${it.from==='book'?'📖 Trong sách':'✨ Ngoài sách'}</span><span class="pill gold">${esc(r.score??'–')}/10</span></div>
+ ${X.items.map((it,i)=>{const r=it.result||{};return `<div class="card mt2 res"><div class="gap"><span class="pill">Đoạn ${i+1}</span><span class="muted grow">${it.from==='book'?'📖 Trong sách':'✨ Ngoài sách'}</span><span class="pill gold">${esc(r.score??'–')}/10</span>${r.score==null&&(it.trans||'').trim()?`<button class="sm pri" type="button" data-act="dx-reg1" data-i="${i}">Chấm lại đoạn này</button>`:''}</div>
   <p class="muted" style="margin:10px 0 4px">${esc(it.src)}</p><div><b>Bạn dịch:</b> ${esc(it.trans||'(bỏ trống)')}</div>${spellReportHTML(it.trans)}
   ${it.hintLv?`<p class="muted">💡 Có dùng gợi ý tới nấc ${it.hintLv}</p>`:''}
   ${r.overall?`<div class="exp">${esc(r.overall)}</div>`:''}
@@ -1512,7 +1518,7 @@ async function dxSubmit(btn){loadDict().catch(()=>{});const X=dxState();if(X.sta
   let done=0;const prog=()=>{const c=$('#dxClock');if(c){c.style.fontSize='18px';c.textContent=`Đã chấm ${done}/${X.items.length} đoạn`}};prog();
   const one=async it=>{if(!it.trans.trim())it.result={score:0,overall:'Bỏ trống đoạn này.',errors:[]};else{try{it.result=await deepGrade(it.src,it.trans)}catch(e){it.result={score:null,overall:'Chưa chấm được: '+e.message,errors:[]}}}done++;prog()};
   const q=[...X.items];await Promise.all([0,1].map(async()=>{while(q.length)await one(q.shift())}));
-  const sc=X.items.map(i=>+i.result.score).filter(x=>!isNaN(x));X.total=sc.length?(Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*2)/2):'–';
+  dxTotal(X);
   try{const all=X.items.flatMap(i=>[...(i.result.errors||[]).map(e=>e.why),...(i.result.sentences||[]).flatMap(s=>(s.errors||[]).map(e=>'['+e.type+'] '+e.yours+' → '+e.fix+': '+e.why))]).join('\n');if(all){const r=await ask(`Đây là danh sách lỗi trong một bài thi dịch Việt–Anh của sinh viên:\n${all}\nHãy gom lại thành 3–5 LOẠI lỗi sinh viên hay mắc nhất, mỗi loại: tên loại, ví dụ cụ thể trích từ danh sách, và cách khắc phục/luyện tập cụ thể (tiếng Việt). Thêm 2–3 câu nhận xét chung về trình độ và ưu tiên cần luyện.\nChỉ trả về JSON: {"summary":"","common":["..."]}`);X.summary=r.data.summary||'';X.common=r.data.common||[]}}catch(e){}
   try{const pi=paraIndex();X.items.forEach(it=>{if(it.result&&it.result.score!=null){const hit=pi.get((it.src||'').trim());logGrade({src:it.src,res:it.result,from:'thi thử',lesson:hit&&hit.b.id,para:hit&&hit.i})}})}catch(e){}
   X.state='done';(S.dexams=S.dexams||[]).unshift(JSON.parse(JSON.stringify(Object.assign({},X,{date:today()}))));S.dexams=S.dexams.slice(0,15);mark();save();renderDrill();window.scrollTo(0,0);petals(null)})}
@@ -1597,13 +1603,14 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 
 /* ================= events for modules2 ================= */
 document.addEventListener('click',e=>{const tg=e.target.closest('button');
- if(tg&&tg.id){if(tg.id==='dxStartB')return dxStart(tg);if(tg.id==='dxSubmitB'||tg.id==='dxSubmitB2')return dxSubmit(tg);if(tg.id==='qzGenB')return qzGen(tg);if(tg.id==='qzNext')return qzNext();
+ if(tg&&tg.id){if(tg.id==='dxStartB')return dxStart(tg);if(tg.id==='dxRegB')return dxRegrade(tg);if(tg.id==='dxSubmitB'||tg.id==='dxSubmitB2')return dxSubmit(tg);if(tg.id==='qzGenB')return qzGen(tg);if(tg.id==='qzNext')return qzNext();
   if(tg.id==='installB'){if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else toast('Trên iPhone: bấm nút Chia sẻ → "Thêm vào MH chính". Trên Android/máy tính: menu ⋮ → "Cài đặt ứng dụng".');return}}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='hint')getHints(b,+b.dataset.l);
+ if(a==='dx-reg1')dxRegrade(b,+b.dataset.i);
  if(a==='dx-quit'){clearInterval(dxT);S.dexam.state='setup';save();renderDrill()}
  if(a==='dx-new'){S.dexam.state='setup';save();renderDrill()}
- if(a==='dx-open'){const h=S.dexams[+b.dataset.i];S.dexam=Object.assign({},JSON.parse(JSON.stringify(h)),{state:'done',saved:true});renderDrill()}
+ if(a==='dx-open'){const h=S.dexams[+b.dataset.i];S.dexam=Object.assign({},JSON.parse(JSON.stringify(h)),{state:'done',saved:true});dxTotal(S.dexam);renderDrill()}
  if(a==='dx-save'){const X=S.dexam,t=today();X.items.forEach(it=>{const r=it.result||{};(r.errors||[]).forEach(er=>S.mistakes.unshift({id:uid(),subject:'Dịch Việt–Anh',question:'Dịch lại cho đúng:\n'+er.yours,mine:er.yours,correct:er.better,translate:'',explain:er.why,level:0,due:t,created:t}));(r.sentences||[]).filter(s=>(s.errors||[]).length).forEach(s=>S.mistakes.unshift({id:uid(),subject:'Dịch Việt–Anh',question:s.source,mine:s.yours,correct:s.better+((s.alts||[]).length?'\nCách khác: '+s.alts.join(' | '):''),translate:'',explain:s.errors.map(e=>`[${e.type}] ${e.yours} → ${e.fix}: ${e.why}${e.rule?' ('+e.rule+')':''}`).join('\n'),level:0,due:t,created:t}))});X.saved=true;save();shell('luyen-dich');b.textContent='Đã lưu ✓';b.disabled=true}
  if(a==='ex-tab'){S.exTab=b.dataset.k;save();renderExams()}
  if(a==='qz-start'){qzStart(S.qsets[+b.dataset.i])}
