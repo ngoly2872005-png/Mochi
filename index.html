@@ -514,7 +514,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.7';
+let lastErr='';const APPV='v6.8';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -1221,7 +1221,7 @@ function cvMsgHTML(m,i,sc){
  if(m.role==='ai')return `<div class="msg"><span class="av" style="background:${sc.color}">${sc.name[0]}</span><div class="bb">${esc(m.text)} ${sayBtn(m.text)}</div></div>`;
  return `<div class="msg me"><span class="av" style="background:var(--md)">${esc((S.name||'B')[0].toUpperCase())}</span><div class="bb">${esc(m.text)}</div></div>${m.corr?`<div class="corr">✏️ <b>${esc(m.corr.better)}</b> ${sayBtn(m.corr.better)}<br><span class="muted">${esc(m.corr.note||'')}</span></div>`:''}`;
 }
-function cvHist(){const sc=cvScn();return S.convo.msgs.map(m=>(m.role==='ai'?sc.name:'Learner')+': '+m.text).slice(-18).join('\n')}
+function cvHist(){const sc=cvScn();const tr=sc.tel&&telRole(sc.id);const aiL=tr?sc.name+' ('+(tr.who==='c'?'RECEIVER':'CALLER')+', AI)':sc.name,meL=tr?'Learner ('+(tr.who==='c'?'CALLER':'RECEIVER')+')':'Learner';return S.convo.msgs.map(m=>(m.role==='ai'?aiL:meL)+': '+m.text).slice(-18).join('\n')}
 async function cvTurn(){
  const C=S.convo,sc=cvScn(),learn=C.mode==='learn'&&C.msgs.some(m=>m.role==='me');
  const ty=$('#cvTyping');if(ty)ty.innerHTML=`<div class="msg"><span class="av" style="background:${sc.color}">${sc.name[0]}</span><div class="bb"><span class="spin"></span></div></div>`;
@@ -1229,10 +1229,12 @@ async function cvTurn(){
   const r=await ask(`${C.sys}
 Stay fully in character. Speak like natural spoken English: 1-3 short sentences, then a question or prompt that keeps the conversation going. The learner is Vietnamese (about B2, aiming for IELTS ${S.ielts.target}); keep your language clear but natural.
 ${learn?"LEARNING MODE: also check the learner's LAST message for grammar, word choice or naturalness problems. If there is a real issue, give a corrected natural version and a short explanation in Vietnamese; if it's already good, correction = null.":"CONVERSATION MODE: never correct the learner; just respond naturally."}
-${C.msgs.length?'Conversation so far:\n'+cvHist():'The conversation has not started yet: open it with a greeting and your first question.'}
+${C.msgs.length?'Conversation so far:\n'+cvHist():(sc.tel?'The call has not started yet. Follow the opening instruction above exactly.':'The conversation has not started yet: open it with a greeting and your first question.')}
+${sc.tel?(()=>{const tr=telRole(sc.id),ai=tr.who==='c'?'RECEIVER (the secretary/assistant who answers the phone)':'CALLER ('+tr.t.caller.name+')',me=tr.who==='c'?'CALLER':'RECEIVER';return `ROLE CHECK (very important): "reply" is ONLY the next line of YOU, the ${ai}. NEVER write the learner's lines and never speak as the ${me}. ${tr.who==='r'?'If the learner has just answered the phone, reply as the caller: greet, say your name and company, and ask to speak to the boss.':''} In learning mode, "correction.better" is an improved version of the LEARNER's own line as the ${me}; the reply must still be your own ${ai} line, different from the correction.`})():''}
 Return only JSON: {"reply":"your next line","correction":${learn?'{"better":"...","note":"..."} or null':'null'}}`);
   if(S.convo!==C||C.end)return;
-  const d=r.data;const lastMe=[...C.msgs].reverse().find(m=>m.role==='me');
+  let d=r.data;const nz=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+  if(sc.tel&&d&&d.correction&&d.correction.better&&nz(d.reply).slice(0,40)===nz(d.correction.better).slice(0,40)){try{const tr=telRole(sc.id);const r2=await ask(`${C.sys}\nConversation so far:\n${cvHist()}\nYou are ONLY the ${tr.who==='c'?'RECEIVER':'CALLER ('+tr.t.caller.name+')'}. Write YOUR next line in this phone call (1–3 sentences), responding to the learner's last line. Return only JSON: {"reply":""}`);if(S.convo!==C||C.end)return;if(r2.data&&r2.data.reply)d=Object.assign({},d,{reply:r2.data.reply})}catch(e){}}const lastMe=[...C.msgs].reverse().find(m=>m.role==='me');
   if(learn&&lastMe&&d.correction&&d.correction.better)lastMe.corr=d.correction;
   C.msgs.push({role:'ai',text:String(d.reply||'...')});C.by=r.by;save();renderConvo();
   if(C.read!==false)speakP(String(d.reply||''),.97);
