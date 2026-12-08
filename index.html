@@ -514,7 +514,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.8';
+let lastErr='';const APPV='v6.9';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -917,14 +917,13 @@ function renderProgress(){
  const I2=S.ielts,tests=[...I2.tests].sort((a,b)=>a.date.localeCompare(b.date)),last=tests[tests.length-1];
  const ov=last?overall(last):null,gap=ov!=null?(I2.target-ov):null;
  $('#ieBody').innerHTML=`<div class="g4" style="margin-top:0">
-   <div class="card stat"><span class="ico g">${I.star}</span><div><div class="v">${ov??'–'}</div><div class="l">overall gần nhất</div></div></div>
-   <div class="card stat"><span class="ico ${gap>0?'o':'s'}">${I.fire}</span><div><div class="v">${gap==null?'–':gap<=0?'Đạt!':'+'+gap}</div><div class="l">còn thiếu tới ${I2.target}</div></div></div>
+   ${[['L','Listening','#6b8fd6'],['R','Reading','#d39a3c']].map(([k,n,c])=>{const a=avgBand(tests,k,3),gp=a==null?null:I2.target-a;return `<div class="card stat"><span class="ico" style="background:${c}22;color:${c}">${k}</span><div><div class="v">${a??'–'}</div><div class="l">${n} · TB 3 bài gần nhất${gp==null?'':gp<=0?' · <b class="ok">đạt mục tiêu</b>':' · còn +'+gp}</div></div></div>`}).join('')}
    <div class="card stat"><span class="ico">${I.cal}</span><div><div class="v">${tests.length}</div><div class="l">bài mock đã ghi</div></div></div>
    <div class="card stat"><div style="width:100%"><label for="tgt">Mục tiêu</label><select id="tgt">${[6,6.5,7,7.5,8,8.5].map(x=>`<option ${x==I2.target?'selected':''}>${x}</option>`).join('')}</select></div></div>
   </div>
   <div class="g2">
    <div class="card"><h2>Biểu đồ band</h2><div class="fig" id="chart"></div>
-    <div class="gap muted mt">${[['Overall','var(--m)'],['Listening','#6b8fd6'],['Reading','var(--gold)'],['Writing','var(--hot)'],['Speaking','var(--sage)']].map(([n,c])=>`<span><span style="display:inline-block;width:12px;height:4px;border-radius:2px;background:${c};vertical-align:middle;margin-right:5px"></span>${n}</span>`).join('')}<span>┄ mục tiêu</span></div></div>
+    <div class="gap muted mt">${[['Listening','#6b8fd6'],['Reading','#d39a3c'],['Writing','var(--hot)'],['Speaking','#7fa178']].filter(([n])=>tests.some(t=>bands(t)[n[0]]!=null)).map(([n,c])=>`<span><span style="display:inline-block;width:12px;height:4px;border-radius:2px;background:${c};vertical-align:middle;margin-right:5px"></span>${n}</span>`).join('')}<span>┄ mục tiêu</span></div><p class="muted" style="margin:6px 0 0;font-size:13px">Chấm mờ = từng bài · đường đậm = trung bình 3 bài gần nhất (đỡ bị nhảy lên xuống). Rê chuột vào chấm để xem chi tiết.</p></div>
    <div class="card" style="align-self:start"><h2>Ghi điểm mock test</h2>
     <form id="tF"><label for="tD">Ngày làm</label><input type="date" id="tD" value="${today()}">
     <div class="row mt"><div><label for="tL">Listening (/40)</label><input id="tL" type="number" min="0" max="40" placeholder="vd 25"></div><div><label for="tR">Reading (/40)</label><input id="tR" type="number" min="0" max="40" placeholder="vd 28"></div></div>
@@ -939,18 +938,26 @@ function drawChart(tests){
  const box=$('#chart');if(!box)return;
  const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;
   if(!tests.length){box.innerHTML=`<div class="empty" style="padding-top:70px">${emptyArt}Ghi điểm mock test đầu tiên để thấy biểu đồ.</div>`;return}
-  const pl=34,pr=14,pt=14,pb=28,lo=4,hi=9,x=i=>pl+(tests.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(tests.length-1)),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
-  let g='';for(let v=lo;v<=hi;v++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`;
-  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(S.ielts.target)}" y2="${y(S.ielts.target)}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-pr}" y="${y(S.ielts.target)-6}" text-anchor="end" font-size="12" font-weight="700" fill="var(--gold)">${S.ielts.target}</text>`;
-  const step=Math.ceil(tests.length/(W<520?4:8));tests.forEach((t,i)=>{if(i%step===0||i===tests.length-1)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${fmtS(t.date)}</text>`});
-  const ser=[['L','#6b8fd6',2],['R','var(--gold)',2],['W','var(--hot)',2],['S','var(--sage)',2],['O','var(--m)',4]];
-  for(const [k,c,w] of ser){const pts=tests.map((t,i)=>{const v=k==='O'?overall(t):bands(t)[k];return v==null?null:[x(i),y(v),v]}).filter(Boolean);
-   if(pts.length>1)g+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" opacity="${k==='O'?1:.7}"/>`;
-   pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${k==='O'?5:3.5}" fill="${k==='O'?'var(--paper)':c}" stroke="${c}" stroke-width="${k==='O'?3:0}"><title>${p[2]}</title></circle>`);
-   if(k==='O'&&pts.length){const p=pts[pts.length-1];g+=`<text x="${Math.min(p[0],W-pr-20)}" y="${p[1]-12}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--m)">${p[2]}</text>`}}
+  const SER=[['L','Listening','#6b8fd6'],['R','Reading','#d39a3c'],['W','Writing','var(--hot)'],['S','Speaking','#7fa178']];
+  const data=SER.map(([k,n,c])=>({k,n,c,pts:tests.map(t=>({d:parseK(t.date).getTime(),v:bands(t)[k],t})).filter(p=>p.v!=null&&!isNaN(p.v)).sort((a,b)=>a.d-b.d)})).filter(s=>s.pts.length);
+  const all=data.flatMap(s=>s.pts.map(p=>p.v));let lo=Math.max(3,Math.floor(Math.min(...all,S.ielts.target)-.5)),hi=9;
+  const ds=data.flatMap(s=>s.pts.map(p=>p.d)),t0=Math.min(...ds),t1=Math.max(...ds),span=Math.max(1,t1-t0);
+  const pl=30,pr=W<520?44:64,pt=16,pb=30,x=d=>pl+(t1===t0?(W-pl-pr)/2:(d-t0)/span*(W-pl-pr)),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let g='';for(let v=lo;v<=hi;v+=.5){const major=v%1===0;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${major?'':'stroke-dasharray="2 4"'}/>`+(major?`<text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`:'')}
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(S.ielts.target)}" y2="${y(S.ielts.target)}" stroke="var(--m)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8"/><text x="${pl+4}" y="${y(S.ielts.target)-6}" font-size="11.5" font-weight="700" fill="var(--m)">mục tiêu ${S.ielts.target}</text>`;
+  const nt=W<520?3:5;for(let i=0;i<nt;i++){const d=t0+span*i/(nt-1);if(t1===t0&&i)break;g+=`<text x="${x(d)}" y="${H-8}" text-anchor="${i===0?'start':i===nt-1?'end':'middle'}" font-size="12" fill="var(--muted)">${fmtS(keyOf(new Date(d)))}</text>`}
+  const ends=[];
+  for(const s of data){
+   s.pts.forEach(p=>g+=`<circle cx="${x(p.d)}" cy="${y(p.v)}" r="3.2" fill="${s.c}" opacity=".35"><title>${s.n} ${p.v} · ${fmtS(p.t.date)}${p.t.name?' · '+p.t.name:''}${p.t[s.k]!==''&&s.k.match(/[LR]/)?' · '+p.t[s.k]+'/40':''}</title></circle>`);
+   const sm=s.pts.map((p,i)=>{const w=s.pts.slice(Math.max(0,i-2),i+1);return {d:p.d,v:w.reduce((a,c)=>a+c.v,0)/w.length}});
+   if(sm.length>1)g+=`<polyline points="${sm.map(p=>x(p.d)+','+y(p.v)).join(' ')}" fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+   const last=sm[sm.length-1];g+=`<circle cx="${x(last.d)}" cy="${y(last.v)}" r="5" fill="var(--paper)" stroke="${s.c}" stroke-width="3"/>`;ends.push({y:y(last.v),x:x(last.d),s,v:roundB(last.v)})}
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  ends.forEach(e=>g+=`<text x="${e.x+10}" y="${e.y+4}" font-size="12.5" font-weight="800" fill="${e.s.c}">${e.s.k} ${e.v}</text>`);
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`};
  draw();if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(box);
 }
+function avgBand(tests,k,n){const v=tests.map(t=>bands(t)[k]).filter(x=>x!=null&&!isNaN(x)).slice(-n);return v.length?roundB(v.reduce((a,c)=>a+c,0)/v.length):null}
 /* mic + timers */
 function countdown(sec,label,done){clearInterval(timerT);const el=$('#tmr'),lb=$('#tmrL');let s=sec;const show=()=>{if(el)el.textContent=Math.floor(s/60)+':'+pad(s%60)};if(lb)lb.textContent=label;show();
  timerT=setInterval(()=>{s--;show();if(s<=0){clearInterval(timerT);done&&done()}},1000)}
