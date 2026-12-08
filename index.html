@@ -534,7 +534,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v7.2';
+let lastErr='';const APPV='v7.3';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -2213,7 +2213,7 @@ function mxSub(id){const L=libGet();return L&&L.subjects.find(s=>s.id===id)}
 function mxSpec(sub){if(sub.mock)return sub.mock;const n=sub.chapters.reduce((a,c)=>a+(c.quiz||[]).length,0);return {min:45,parts:[{k:'mcq',n:Math.min(40,n),pts:10}]}}
 const mxPart=(sp,k)=>sp.parts.find(p=>p.k===k);
 function mxQ(sub,it){const c=sub&&sub.chapters.find(c=>c.id===it.c);return c&&c.quiz[it.i]}
-function mxPartName(p){return p.k==='mcq'?`Trắc nghiệm ${p.n} câu`:p.k==='fill'?`Điền từ ${p.n} câu`:p.k==='case'?'Tự luận tình huống (3 câu hỏi)':`Tự luận 1 câu${p.w?` (${p.w[0]}–${p.w[1]} từ)`:''}`}
+function mxPartName(p){return p.k==='mcq'?`Trắc nghiệm ${p.n} câu`:p.k==='fill'?`Điền từ ${p.n} câu`:p.k==='case'?'Tự luận tình huống (3 câu hỏi)':p.k==='open'?`Tự luận ngắn ${Object.values(p.per||{}).reduce((a,b)=>a+b,0)} câu`:`Tự luận 1 câu${p.w?` (${p.w[0]}–${p.w[1]} từ)`:''}`}
 const mxPts=x=>(Math.round(x*100)/100).toString().replace('.',',');
 function mxFmt(ms){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return m+':'+String(s).padStart(2,'0')}
 function mxNorm(s){return String(s||'').toLowerCase().normalize('NFC').replace(/[’']/g,"'").replace(/[^a-z0-9à-ỹ' ]+/g,' ').replace(/^\s*(the|a|an)\s+/,'').replace(/\s+/g,' ').trim()}
@@ -2260,6 +2260,7 @@ async function mxStart(btn){const sub=libSub(),sp=mxSpec(sub),min=+$('#mxMin').v
   if(src==='ai'){await busy(btn,'AI đang ra tình huống…',async()=>{c=await mxGenCase(sub,sp,chs)});if(!c)return}
   else{const bank=sub.cases||[];if(!bank.length){toast('Chưa có tình huống có sẵn, chọn "AI ra tình huống mới" nhé');return}const U=MXS().used||(MXS().used={});const n=i=>U[sub.id+':'+i]||0;const i=shuffle(bank.map((_,i)=>i)).sort((a,b)=>n(a)-n(b))[0];U[sub.id+':'+i]=n(i)+1;c=bank[i]}
   X.cas={t:c.t,sit:c.sit,qs:c.qs,k:c.k||null,ai:!!c.ai,ans:c.qs.map(()=>'')}}
+ const po=mxPart(sp,'open');if(po&&(sub.openbank||[]).length){X.open=[];sub.openbank.forEach((g,gi)=>{const n=(po.per||{})[g.src]||0;shuffle(g.items.map((_,i)=>i)).slice(0,n).forEach(i=>X.open.push({g:gi,i,v:''}))})}
  if(pe&&(sub.essays||[]).length){const i=Math.floor(Math.random()*sub.essays.length);X.ess={i,text:''}}
  X.t0=Date.now();X.end=X.t0+min*60000;MXS().cur=X;mxView='exam';mxArm=0;save();mxTimer();renderExams();window.scrollTo(0,0)}
 
@@ -2272,6 +2273,7 @@ function mxExamHTML(X){const sub=mxSub(X.sub),sp=mxSpec(sub);let pi=0,html='';co
   if(p.k==='mcq'&&X.mcq)html+=`<div class="card mt2">${head(p)}<p class="muted" style="margin-top:0">Tô một ô cho mỗi câu. Bấm lại ô đã tô để gôm (xóa).</p>${X.mcq.map((it,k)=>{const q=mxQ(sub,it);if(!q)return '';return `<div class="mxq" id="mxq${k}"><div class="mxqt"><b>${k+1}.</b> ${esc(q.q)}</div><div class="mxo">${['A','B','C','D'].map((L,j)=>q.o[j]==null?'':`<button type="button" class="mxopt ${it.p===j?'on':''}" data-act="mx-pick" data-q="${k}" data-o="${j}"><span class="bub">${L}</span><span>${esc(q.o[j])}</span></button>`).join('')}</div></div>`}).join('')}</div>`;
   if(p.k==='fill'&&X.fill)html+=`<div class="card mt2">${head(p)}${X.fill.bank?`<p class="muted" style="margin:0 0 6px">Chọn từ trong khung (có ${X.fill.bank.length-X.fill.items.length} từ thừa):</p><div class="mxbank">${X.fill.bank.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}${X.fill.items.map((it,k)=>{const f=sub.fill[it.i];const parts=esc(f.d).split('______');return `<div class="mxf"><b>${k+1}.</b> ${parts[0]}<input data-mxf="${k}" value="${esc(it.v)}" autocomplete="off" spellcheck="false" aria-label="Chỗ trống câu ${k+1}">${parts.slice(1).join('______')}</div>`}).join('')}</div>`;
   if(p.k==='case'&&X.cas)html+=`<div class="card mt2">${head(p)}<div class="mxsit">${esc(X.cas.sit)}</div>${X.cas.qs.map((q,k)=>`<label class="mt" for="mxc${k}" style="color:inherit;font-size:15px"><b>Question ${k+1}</b> (1 point). ${esc(q)}</label><textarea id="mxc${k}" data-mxc="${k}" style="min-height:150px" placeholder="Viết câu trả lời bằng tiếng Anh…">${esc(X.cas.ans[k])}</textarea><div class="muted mxwc" id="mxcw${k}" style="font-size:12.5px;text-align:right">${words(X.cas.ans[k])} từ</div>`).join('')}</div>`;
+  if(p.k==='open'&&X.open){let lastG=-1,k=0;html+=`<div class="card mt2">${head(p)}${p.note?`<p class="muted" style="margin-top:0">${esc(p.note)}</p>`:''}${X.open.map((it,j)=>{const g=sub.openbank[it.g],q=g.items[it.i];const hd=it.g!==lastG?`<h3 style="font-size:16px;margin:18px 0 4px">${esc(g.src)}. ${esc(g.instr)}</h3>`:'';lastG=it.g;return hd+`<div class="mxq"><div class="mxqt"><b>${j+1}.</b> ${libClean(q.q)}</div><textarea data-mxo="${j}" style="min-height:72px" placeholder="Viết câu trả lời…">${esc(it.v)}</textarea></div>`}).join('')}</div>`}
   if(p.k==='essay'&&X.ess){const e=sub.essays[X.ess.i];html+=`<div class="card mt2">${head(p)}<div class="mxsit"><b>${esc(e.t||'')}</b><br>${esc(e.q)}</div><textarea class="mt" data-mxe="1" style="min-height:340px" placeholder="Không mở bài, không kết luận. Viết đúng số đoạn đề yêu cầu…" aria-label="Bài luận">${esc(X.ess.text)}</textarea><div class="muted" id="mxew" style="font-size:13px;text-align:right">${words(X.ess.text)} từ · yêu cầu ${p.w?p.w.join('–'):''}</div></div>`}
  });
  return `<div class="card mxbar"><div class="grow" style="min-width:150px"><b>${esc(X.name)}</b><div class="muted" style="font-size:13px">Mã đề <b style="color:var(--md)">${X.code}</b>${X.cas&&X.cas.ai?' · tình huống AI':''}</div></div>${X.mcq?`<button class="sm ghost" type="button" data-act="mx-sheet" id="mxCnt">📋 Phiếu trả lời ${done}/${X.mcq.length}</button>`:''}<span id="mxT" class="mxt">${mxFmt(X.end-Date.now())}</span><button class="pri" type="button" data-act="mx-submit" id="mxSubB">Nộp bài</button></div>
@@ -2282,12 +2284,14 @@ function mxSubmit(auto){const X=MCUR();if(!X)return;const sub=mxSub(X.sub);if(!s
  if(X.mcq){const p=mxPart(sp,'mcq'),W=LW();let ok=0;X.mcq.forEach(it=>{const q=mxQ(sub,it);it.ok=!!q&&it.p===q.a;if(it.ok)ok++;if(q){W[it.c]=W[it.c]||[];if(it.ok)W[it.c]=W[it.c].filter(x=>x!==q.q);else if(!W[it.c].includes(q.q))W[it.c].push(q.q)}});R.mcq={ok,n:X.mcq.length,s:ok*p.pts/X.mcq.length,max:p.pts}}
  if(X.fill){const p=mxPart(sp,'fill');let ok=0;X.fill.items.forEach(it=>{it.ok=mxMatch(it.v,sub.fill[it.i]);if(it.ok)ok++});R.fill={ok,n:X.fill.items.length,s:ok*p.pts/X.fill.items.length,max:p.pts}}
  if(X.cas)R.cas={s:X.cas.ans.some(a=>a.trim())?null:0,max:mxPart(sp,'case').pts};
+ if(X.open)R.open={s:X.open.some(o=>o.v.trim())?null:0,max:mxPart(sp,'open').pts};
  if(X.ess)R.ess={s:X.ess.text.trim()?null:0,max:mxPart(sp,'essay').pts};
  X.res=R;const M=MXS();M.last[X.sub]=X;delete M.cur;(M.hist[X.sub]=M.hist[X.sub]||[]).push({id:X.id,d:today(),code:X.code,tot:null});M.hist[X.sub]=M.hist[X.sub].slice(-30);
  clearInterval(mxTick);mxView='res';mxRevAll=false;S.libSub=X.sub;libOpen=null;mxSync(X);mark();
  if(auto)toast('Hết giờ! Mochi đã tự nộp bài cho bạn.');
  if(S.exTab==='lib')renderExams();window.scrollTo(0,0);mxGrade(X)}
 
+const mxTxt=h=>String(h||'').replace(/<br\s*\/?>/g,' / ').replace(/<\/p>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 function mxRR(){if(mxView==='res'&&S.exTab==='lib'&&!QZ)renderExams()}
 async function mxGrade(X,only){const sub=mxSub(X.sub),sp=mxSpec(sub);
  if(X.cas&&X.res.cas.s==null&&(!only||only==='cas')){const C=X.res.cas;C.busy=1;C.err='';mxRR();
@@ -2298,6 +2302,15 @@ Return JSON only: {"q":[{"s":score 0-1 in steps of 0.25,"good":"what is good (Vi
    const q=(r.data.q||[]).slice(0,3);if(q.length<X.cas.qs.length)throw new Error('AI chấm chưa đủ 3 câu');
    C.q=q.map((x,k)=>({s:X.cas.ans[k].trim()?Math.max(0,Math.min(1,Math.round((+x.s||0)*4)/4)):0,good:x.good||'',fix:x.fix||'',model:x.model||''}));C.overall=r.data.overall||'';C.by=r.by;C.s=C.q.reduce((a,x)=>a+x.s,0)*C.max/3}
   catch(e){C.err=e.message}C.busy=0;mxSync(X);mxRR()}
+ if(X.open&&X.res.open.s==null&&(!only||only==='open')){const O=X.res.open,po=mxPart(sp,'open');O.busy=1;O.err='';mxRR();
+  try{const list=X.open.map((it,j)=>{const g=sub.openbank[it.g],q=g.items[it.i];return `#${j+1} [${g.src}: ${g.task||g.instr}]\nQuestion: ${mxTxt(q.q)}\nModel answer: ${mxTxt(q.m||q.e)}\nStudent: ${it.v.trim()||'(blank)'}`}).join('\n\n');
+   const r=await ask(`You are ${sp.role||'a university lecturer'} grading short written answers in a final exam for English-major students. ${po.rule||''}
+Grade each answer: 1 = meaning fully correct (wording may differ from the model; other reasonable answers are fine), 0.5 = partly correct or unclear, 0 = wrong or blank. Ignore small grammar mistakes.
+${list}
+Return JSON only: {"a":[{"s":1,"c":"short comment in Vietnamese: what is right or missing (max 25 words)"}]} with exactly ${X.open.length} items in order.`);
+   const a=(r.data.a||[]);if(a.length<X.open.length)throw new Error('AI chấm chưa đủ câu');
+   X.open.forEach((it,j)=>{const x=a[j]||{};it.s=it.v.trim()?[0,.5,1].reduce((b,v)=>Math.abs(v-(+x.s||0))<Math.abs(b-(+x.s||0))?v:b,0):0;it.c=x.c||''});O.by=r.by;O.ok=X.open.filter(o=>o.s===1).length;O.s=X.open.reduce((t,o)=>t+o.s,0)*O.max/X.open.length}
+  catch(e){O.err=e.message}O.busy=0;mxSync(X);mxRR()}
  if(X.ess&&X.res.ess.s==null&&(!only||only==='ess')){const E=X.res.ess,e=sub.essays[X.ess.i],p=mxPart(sp,'essay'),n=words(X.ess.text);E.busy=1;E.err='';mxRR();
   try{const r=await ask(`You are ${sp.role||'a university lecturer'} at a Vietnamese university, grading the essay part (${E.max} points) of a final exam written by an English-major student.
 QUESTION: ${e.q}
@@ -2315,7 +2328,7 @@ function mxResHTML(X){const sub=mxSub(X.sub);if(!sub)return '';const R=X.res,T=m
  const pend=p=>p.busy?`<p class="muted"><span class="spin"></span> AI đang chấm phần này…</p>`:p.err?`<div class="exp" style="background:var(--hots)">Chưa chấm được: ${esc(p.err).slice(0,300)}<div class="gap mt"><button class="sm pri" type="button" data-act="mx-regrade">🔁 Chấm lại</button></div></div>`:'';
  let out=`<div class="card"><div class="gap"><button class="sm ghost" type="button" data-act="mx-close">← ${esc(sub.name)}</button><span class="grow"></span><span class="muted" style="font-size:13px">Mã đề ${X.code} · làm ${mins}/${X.min} phút</span></div>
  <div class="gap mt" style="align-items:flex-end"><div class="grow"><span class="kick">kết quả thi thử</span><h2 style="margin:2px 0 0;font-size:40px;color:var(--md)">${T.pend?'…':mxPts(T.t)}<span style="font-size:20px;color:var(--muted)"> / 10</span></h2>${T.pend?'<p class="muted" style="margin:4px 0 0">Đang chờ AI chấm phần tự luận…</p>':''}</div></div>
- <div class="kpi mt" style="grid-template-columns:repeat(${Object.keys(R).length},minmax(0,1fr))">${tile('mcq','Trắc nghiệm')}${tile('fill','Điền từ')}${tile('cas','Tình huống')}${tile('ess','Tự luận')}</div>
+ <div class="kpi mt" style="grid-template-columns:repeat(${Object.keys(R).length},minmax(0,1fr))">${tile('mcq','Trắc nghiệm')}${tile('fill','Điền từ')}${tile('cas','Tình huống')}${tile('open','Tự luận ngắn')}${tile('ess','Tự luận')}</div>
  <div class="gap mt2"><button class="pri" type="button" data-act="mx-setup">Thi đề mới</button>${X.mcq&&X.mcq.some(i=>!i.ok)&&!X.mist?`<button type="button" data-act="mx-mist">Đưa ${X.mcq.filter(i=>!i.ok).length} câu sai vào Sổ câu sai</button>`:''}</div></div>`;
  if(X.cas){const C=R.cas;out+=`<div class="card mt2"><h2 class="mxh">Tình huống: ${esc(X.cas.t||'')}</h2><details class="fold"><summary style="cursor:pointer" class="muted">Xem lại tình huống</summary><div class="mxsit mt">${esc(X.cas.sit)}</div></details>${pend(C)}${C.overall?`<div class="exp s mt">💡 ${esc(C.overall)}</div>`:''}
   ${X.cas.qs.map((q,k)=>{const g=C.q&&C.q[k];return `<div class="sent mt" style="padding:14px 16px"><div class="gap" style="align-items:flex-start;flex-wrap:nowrap"><b class="grow">Q${k+1}. ${esc(q)}</b>${g?`<span class="pill ${g.s>=.75?'sage':g.s>=.5?'gold':'hot'}">${mxPts(g.s)}/1</span>`:''}</div>
@@ -2326,6 +2339,7 @@ function mxResHTML(X){const sub=mxSub(X.sub);if(!sub)return '';const R=X.res,T=m
   <details class="fold mt"><summary style="cursor:pointer;font-weight:700">Bài của bạn (${words(X.ess.text)} từ)</summary><div class="mxans">${esc(X.ess.text||'(bỏ trống)')}</div></details>
   ${E.model?`<details class="fold mt"><summary style="cursor:pointer;color:var(--md);font-weight:700">Bài mẫu</summary><div class="exp s mt" style="white-space:pre-line">${esc(E.model)}</div></details>`:''}
   ${(e.h||[]).length?`<details class="fold mt"><summary style="cursor:pointer" class="muted">Ý chính cần có</summary><ul style="margin:6px 0 0;padding-left:20px">${e.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}${E.by?`<p class="muted" style="font-size:12px">Chấm bởi ${esc(E.by)}. Điểm AI chỉ để tham khảo.</p>`:''}</div>`}
+ if(X.open){const O=R.open;out+=`<div class="card mt2"><h2 class="mxh">Tự luận ngắn${O.ok!=null?` · đúng trọn ${O.ok}/${X.open.length}`:''}</h2>${pend(O)}${X.open.map((it,j)=>{const g=sub.openbank[it.g],q=g.items[it.i];return `<div class="mxq"><div class="gap" style="align-items:flex-start;flex-wrap:nowrap"><div class="mxqt grow"><b>${j+1}.</b> ${libClean(q.q)} <span class="muted" style="font-size:12px">· ${esc(g.src)}</span></div>${it.s!=null?`<span class="pill ${it.s===1?'sage':it.s?'gold':'hot'}">${mxPts(it.s)}</span>`:''}</div><div class="mxans">${esc(it.v.trim()||'(bỏ trống)')}</div>${it.c?`<p style="margin:6px 0 0">✏️ ${esc(it.c)}</p>`:''}<details class="fold mt"><summary style="cursor:pointer;color:var(--md);font-weight:700">Đáp án mẫu</summary><div class="libdoc exp s mt">${libClean(q.m||q.e)}</div></details></div>`}).join('')}${O.by?`<p class="muted" style="font-size:12px">Chấm bởi ${esc(O.by)}. Điểm AI chỉ để tham khảo.</p>`:''}</div>`}
  if(X.fill){out+=`<div class="card mt2"><h2 class="mxh">Điền từ · đúng ${R.fill.ok}/${R.fill.n}</h2>${X.fill.items.map((it,k)=>{const f=sub.fill[it.i];return `<div class="mxf">${it.ok?'✅':'❌'} <b>${k+1}.</b> ${esc(f.d).replace('______',`<b style="color:var(--md)">${esc(f.a)}</b>`)}${it.ok?'':`<div class="muted" style="font-size:13.5px;margin-left:26px">Bạn ghi: ${esc(it.v||'(bỏ trống)')}</div>`}</div>`}).join('')}</div>`}
  if(X.mcq){const list=X.mcq.map((it,k)=>({it,k,q:mxQ(sub,it)})).filter(o=>o.q&&(mxRevAll||!o.it.ok));
   out+=`<div class="card mt2"><div class="gap"><h2 class="mxh grow" style="margin:0">Trắc nghiệm · đúng ${R.mcq.ok}/${R.mcq.n}</h2><button class="sm ghost" type="button" data-act="mx-revall">${mxRevAll?'Chỉ xem câu sai':'Xem tất cả'}</button></div>
@@ -2359,6 +2373,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="mx-"
 document.addEventListener('input',e=>{const X=MCUR();if(!X)return;const t=e.target;
  if(t.dataset.mxf!=null){X.fill.items[+t.dataset.mxf].v=t.value;save()}
  else if(t.dataset.mxc!=null){const k=+t.dataset.mxc;X.cas.ans[k]=t.value;const w=$('#mxcw'+k);if(w)w.textContent=words(t.value)+' từ';save()}
+ else if(t.dataset.mxo!=null){X.open[+t.dataset.mxo].v=t.value;save()}
  else if(t.dataset.mxe){X.ess.text=t.value;const w=$('#mxew'),p=mxPart(mxSpec(mxSub(X.sub)),'essay'),n=words(t.value);if(w){w.textContent=n+' từ · yêu cầu '+(p.w?p.w.join('–'):'');w.style.color=p.w&&(n<p.w[0]||n>p.w[1])?'var(--hot)':''}save()}});
 setTimeout(()=>{if(MCUR())mxTimer()},0);
 addEventListener('pagehide',()=>{if(S.mock){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
