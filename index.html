@@ -314,6 +314,10 @@ main{margin-left:236px;max-width:1220px;padding-top:30px}
 .skv{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .skfig{position:relative;height:190px;margin-top:10px}.skfig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;cursor:crosshair}
 .sktip{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 10px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}.sktip b{font-size:15px;margin-right:2px}
+.libdoc{font-size:16px;line-height:1.7}.libdoc h3{font-size:18px;margin:22px 0 8px;color:var(--md)}.libdoc h3:first-child{margin-top:0}.libdoc h4{font-size:15.5px;margin:14px 0 6px}.libdoc ul{padding-left:20px;margin:6px 0}.libdoc li{margin:3px 0}
+.libdoc table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}.libdoc td,.libdoc th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.libdoc th{font-size:12.5px;color:var(--muted)}
+.libdoc .key{background:var(--ms);border-radius:12px;padding:10px 14px;margin:10px 0}.libdoc .vn{color:var(--muted);font-size:.92em}.libdoc .t{font-weight:700;color:var(--md)}.libdoc section{margin-bottom:8px}
+@media(max-width:600px){.libdoc table,.libdoc tbody,.libdoc tr,.libdoc td{display:block}.libdoc tr:first-child th{display:none}.libdoc tr{border-bottom:1px solid var(--line);padding:6px 0}.libdoc td{border:0;padding:2px 0}}
 </style>
 </head>
 <body>
@@ -518,7 +522,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v7.0';
+let lastErr='';const APPV='v7.1';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -672,7 +676,8 @@ Chỉ trả về JSON: {"summary":"1-2 câu tóm tắt","blocks":[{"time":"08:00
 
 /* ---------- Lịch thi ---------- */
 function renderExams(){
- const exTab=S.exTab||'lich',segE=`<div class="seg" style="margin-bottom:18px">${[['lich','📅 Lịch thi'],['mcq','📝 Ôn trắc nghiệm']].map(([k,l])=>`<button type="button" class="${exTab===k?'on':''}" data-act="ex-tab" data-k="${k}">${l}</button>`).join('')}</div>`;
+ const exTab=S.exTab||'lich',segE=`<div class="seg" style="margin-bottom:18px">${[['lich','📅 Lịch thi'],['lib','📖 Lý thuyết & đề'],['mcq','📝 Tự tạo trắc nghiệm']].map(([k,l])=>`<button type="button" class="${exTab===k?'on':''}" data-act="ex-tab" data-k="${k}">${l}</button>`).join('')}</div>`;
+ if(exTab==='lib'){$('#lich-thi').innerHTML=`<span class="kick">đọc trước, làm đề sau</span><h1>Lịch & ôn thi</h1><p class="sub">Lý thuyết và trắc nghiệm theo từng môn, từng chương. Đọc xong phần lý thuyết rồi làm đề ngay bên dưới.</p>${segE}<div id="mcqHost"></div>`;const hh=$('#mcqHost');if(QZ)renderMCQ(hh);else renderLib(hh);return}
  if(exTab==='mcq'){$('#lich-thi').innerHTML=`<span class="kick">đừng để deadline đuổi nha</span><h1>Lịch & ôn thi</h1><p class="sub">Tạo bộ trắc nghiệm từ chính tài liệu của từng môn để ôn trước ngày thi.</p>${segE}<div id="mcqHost"></div>`;renderMCQ($('#mcqHost'));return}
  const list=[...S.exams].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
  const badge=e=>{if(!e.date)return '<span class="badge grey">?</span>';const n=daysTo(e.date);return `<span class="badge ${n<=3&&n>=0?'hot':n<0?'grey':''}">${n<0?'✓':n}</span>`};
@@ -1618,9 +1623,10 @@ Chỉ trả về JSON: {"title":"tên chủ đề ngắn","qs":[{"q":"","opts":[
   (S.qsets=S.qsets||[]).unshift({id:uid(),subject:sub,title,created:today(),qs:qs.slice(0,n)});save();renderExams();toast(`Đã tạo ${Math.min(qs.length,n)} câu`)})}
 function qzStart(set,list){QZ={set,subject:set.subject,list:shuffle(list||set.qs).map(q=>Object.assign({},q,{picked:null,showVi:false})),i:0,ok:0,bad:0,done:false};renderExams();window.scrollTo(0,0)}
 function qzAnswer(i){const q=QZ.list[QZ.i];if(q.picked!=null)return;q.picked=i;const t=today();
+ if(QZ.set&&QZ.set.libKey){const W=LW(),k=QZ.set.libKey;W[k]=W[k]||[];if(i===q.ans)W[k]=W[k].filter(x=>x!==q.q);else if(!W[k].includes(q.q))W[k].push(q.q)}
  if(i===q.ans){QZ.ok++;petals(document.querySelector('.opt .ok2'))}else{QZ.bad++;S.mistakes.unshift({id:uid(),subject:QZ.subject,question:q.q+'\n'+q.opts.map((o,k)=>'ABCD'[k]+'. '+o).join('\n'),mine:'ABCD'[i]+'. '+q.opts[i],correct:'ABCD'[q.ans]+'. '+q.opts[q.ans],translate:(q.vi_q||'')+(q.vi_opts?'\n'+q.vi_opts.map((o,k)=>'ABCD'[k]+'. '+o).join('\n'):''),explain:q.explain||'',level:0,due:t,created:t});save()}
  renderExams()}
-function qzNext(){QZ.i++;if(QZ.i>=QZ.list.length){QZ.done=true;mark();const s=QZ.set;if(s&&QZ.list.length===s.qs.length)s.best=Math.max(s.best||0,QZ.ok);save();shell('lich-thi');if(QZ.ok/QZ.list.length>=.8)petals(null)}renderExams()}
+function qzNext(){QZ.i++;if(QZ.i>=QZ.list.length){QZ.done=true;mark();const s=QZ.set;if(s&&s.libKey){const P=LP(),o=P[s.libKey];const pct=QZ.ok/QZ.list.length;if(!o||pct>=o.best/o.n)P[s.libKey]={best:QZ.ok,n:QZ.list.length,d:today()}}else if(s&&QZ.list.length===s.qs.length)s.best=Math.max(s.best||0,QZ.ok);save();shell('lich-thi');if(QZ.ok/QZ.list.length>=.8)petals(null)}renderExams()}
 
 /* ================= SHADOWING ================= */
 const SHD=["I've always been fascinated by the way technology shapes our daily lives.","To be honest, I'm not really a morning person, so I tend to study late at night.","What I love most about my hometown is its laid-back atmosphere.","It's a double-edged sword, because it saves time but it can also be quite isolating.","I'd say the main reason is that young people are under a lot of pressure these days.","Looking back, I think that experience really broadened my horizons.","If I had more free time, I would definitely take up a new hobby like painting.","Generally speaking, people in my country place a high value on family ties.","One thing that stands out in my memory is the first time I travelled abroad alone.","It's not that I dislike reading; it's just that I rarely have the time for it.","The government should invest more in public transport to ease traffic congestion.","She was over the moon when she heard she had passed the exam.","There's no denying that social media has changed the way we communicate.","I'm the kind of person who prefers quality over quantity when it comes to friends.","Personally, I believe teachers play a pivotal role in shaping students' futures."];
@@ -2140,6 +2146,49 @@ function renderTips(host){const ck=S.tipChk||{};
  <div class="exp mt2"><b>Câu thần chú:</b> Hiểu ý → Tìm chủ ngữ → Chọn thì → Viết tự nhiên → Soát mạo từ, số nhiều, chính tả.</div></div></div>`}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.tchk!=null){S.tipChk=S.tipChk||{};S.tipChk[e.target.dataset.tchk]=e.target.checked;save()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=tchk-reset]');if(b){S.tipChk={};save();renderDrill()}});
+
+/* ================= THƯ VIỆN ÔN THI: lý thuyết + trắc nghiệm theo môn ================= */
+const LIBK='mochi-lib-v1';let LIBC=null;
+function libGet(){if(LIBC)return LIBC;try{LIBC=JSON.parse(localStorage.getItem(LIBK)||'null')}catch(e){LIBC=null}return LIBC}
+function libSet(p){try{localStorage.setItem(LIBK,JSON.stringify(p));LIBC=p;return true}catch(e){toast('Không lưu được tài liệu: '+e.message);return false}}
+const LIBTAGS=new Set(['P','UL','OL','LI','B','STRONG','I','EM','H3','H4','DIV','SPAN','TABLE','THEAD','TBODY','TR','TD','TH','BR','SECTION','SMALL','SUP','SUB','U','BLOCKQUOTE','CODE']);
+function libClean(html){const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html');
+ const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!LIBTAGS.has(c.tagName)){if(['SCRIPT','STYLE','IFRAME','OBJECT'].includes(c.tagName)){c.remove();return}c.replaceWith(...c.childNodes);walk(n);return}
+  [...c.attributes].forEach(a=>{if(a.name!=='class')c.removeAttribute(a.name)});if(c.className)c.className=c.className.split(/\s+/).filter(x=>['key','vn','t','ex','note'].includes(x)).join(' ');walk(c)}else if(c.nodeType!==3)c.remove()})};
+ walk(d.body.firstChild);return d.body.firstChild.innerHTML.replace(/<(\/?)section\b/g,'<$1div')}
+const LP=()=>S.libp||(S.libp={});const LW=()=>S.libw||(S.libw={});const LR=()=>S.libr||(S.libr={});
+let libOpen=null,libTab='th';
+function libSub(){const L=libGet();if(!L)return null;return L.subjects.find(s=>s.id===S.libSub)||L.subjects.find(s=>s.exam>=today())||L.subjects[0]}
+function libQs(ch){return (ch.quiz||[]).map(q=>({q:q.q,opts:q.o,ans:q.a,vi_q:q.vq||'',vi_opts:q.vo&&q.vo.some(Boolean)?q.vo:null,explain:q.e||(q.vq?'':''),part:q.part||''}))}
+function renderLib(host){const L=libGet();
+ if(!L){host.innerHTML=`<div class="card" style="max-width:720px"><span class="kick">thư viện ôn thi</span><h2 style="margin:4px 0 8px">Chưa có tài liệu</h2><p class="muted">Nhập gói tài liệu (file <b>.json</b>) để có lý thuyết và trắc nghiệm theo từng môn, từng chương. Gói được lưu ngay trên máy bạn, không đưa lên mạng.</p><label class="btn pri" style="display:inline-flex;align-items:center;cursor:pointer">📥 Chọn file gói tài liệu<input type="file" id="libImp" accept=".json,application/json" hidden></label></div>`;return}
+ const sub=libSub(),days=d=>Math.round((parseK(d)-parseK(today()))/864e5);
+ const chips=`<div class="gap" style="gap:8px;margin-bottom:16px">${L.subjects.map(s=>{const dd=days(s.exam);return `<button type="button" class="sm ${s.id===sub.id?'pri':''}" data-act="lib-sub" data-k="${s.id}">${esc(s.name)} <span style="opacity:.75;font-weight:500">· ${dd>0?'còn '+dd+' ngày':dd===0?'hôm nay':'đã thi'}</span></button>`}).join('')}<span class="grow"></span><label class="sm ghost btn" style="cursor:pointer;display:inline-flex;align-items:center;min-height:34px">Cập nhật gói<input type="file" id="libImp" accept=".json,application/json" hidden></label></div>`;
+ const ch=libOpen&&sub.chapters.find(c=>c.id===libOpen);
+ if(ch){const p=LP()[ch.id]||{},nq=(ch.quiz||[]).length,no=(ch.open||[]).length,read=LR()[ch.id],wrong=(LW()[ch.id]||[]).length,parts=[...new Set((ch.quiz||[]).map(q=>q.part).filter(Boolean))];
+  host.innerHTML=chips+`<div class="card libread"><div class="gap"><button class="sm ghost" type="button" data-act="lib-back">← ${esc(sub.name)}</button><span class="grow"></span>${read?'<span class="pill sage">✓ Đã đọc</span>':''}${p.best!=null?`<span class="pill gold">Cao nhất ${p.best}/${p.n}</span>`:''}</div>
+  <h2 style="margin:14px 0 12px;font-size:22px">${esc(ch.title)}</h2>
+  <div class="seg" style="margin-bottom:16px">${[['th','📖 Lý thuyết'],nq?['qz',`📝 Trắc nghiệm (${nq})`]:null,no?['op',`✍️ Bài tập mở (${no})`]:null].filter(Boolean).map(([k,l])=>`<button type="button" class="${libTab===k?'on':''}" data-act="lib-tab" data-k="${k}">${l}</button>`).join('')}</div>
+  ${libTab==='th'?`<div class="libdoc">${libClean(ch.theory)}</div><div class="gap mt2" style="border-top:1px solid var(--line);padding-top:16px">${read?'':`<button type="button" data-act="lib-read">✓ Đánh dấu đã đọc</button>`}${nq?`<button class="pri" type="button" data-act="lib-tab" data-k="qz" data-r="1">Làm trắc nghiệm chương này →</button>`:''}</div>`:''}
+  ${libTab==='qz'?`<div class="row" style="max-width:640px"><div><label for="libN">Số câu</label><select id="libN">${[10,20,30,50,999].filter(n=>n===999||n<nq).map(n=>`<option value="${n}" ${+(S.libN||20)===n?'selected':''}>${n===999?'Tất cả ('+nq+')':n}</option>`).join('')}</select></div>${parts.length>1?`<div><label for="libP">Phần</label><select id="libP"><option value="">Tất cả</option>${parts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>`:''}</div>
+   <div class="gap mt"><button class="pri" type="button" data-act="lib-go">Bắt đầu</button>${wrong?`<button type="button" data-act="lib-go" data-w="1">Làm lại ${wrong} câu đã sai</button>`:''}</div><p class="muted">Câu sai tự vào Sổ câu sai (môn ${esc(sub.name)}) để ôn lại theo lịch. Phím 1–4 để chọn, Enter để qua câu.</p>`:''}
+  ${libTab==='op'?`<p class="muted" style="margin-top:0">Tự trả lời trong đầu (hoặc ra giấy) rồi bấm "Xem đáp án mẫu".</p>${(ch.open||[]).map((o,i)=>`<details class="fold sent"><summary style="cursor:pointer;list-style:none"><div class="gap" style="flex-wrap:nowrap;align-items:flex-start;gap:10px"><span class="pill grey" style="flex:none">${i+1}</span><span class="grow">${libClean(o.q)}${i===0||(ch.open[i-1]||{}).part!==o.part?`<div class="muted" style="font-size:12.5px;margin-top:2px">${esc(o.part||'')}</div>`:''}</span><span style="flex:none;color:var(--muted);font-size:13px;white-space:nowrap">Đáp án mẫu</span></div></summary><div class="libdoc exp s" style="margin-top:8px">${libClean(o.m)}</div></details>`).join('')}`:''}
+  </div>`;return}
+ const tot=sub.chapters.length,rd=sub.chapters.filter(c=>LR()[c.id]).length,qd=sub.chapters.filter(c=>LP()[c.id]).length,dd=days(sub.exam);
+ host.innerHTML=chips+`<div class="card"><div class="gap" style="align-items:flex-end"><div class="grow"><span class="kick">thi ${fmtD(sub.exam)}${dd>0?' · còn '+dd+' ngày':''}</span><h2 style="margin:4px 0 6px;font-size:22px">${esc(sub.name)}</h2>${sub.note?`<p class="muted" style="margin:0">${esc(sub.note)}</p>`:''}</div><div class="kpi" style="grid-template-columns:repeat(2,minmax(0,1fr));min-width:220px"><div><b>${rd}/${tot}</b><span>đã đọc</span></div><div><b>${qd}/${tot}</b><span>đã làm đề</span></div></div></div>
+ <div class="mt2">${sub.chapters.map((c,i)=>{const p=LP()[c.id],nq=(c.quiz||[]).length,pc=p&&p.n?p.best/p.n:null;return `<div class="sent" style="padding:12px 14px"><div class="gap" style="gap:10px"><span class="pill ${LR()[c.id]?'sage':'grey'}" style="flex:none">${LR()[c.id]?'✓':i+1}</span><b class="grow" style="cursor:pointer" data-act="lib-open" data-k="${c.id}">${esc(c.title)}</b>${pc!=null?`<span class="pill ${pc>=.8?'sage':pc>=.6?'gold':'hot'}">${p.best}/${p.n}</span>`:''}<button class="sm" type="button" data-act="lib-open" data-k="${c.id}">📖 Đọc</button>${nq?`<button class="sm pri" type="button" data-act="lib-open" data-k="${c.id}" data-t="qz">📝 ${nq} câu</button>`:''}</div></div>`}).join('')}</div></div>`}
+function libStart(wrongOnly){const sub=libSub(),ch=sub.chapters.find(c=>c.id===libOpen);if(!ch)return;let qs=libQs(ch);const part=($('#libP')||{}).value||'';if(part)qs=qs.filter(q=>q.part===part);
+ if(wrongOnly){const W=new Set(LW()[ch.id]||[]);qs=qs.filter(q=>W.has(q.q))}const n=+(($('#libN')||{}).value||S.libN||20);S.libN=n;save();
+ if(!qs.length){toast('Không có câu nào');return}qzStart({subject:sub.name,libKey:ch.id,qs:libQs(ch)},shuffle(qs).slice(0,n))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='lib-sub'){S.libSub=b.dataset.k;libOpen=null;save();renderExams()}
+ if(a==='lib-open'){libOpen=b.dataset.k;libTab=b.dataset.t||'th';renderExams();window.scrollTo(0,0)}
+ if(a==='lib-back'){libOpen=null;renderExams()}
+ if(a==='lib-tab'){libTab=b.dataset.k;if(b.dataset.r&&!LR()[libOpen]){LR()[libOpen]=today();save()}renderExams();if(b.dataset.r)window.scrollTo(0,0)}
+ if(a==='lib-read'){LR()[libOpen]=today();save();renderExams()}
+ if(a==='lib-go')libStart(!!b.dataset.w);
+});
+document.addEventListener('change',e=>{if(e.target.id==='libImp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{let p;try{p=JSON.parse(t)}catch(x){toast('File không đúng định dạng');return}if(!p||p.type!=='mochi-lib'||!Array.isArray(p.subjects)){toast('Đây không phải gói tài liệu Mochi');return}if(libSet(p)){toast(`Đã nhập ${p.subjects.length} môn, ${p.subjects.reduce((a,s)=>a+s.chapters.length,0)} chương ✓`);libOpen=null;renderExams()}})}});
 
 /* ---------- Cài đặt ---------- */
 function renderSettings(){
