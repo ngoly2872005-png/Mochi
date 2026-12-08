@@ -310,6 +310,10 @@ main{margin-left:236px;max-width:1220px;padding-top:30px}
 :root[data-side=mini] .swatches{flex-direction:column;gap:7px}:root[data-side=mini] .sidefoot>.gap{flex-direction:column}
 :root[data-side=mini] .side .ai{padding:10px 0;text-align:center;font-size:0}:root[data-side=mini] .side .ai b{font-size:0}:root[data-side=mini] .side .ai>*:not(b){display:none}:root[data-side=mini] .side .ai .dot{width:10px;height:10px;margin:0}
 }
+.skc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
+.skv{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.skfig{position:relative;height:190px;margin-top:10px}.skfig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;cursor:crosshair}
+.sktip{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 10px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}.sktip b{font-size:15px;margin-right:2px}
 </style>
 </head>
 <body>
@@ -514,7 +518,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v6.9';
+let lastErr='';const APPV='v7.0';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -921,9 +925,9 @@ function renderProgress(){
    <div class="card stat"><span class="ico">${I.cal}</span><div><div class="v">${tests.length}</div><div class="l">bài mock đã ghi</div></div></div>
    <div class="card stat"><div style="width:100%"><label for="tgt">Mục tiêu</label><select id="tgt">${[6,6.5,7,7.5,8,8.5].map(x=>`<option ${x==I2.target?'selected':''}>${x}</option>`).join('')}</select></div></div>
   </div>
-  <div class="g2">
-   <div class="card"><h2>Biểu đồ band</h2><div class="fig" id="chart"></div>
-    <div class="gap muted mt">${[['Listening','#6b8fd6'],['Reading','#d39a3c'],['Writing','var(--hot)'],['Speaking','#7fa178']].filter(([n])=>tests.some(t=>bands(t)[n[0]]!=null)).map(([n,c])=>`<span><span style="display:inline-block;width:12px;height:4px;border-radius:2px;background:${c};vertical-align:middle;margin-right:5px"></span>${n}</span>`).join('')}<span>┄ mục tiêu</span></div><p class="muted" style="margin:6px 0 0;font-size:13px">Chấm mờ = từng bài · đường đậm = trung bình 3 bài gần nhất (đỡ bị nhảy lên xuống). Rê chuột vào chấm để xem chi tiết.</p></div>
+  <div class="skc" id="chart"></div>
+  <div class="g2 mt2">
+   <div class="card" style="align-self:start"><h2>Nhận xét nhanh</h2>${skillNotes(tests)}</div>
    <div class="card" style="align-self:start"><h2>Ghi điểm mock test</h2>
     <form id="tF"><label for="tD">Ngày làm</label><input type="date" id="tD" value="${today()}">
     <div class="row mt"><div><label for="tL">Listening (/40)</label><input id="tL" type="number" min="0" max="40" placeholder="vd 25"></div><div><label for="tR">Reading (/40)</label><input id="tR" type="number" min="0" max="40" placeholder="vd 28"></div></div>
@@ -934,27 +938,35 @@ function renderProgress(){
   ${tests.length?`<div class="card mt2 res"><h2>Lịch sử</h2><table><thead><tr><th>Ngày</th><th>L</th><th>R</th><th>W</th><th>S</th><th>Overall</th><th></th></tr></thead><tbody>${[...tests].reverse().map(t=>{const bb=bands(t);return `<tr><td data-l="Ngày">${fmtS(t.date)}</td><td data-l="Listening">${t.L!==''?esc(t.L)+'/40 → '+bb.L:'–'}</td><td data-l="Reading">${t.R!==''?esc(t.R)+'/40 → '+bb.R:'–'}</td><td data-l="Writing">${bb.W??'–'}</td><td data-l="Speaking">${bb.S??'–'}</td><td data-l="Overall"><b>${overall(t)??'–'}</b></td><td><button class="x" data-act="deltest" data-id="${t.id}" aria-label="Xóa">×</button></td></tr>`}).join('')}</tbody></table></div>`:''}`;
  drawChart(tests);
 }
-function drawChart(tests){
- const box=$('#chart');if(!box)return;
- const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;
-  if(!tests.length){box.innerHTML=`<div class="empty" style="padding-top:70px">${emptyArt}Ghi điểm mock test đầu tiên để thấy biểu đồ.</div>`;return}
-  const SER=[['L','Listening','#6b8fd6'],['R','Reading','#d39a3c'],['W','Writing','var(--hot)'],['S','Speaking','#7fa178']];
-  const data=SER.map(([k,n,c])=>({k,n,c,pts:tests.map(t=>({d:parseK(t.date).getTime(),v:bands(t)[k],t})).filter(p=>p.v!=null&&!isNaN(p.v)).sort((a,b)=>a.d-b.d)})).filter(s=>s.pts.length);
-  const all=data.flatMap(s=>s.pts.map(p=>p.v));let lo=Math.max(3,Math.floor(Math.min(...all,S.ielts.target)-.5)),hi=9;
-  const ds=data.flatMap(s=>s.pts.map(p=>p.d)),t0=Math.min(...ds),t1=Math.max(...ds),span=Math.max(1,t1-t0);
-  const pl=30,pr=W<520?44:64,pt=16,pb=30,x=d=>pl+(t1===t0?(W-pl-pr)/2:(d-t0)/span*(W-pl-pr)),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
-  let g='';for(let v=lo;v<=hi;v+=.5){const major=v%1===0;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${major?'':'stroke-dasharray="2 4"'}/>`+(major?`<text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`:'')}
-  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(S.ielts.target)}" y2="${y(S.ielts.target)}" stroke="var(--m)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8"/><text x="${pl+4}" y="${y(S.ielts.target)-6}" font-size="11.5" font-weight="700" fill="var(--m)">mục tiêu ${S.ielts.target}</text>`;
-  const nt=W<520?3:5;for(let i=0;i<nt;i++){const d=t0+span*i/(nt-1);if(t1===t0&&i)break;g+=`<text x="${x(d)}" y="${H-8}" text-anchor="${i===0?'start':i===nt-1?'end':'middle'}" font-size="12" fill="var(--muted)">${fmtS(keyOf(new Date(d)))}</text>`}
-  const ends=[];
-  for(const s of data){
-   s.pts.forEach(p=>g+=`<circle cx="${x(p.d)}" cy="${y(p.v)}" r="3.2" fill="${s.c}" opacity=".35"><title>${s.n} ${p.v} · ${fmtS(p.t.date)}${p.t.name?' · '+p.t.name:''}${p.t[s.k]!==''&&s.k.match(/[LR]/)?' · '+p.t[s.k]+'/40':''}</title></circle>`);
-   const sm=s.pts.map((p,i)=>{const w=s.pts.slice(Math.max(0,i-2),i+1);return {d:p.d,v:w.reduce((a,c)=>a+c.v,0)/w.length}});
-   if(sm.length>1)g+=`<polyline points="${sm.map(p=>x(p.d)+','+y(p.v)).join(' ')}" fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
-   const last=sm[sm.length-1];g+=`<circle cx="${x(last.d)}" cy="${y(last.v)}" r="5" fill="var(--paper)" stroke="${s.c}" stroke-width="3"/>`;ends.push({y:y(last.v),x:x(last.d),s,v:roundB(last.v)})}
-  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
-  ends.forEach(e=>g+=`<text x="${e.x+10}" y="${e.y+4}" font-size="12.5" font-weight="800" fill="${e.s.c}">${e.s.k} ${e.v}</text>`);
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`};
+const SKC=[['L','Listening','light-dark(#4f7cc0,#8fb0e8)'],['R','Reading','light-dark(#b0721c,#e6b469)'],['W','Writing','light-dark(#b9566f,#ec9db1)'],['S','Speaking','light-dark(#4f8a5c,#9fcea8)']];
+function skillSeries(tests,k){const raw=tests.map(t=>({t,v:bands(t)[k]})).filter(p=>p.v!=null&&!isNaN(p.v)).sort((a,b)=>a.t.date.localeCompare(b.t.date));return raw}
+function skillNotes(tests){const out=[];SKC.forEach(([k,n])=>{const s=skillSeries(tests,k);if(!s.length)return;const a=avgBand(tests,k,3),best=Math.max(...s.map(p=>p.v)),gp=S.ielts.target-a;
+ out.push(`<li><b>${n}</b>: trung bình 3 bài gần nhất <b>${a}</b>, cao nhất ${best}. ${gp<=0?'Đã đạt mục tiêu 🎉':'Còn thiếu <b>+'+gp+'</b> so với mục tiêu.'}</li>`)});
+ return out.length?`<ul style="margin:0;padding-left:18px;line-height:1.8">${out.join('')}</ul>`:'<p class="muted">Ghi điểm vài bài là có nhận xét ở đây.</p>'}
+function smoothPath(P){if(P.length<2)return '';let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const [x0,y0]=P[Math.max(0,i-1)],[x1,y1]=P[i],[x2,y2]=P[i+1],[x3,y3]=P[Math.min(P.length-1,i+2)];const t=.12;d+=` C${x1+(x2-x0)*t},${y1+(y2-y0)*t} ${x2-(x3-x1)*t},${y2-(y3-y1)*t} ${x2},${y2}`}return d}
+function drawChart(tests){const box=$('#chart');if(!box)return;
+ const sk=SKC.filter(([k])=>skillSeries(tests,k).length);
+ if(!sk.length){box.innerHTML=`<div class="card"><div class="empty">${emptyArt}Ghi điểm mock test đầu tiên để thấy biểu đồ.</div></div>`;return}
+ box.innerHTML=sk.map(([k,n,c])=>{const s=skillSeries(tests,k),last=s[s.length-1].v,a=avgBand(tests,k,3),prev=s.slice(-6,-3).map(p=>p.v),pa=prev.length?prev.reduce((x,y)=>x+y,0)/prev.length:null,tr=pa==null?0:a-pa;
+  return `<div class="card skcard" style="--c:${c}"><div class="gap" style="align-items:flex-end"><div class="grow"><div class="muted" style="font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase">${n}</div><div class="gap" style="gap:10px;align-items:baseline"><span class="skv">${a}</span><span class="muted">TB 3 bài gần nhất</span>${tr?`<span class="pill ${tr>0?'sage':'hot'}" style="padding:2px 8px">${tr>0?'▲':'▼'} ${Math.abs(roundB(tr))}</span>`:''}</div></div><div class="muted" style="text-align:right;font-size:13px">${s.length} bài<br>cao nhất <b style="color:var(--ink)">${Math.max(...s.map(p=>p.v))}</b></div></div>
+  <div class="skfig" data-k="${k}"></div></div>`}).join('');
+ const draw=()=>sk.forEach(([k,n,c])=>{const fig=box.querySelector(`.skfig[data-k="${k}"]`);if(!fig)return;const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+  const s=skillSeries(tests,k),vals=s.map(p=>p.v),lo=Math.max(3,Math.floor(Math.min(...vals,S.ielts.target)-.5)),hi=Math.min(9,Math.ceil(Math.max(...vals,S.ielts.target)+.5));
+  const pl=28,pr=12,pt=12,pb=24,x=i=>pl+(s.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(s.length-1)),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  const P=s.map((p,i)=>[x(i),y(p.v)]);let g=`<defs><linearGradient id="gr${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".22"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>`;
+  for(let v=lo;v<=hi;v++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11.5" fill="var(--muted)">${v}</text>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(S.ielts.target)}" y2="${y(S.ielts.target)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/><text x="${W-pr}" y="${y(S.ielts.target)-5}" text-anchor="end" font-size="11" fill="var(--muted)">mục tiêu ${S.ielts.target}</text>`;
+  if(P.length>1){const d=smoothPath(P);g+=`<path d="${d} L${P[P.length-1][0]},${H-pb} L${P[0][0]},${H-pb} Z" fill="url(#gr${k})"/><path d="${d}" fill="none" stroke="var(--c)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>`}
+  P.forEach((q,i)=>g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${i===P.length-1?5:3.5}" fill="var(--c)" stroke="var(--paper)" stroke-width="2"/>`);
+  const idx=[0,Math.floor((s.length-1)/2),s.length-1].filter((v,i,a)=>a.indexOf(v)===i);idx.forEach((i,j)=>g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${j===0&&idx.length>1?'start':j===idx.length-1&&idx.length>1?'end':'middle'}" font-size="11.5" fill="var(--muted)">${fmtS(s[i].t.date)}</text>`);
+  g+=`<line class="xh" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" opacity="0"/><circle class="xd" r="6" fill="var(--paper)" stroke="var(--c)" stroke-width="3" opacity="0"/>`;
+  fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n}: ${s.map(p=>fmtS(p.t.date)+' '+p.v).join(', ')}">${g}</svg><div class="sktip"></div>`;
+  const svg=fig.querySelector('svg'),tip=fig.querySelector('.sktip'),xh=svg.querySelector('.xh'),xd=svg.querySelector('.xd');
+  const show=ev=>{const r=svg.getBoundingClientRect(),mx=(ev.clientX-r.left)*W/r.width;let bi=0,bd=1e9;P.forEach((q,i)=>{const dd=Math.abs(q[0]-mx);if(dd<bd){bd=dd;bi=i}});const q=P[bi],p=s[bi];
+   xh.setAttribute('x1',q[0]);xh.setAttribute('x2',q[0]);xh.setAttribute('opacity',.5);xd.setAttribute('cx',q[0]);xd.setAttribute('cy',q[1]);xd.setAttribute('opacity',1);
+   tip.replaceChildren();const b=document.createElement('b');b.textContent=p.v;const sm=document.createElement('span');const raw=p.t[k];sm.textContent=' '+fmtS(p.t.date)+(raw!==''&&/[LR]/.test(k)?' · '+raw+'/40':'')+(p.t.name?' · '+p.t.name:'');tip.append(b,sm);
+   tip.style.opacity=1;tip.style.left=Math.min(Math.max(q[0]/W*100,12),88)+'%';tip.style.top=(q[1]/H*100)+'%'};
+  svg.onpointermove=show;svg.onpointerleave=()=>{xh.setAttribute('opacity',0);xd.setAttribute('opacity',0);tip.style.opacity=0}});
  draw();if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(box);
 }
 function avgBand(tests,k,n){const v=tests.map(t=>bands(t)[k]).filter(x=>x!=null&&!isNaN(x)).slice(-n);return v.length?roundB(v.reduce((a,c)=>a+c,0)/v.length):null}
