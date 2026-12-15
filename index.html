@@ -330,6 +330,7 @@ main{margin-left:236px;max-width:1220px;padding-top:30px}
 .libdoc table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}.libdoc td,.libdoc th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.libdoc th{font-size:12.5px;color:var(--muted)}
 .libdoc .key{background:var(--ms);border-radius:12px;padding:10px 14px;margin:10px 0}.libdoc .vn{color:var(--muted);font-size:.92em}.libdoc .t{font-weight:700;color:var(--md)}.libdoc section{margin-bottom:8px}
 @media(max-width:600px){.libdoc table,.libdoc tbody,.libdoc tr,.libdoc td{display:block}.libdoc tr:first-child th{display:none}.libdoc tr{border-bottom:1px solid var(--line);padding:6px 0}.libdoc td{border:0;padding:2px 0}}
+.svpop{position:fixed;z-index:9999;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:min(420px,calc(100vw - 16px));background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 8px 6px 10px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:14px}.svpop[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -534,7 +535,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v7.7';
+let lastErr='';const APPV='v7.8';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -1456,7 +1457,7 @@ function renderVocab(){
   <button class="pri full mt" type="button" data-act="vc-start">▶ Bắt đầu</button>
   <p class="muted" style="margin:12px 0 0">Bộ có sẵn gồm ${VB.length} từ học thuật hay gặp trong IELTS (C1). Thêm từ trong sách The Vocabulary Files ở bên cạnh để nhồi cùng.</p></div>
   <div class="col" style="align-self:start">
-   <div class="card tape t2"><h2>Thêm từ của bạn</h2><p class="muted" style="margin-top:0">Gõ mỗi từ một dòng, AI tự điền định nghĩa, từ đồng nghĩa và nghĩa tiếng Việt.</p><label for="vcAddDeck">Lưu vào bộ</label><input id="vcAddDeck" list="vcDecks" value="${esc(S.vocab.addDeck||'IELTS')}" placeholder="vd: IELTS, Semantics…"><datalist id="vcDecks">${vDecks().map(d=>`<option value="${esc(d)}">`).join('')}</datalist><textarea class="mt" id="vcAdd" style="min-height:110px" placeholder="vd:\nmeticulous\nbreathtaking\nget the hang of"></textarea><div class="gap mt">${aiBtn('vcAddB','Thêm bằng AI')}</div></div>
+   <div class="card tape t2"><h2>Thêm từ của bạn</h2><p class="muted" style="margin-top:0">Gõ mỗi từ một dòng, AI tự điền định nghĩa, từ đồng nghĩa và nghĩa tiếng Việt.<br>💡 Mẹo: đang ôn hay làm đề, bôi đen một từ tiếng Anh bất kỳ là hiện nút ⭐ Lưu, từ sẽ vào bộ của môn đang học.</p><label for="vcAddDeck">Lưu vào bộ</label><input id="vcAddDeck" list="vcDecks" value="${esc(S.vocab.addDeck||'IELTS')}" placeholder="vd: IELTS, Semantics…"><datalist id="vcDecks">${vDecks().map(d=>`<option value="${esc(d)}">`).join('')}</datalist><textarea class="mt" id="vcAdd" style="min-height:110px" placeholder="vd:\nmeticulous\nbreathtaking\nget the hang of"></textarea><div class="gap mt">${aiBtn('vcAddB','Thêm bằng AI')}</div></div>
    <div class="card tape t3"><h2>AI tạo bộ từ theo chủ đề</h2><div class="row"><div><select id="vcTopic">${['Education','Environment','Technology','Work & Careers','Travel & Tourism','Health','Media & Advertising','Urbanization','Family & Relationships','Art & Culture'].map(t=>`<option>${t}</option>`).join('')}</select></div>${aiBtn('vcGenB','Tạo 15 từ','')}</div></div>
    <div id="spCard">${spellCardHTML()}</div>
    ${mine?`<div class="card"><h2>Từ bạn đã lưu${S.vocab.deck?' · '+esc(S.vocab.deck):''} (${S.vocab.custom.filter(x=>!S.vocab.deck||(x.deck||'IELTS')===S.vocab.deck).length})</h2><ul class="list" style="max-height:340px;overflow:auto">${S.vocab.custom.slice().reverse().filter(x=>!S.vocab.deck||(x.deck||'IELTS')===S.vocab.deck).map(x=>`<li><span class="grow"><b>${esc(x.w)}</b> <span class="muted">${esc(x.vi||'')}</span></span><span class="pill grey" style="font-size:11.5px">${esc(x.deck||'IELTS')}</span><button class="x" type="button" data-act="vc-del" data-w="${esc(x.w)}" aria-label="Xóa">×</button></li>`).join('')}</ul></div>`:''}
@@ -1472,6 +1473,32 @@ const vFmt='Return only JSON: {"words":[{"w":"word or phrase","pos":"n/v/adj/adv
 async function vAddAI(btn){const lines=($('#vcAdd').value||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,40);if(!lines.length){toast('Gõ ít nhất 1 từ');return}
  await busy(btn,'AI đang tra…',async()=>{const r=await ask(`For each English word or phrase below, give its part of speech, a brief learner-friendly English definition (max 10 words), 2 common synonyms (single words or short phrases that could replace it), and a short Vietnamese meaning. Keep the original spelling.\n${lines.join('\n')}\n${vFmt}`);
   const n=vMerge(vClean(r.data.words));$('#vcAdd').value='';renderVocab();toast(`Đã thêm ${n} từ`)})}
+/* ===== Bôi đen để lưu từ vào Sổ từ vựng (v7.8) ===== */
+const SV={w:'',ctx:'',deck:''};
+function svDeck(){const v=(location.hash||'').slice(1);if(v==='lich-thi'){const s=libSub();if(s)return s.name}if(v==='luyen-dich')return 'Dịch Việt–Anh';return S.vocab.addDeck||'IELTS'}
+function svEl(){let el=document.getElementById('svPop');if(!el){el=document.createElement('div');el.id='svPop';el.className='svpop';el.hidden=true;document.body.appendChild(el);
+ el.addEventListener('pointerdown',e=>{if(!e.target.closest('input'))e.preventDefault()});
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sv==='go')svSave(b);if(b.dataset.sv==='man')svManual();if(b.dataset.sv==='x')svHide()});
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='svVi')svManual();if(e.key==='Escape')svHide()})}return el}
+function svHide(){const el=document.getElementById('svPop');if(el){el.hidden=true;el.dataset.lock=''}}
+function svShow(){if(document.getElementById('svPop')?.dataset.lock)return;const sel=window.getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){svHide();return}
+ const t=sel.toString().replace(/\s+/g,' ').trim().replace(/^[^A-Za-z]+|[^A-Za-z)]+$/g,'');const node=sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement);
+ if(!t||t.length>60||t.split(' ').length>6||!/[A-Za-z]/.test(t)||/[ăâđêôơưàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]/i.test(t)||!node||node.closest('input,textarea,[contenteditable],#svPop')){svHide();return}
+ const blk=node.closest('li,p,.opt,.card,div');SV.w=t;SV.ctx=(blk?blk.innerText:'').replace(/\s+/g,' ').slice(0,300);SV.deck=svDeck();
+ const r=sel.getRangeAt(0).getBoundingClientRect(),el=svEl(),have=vocabAll().some(x=>x.w.toLowerCase()===t.toLowerCase());
+ el.innerHTML=have?`<span>“${esc(t)}” đã có trong sổ ✓</span><button type="button" data-sv="x" class="x" aria-label="Đóng">×</button>`:`<button type="button" class="sm pri" data-sv="go">⭐ Lưu “${esc(t.length>24?t.slice(0,22)+'…':t)}”</button><span class="muted" style="font-size:12px">vào bộ ${esc(SV.deck)}</span>`;
+ el.hidden=false;const w=el.offsetWidth,h=el.offsetHeight,touch=matchMedia('(pointer:coarse)').matches;
+ let top=touch?r.bottom+10:r.top-h-8;if(top<8)top=r.bottom+8;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-8);
+ el.style.top=top+'px';el.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px'}
+let svT=0;document.addEventListener('selectionchange',()=>{clearTimeout(svT);svT=setTimeout(svShow,350)});
+window.addEventListener('scroll',()=>{const el=document.getElementById('svPop');if(el&&!el.hidden&&!el.dataset.lock)svHide()},{passive:true});
+async function svSave(btn){const el=svEl(),w=SV.w,deck=SV.deck;el.dataset.lock='1';let ok=false;
+ await busy(btn,'AI đang tra…',async()=>{try{const r=await ask(`Explain the English word or phrase "${w}" as it is used in this context: "${SV.ctx}". Give its part of speech, a brief learner-friendly English definition of THIS sense (max 10 words), 2 common synonyms for this sense, and a short Vietnamese meaning for this sense. Keep the original spelling (use the base form for a single inflected word).\n${vFmt}`);
+  const list=vClean(r.data.words).slice(0,1);if(!list.length)return;const n=vMerge(list,deck);ok=true;
+  el.innerHTML=`<span>${n?'Đã lưu':'Đã có sẵn'} <b>${esc(list[0].w)}</b> · ${esc(list[0].vi)}</span><button type="button" data-sv="x" class="x" aria-label="Đóng">×</button>`;
+  el.dataset.lock='';if((location.hash||'').slice(1)==='tu-vung')renderVocab();setTimeout(()=>{if(!el.dataset.lock&&el.innerHTML.includes('Đã '))svHide()},3500)}catch(e){console.warn(e)}});
+ if(!ok){el.innerHTML=`<span style="font-size:13px">AI chưa tra được “${esc(w)}”. Tự gõ nghĩa:</span><input id="svVi" placeholder="nghĩa tiếng Việt" style="min-width:150px;padding:6px 10px"><button type="button" class="sm pri" data-sv="man">Lưu</button><button type="button" data-sv="x" class="x" aria-label="Đóng">×</button>`;setTimeout(()=>$('#svVi')?.focus(),50)}}
+function svManual(){const vi=($('#svVi')||{}).value?.trim();if(!vi){toast('Gõ nghĩa trước nha');return}const n=vMerge([{w:SV.w,pos:'',d:vi,syn:[],vi}],SV.deck);toast(n?`Đã lưu “${SV.w}” vào bộ ${SV.deck}`:'Từ này đã có rồi');svHide();if((location.hash||'').slice(1)==='tu-vung')renderVocab()}
 async function vGenAI(btn){const t=$('#vcTopic').value;
  await busy(btn,'Đang tạo…',async()=>{const have=vocabAll().map(x=>x.w).slice(-150).join(', ');const r=await ask(`Generate 15 useful C1-level English words or collocations for IELTS Speaking/Writing on the topic "${t}". Avoid these words: ${have}. Each needs a brief English definition (max 10 words), 2 synonyms, and a short Vietnamese meaning.\n${vFmt}`);
   const n=vMerge(vClean(r.data.words),'IELTS');renderVocab();toast(`Đã thêm ${n} từ chủ đề ${t} vào bộ IELTS`)})}
