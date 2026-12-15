@@ -534,7 +534,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v7.5';
+let lastErr='';const APPV='v7.7';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -2174,14 +2174,15 @@ function libSub(){const L=libGet();if(!L)return null;return L.subjects.find(s=>s
 const VIK='mochi-vi-v1';
 function viAll(){try{return JSON.parse(localStorage.getItem(VIK)||'{}')}catch(e){return {}}}
 function viKey(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'k'+h+'_'+t.length}
-function viLookup(t){const v=viAll()[viKey(t)];return v&&v.q?v:null}
+const viClean=x=>String(x||'').replace(/^\s*[A-D][.)]\s+/,'');
+function viLookup(t){const v=viAll()[viKey(t)];return v&&v.q?{q:v.q,o:(v.o||[]).map(viClean)}:null}
 async function viTranslate(t,opts){const c=viLookup(t);if(c)return c;
  const r=await ask(`Translate this English multiple-choice exam question and its options into natural, clear Vietnamese for a Vietnamese university student. Keep names of people, places, titles and key English terms, adding the English term in brackets where it helps, e.g. "quân chủ lập hiến (constitutional monarchy)". Do not answer the question or add explanations.
 Question: ${t}
 ${opts.map((o,i)=>'ABCD'[i]+'. '+o).join('\n')}
 Return JSON only: {"q":"bản dịch câu hỏi","o":[${opts.map(()=>'""').join(',')}]}`);
  const d=r.data||{};if(!d.q||!Array.isArray(d.o))throw new Error('AI chưa dịch được, bấm lại thử nhé');
- const v={q:String(d.q),o:opts.map((_,i)=>String(d.o[i]||''))};const all=viAll();all[viKey(t)]=v;try{localStorage.setItem(VIK,JSON.stringify(all))}catch(e){}return v}
+ const v={q:String(d.q),o:opts.map((_,i)=>viClean(d.o[i]))};const all=viAll();all[viKey(t)]=v;try{localStorage.setItem(VIK,JSON.stringify(all))}catch(e){}return v}
 let viRun=null;
 function viMissing(sub){return sub.chapters.flatMap(c=>(c.quiz||[]).filter(q=>!q.vq&&!viLookup(q.q)))}
 function viCardHTML(sub){const all=sub.chapters.reduce((a,c)=>a+(c.quiz||[]).length,0);if(!all)return '';const miss=viMissing(sub).length;if(!miss&&!(viRun&&viRun.sub===sub.id))return '';
@@ -2191,9 +2192,9 @@ async function viBatch(list){
 ${list.map((q,n)=>`#${n+1} ${q.q}\n${q.o.map((o,i)=>'ABCD'[i]+'. '+o).join('\n')}`).join('\n\n')}
 Return JSON only, same order, exactly ${list.length} items: {"items":[{"q":"bản dịch câu hỏi","o":["A","B","C","D"]}]}`);
  const it=(r.data&&r.data.items)||[];if(it.length<list.length)throw new Error('AI trả thiếu câu');
- const all=viAll();list.forEach((q,n)=>{const d=it[n]||{};if(d.q)all[viKey(q.q)]={q:String(d.q),o:q.o.map((_,i)=>String((d.o||[])[i]||''))}});try{localStorage.setItem(VIK,JSON.stringify(all))}catch(e){throw new Error('Bộ nhớ trình duyệt đầy')}}
-async function viAllRun(sub){const miss=viMissing(sub);viRun={sub:sub.id,done:0,total:miss.length,stop:false};renderExams();let fails=0;
- for(let i=0;i<miss.length&&!viRun.stop;i+=8){const part=miss.slice(i,i+8);try{await viBatch(part);fails=0}catch(e){fails++;if(fails>=3){toast('Dừng dịch: '+e.message+'. Bấm lại để dịch tiếp phần còn lại.');break}i-=8;await new Promise(r=>setTimeout(r,4000));continue}
+ const all=viAll();list.forEach((q,n)=>{const d=it[n]||{};if(d.q)all[viKey(q.q)]={q:String(d.q),o:q.o.map((_,i)=>viClean((d.o||[])[i]))}});try{localStorage.setItem(VIK,JSON.stringify(all))}catch(e){throw new Error('Bộ nhớ trình duyệt đầy')}}
+async function viAllRun(sub){const miss=viMissing(sub);viRun={sub:sub.id,done:0,total:miss.length,stop:false};renderExams();let fails=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ for(let i=0;i<miss.length&&!viRun.stop;i+=8){const part=miss.slice(i,i+8);const old=TMO_X;TMO_X=90000;try{await viBatch(part);fails=0}catch(e){fails++;if(fails>=6){toast('Tạm dừng dịch: '+e.message+'. Đợi vài phút rồi bấm lại để dịch tiếp.');break}const t=$('#viTxt');if(t)t.textContent=`AI đang bận, chờ ${15*fails}s rồi dịch tiếp… (${viRun.done}/${viRun.total})`;i-=8;await wait(15000*fails);continue}finally{TMO_X=old}await wait(2500);
   viRun.done=Math.min(miss.length,i+8);const t=$('#viTxt'),bar=$('#viBar');if(t)t.textContent=`Đang dịch… ${viRun.done}/${viRun.total} câu`;if(bar)bar.style.width=viRun.done/viRun.total*100+'%'}
  const ok=viRun.done;viRun=null;toast(`Đã dịch xong ${ok} câu ✓`);renderExams()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="vi-all"],[data-act="vi-stop"]');if(!b)return;if(b.dataset.act==='vi-stop'){if(viRun)viRun.stop=true;b.textContent='Đang dừng…';return}if(viRun)return;const sub=libSub();if(sub)viAllRun(sub)});
