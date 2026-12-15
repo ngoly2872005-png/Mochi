@@ -534,7 +534,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v7.3';
+let lastErr='';const APPV='v7.4';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -1604,7 +1604,7 @@ function renderMCQ(host){
   host.innerHTML=`<div class="prog" style="max-width:760px"><i style="width:${QZ.i/QZ.list.length*100}%"></i></div>
   <div class="card tape" style="max-width:760px"><div class="gap"><span class="pill">${esc(QZ.subject)}</span><span class="muted grow">Câu ${QZ.i+1}/${QZ.list.length}</span><span class="pill sage">✓ ${QZ.ok}</span><span class="pill hot">✗ ${QZ.bad}</span></div>
    <p style="font-size:18px;font-weight:600;margin:16px 0 6px">${esc(q.q)}</p>
-   ${q.showVi||ans?`<p class="muted" style="margin:0 0 12px">🇻🇳 ${esc(q.vi_q||'')}</p>`:`<button class="sm ghost" type="button" data-act="qz-vi" style="margin-bottom:10px">🇻🇳 Dịch câu hỏi</button>`}
+   ${q.vi_q&&(q.showVi||ans)?`<p class="muted" style="margin:0 0 12px">🇻🇳 ${esc(q.vi_q)}</p>`:`<button class="sm ghost" type="button" data-act="qz-vi" style="margin-bottom:10px">🇻🇳 Dịch câu hỏi</button>`}
    <div class="opt">${q.opts.map((o,i)=>{let c='';if(ans){if(i===q.ans)c='ok2';else if(i===q.picked)c='bad2'}return `<button type="button" data-act="qz-ans" data-i="${i}" class="${c}" ${ans?'disabled':''}><span class="k">${'ABCD'[i]}</span><span>${esc(o)}${(q.showVi||ans)&&q.vi_opts&&q.vi_opts[i]?`<br><span class="muted" style="font-size:13.5px">${esc(q.vi_opts[i])}</span>`:''}</span></button>`}).join('')}</div>
    ${ans?`<div class="exp ${q.picked===q.ans?'s':''} mt">${q.picked===q.ans?'<b class="ok">Chính xác!</b> ':'<b class="bad">Chưa đúng.</b> '}${esc(q.explain||'')}</div><div class="gap mt"><span class="muted grow">Phím 1–4 để chọn, Enter để qua câu</span><button class="pri" type="button" id="qzNext">${QZ.i+1<QZ.list.length?'Câu tiếp ▶':'Xem kết quả'}</button></div>`:''}
   </div><button class="ghost mt" type="button" data-act="qz-quit">Dừng lại</button>`;return}
@@ -1691,7 +1691,7 @@ document.addEventListener('click',e=>{const tg=e.target.closest('button');
  if(a==='qz-start'){qzStart(S.qsets[+b.dataset.i])}
  if(a==='qz-del'){if(b.dataset.sure){S.qsets.splice(+b.dataset.i,1);save();renderExams()}else{b.dataset.sure='1';b.textContent='Xóa?'}}
  if(a==='qz-ans')qzAnswer(+b.dataset.i);
- if(a==='qz-vi'){QZ.list[QZ.i].showVi=true;renderExams()}
+ if(a==='qz-vi'){const q=QZ.list[QZ.i];if(q.vi_q){q.showVi=true;renderExams()}else busy(b,'Đang dịch…',async()=>{const v=await viTranslate(q.q,q.opts);q.vi_q=v.q;q.vi_opts=v.o;q.showVi=true;if(QZ&&QZ.list[QZ.i]===q)renderExams()})}
  if(a==='qz-quit'){QZ=null;renderExams()}
  if(a==='qz-retry'){const wrong=QZ.list.filter(q=>q.picked!==q.ans);qzStart(QZ.set,wrong)}
  if(a==='sh-src'){SH.src=b.dataset.k;SH.i=0;SH.res=null;SH.said='';renderShadow()}
@@ -2171,7 +2171,18 @@ function libClean(html){const d=new DOMParser().parseFromString('<div>'+String(h
 const LP=()=>S.libp||(S.libp={});const LW=()=>S.libw||(S.libw={});const LR=()=>S.libr||(S.libr={});
 let libOpen=null,libTab='th';
 function libSub(){const L=libGet();if(!L)return null;return L.subjects.find(s=>s.id===S.libSub)||L.subjects.find(s=>s.exam>=today())||L.subjects[0]}
-function libQs(ch){return (ch.quiz||[]).map(q=>({q:q.q,opts:q.o,ans:q.a,vi_q:q.vq||'',vi_opts:q.vo&&q.vo.some(Boolean)?q.vo:null,explain:q.e||(q.vq?'':''),part:q.part||''}))}
+const VIK='mochi-vi-v1';
+function viAll(){try{return JSON.parse(localStorage.getItem(VIK)||'{}')}catch(e){return {}}}
+function viKey(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'k'+h+'_'+t.length}
+function viLookup(t){const v=viAll()[viKey(t)];return v&&v.q?v:null}
+async function viTranslate(t,opts){const c=viLookup(t);if(c)return c;
+ const r=await ask(`Translate this English multiple-choice exam question and its options into natural, clear Vietnamese for a Vietnamese university student. Keep names of people, places, titles and key English terms, adding the English term in brackets where it helps, e.g. "quân chủ lập hiến (constitutional monarchy)". Do not answer the question or add explanations.
+Question: ${t}
+${opts.map((o,i)=>'ABCD'[i]+'. '+o).join('\n')}
+Return JSON only: {"q":"bản dịch câu hỏi","o":[${opts.map(()=>'""').join(',')}]}`);
+ const d=r.data||{};if(!d.q||!Array.isArray(d.o))throw new Error('AI chưa dịch được, bấm lại thử nhé');
+ const v={q:String(d.q),o:opts.map((_,i)=>String(d.o[i]||''))};const all=viAll();all[viKey(t)]=v;try{localStorage.setItem(VIK,JSON.stringify(all))}catch(e){}return v}
+function libQs(ch){return (ch.quiz||[]).map(q=>{const c=q.vq?null:viLookup(q.q);return {q:q.q,opts:q.o,ans:q.a,vi_q:q.vq||(c?c.q:''),vi_opts:q.vo&&q.vo.some(Boolean)?q.vo:(c?c.o:null),explain:q.e||(q.vq?'':''),part:q.part||''}})}
 function renderLib(host){const L=libGet();
  if(!L){host.innerHTML=`<div class="card" style="max-width:720px"><span class="kick">thư viện ôn thi</span><h2 style="margin:4px 0 8px">Chưa có tài liệu</h2><p class="muted">Nhập gói tài liệu (file <b>.json</b>) để có lý thuyết và trắc nghiệm theo từng môn, từng chương. Gói được lưu ngay trên máy bạn, không đưa lên mạng.</p><label class="btn pri" style="display:inline-flex;align-items:center;cursor:pointer">📥 Chọn file gói tài liệu<input type="file" id="libImp" accept=".json,application/json" hidden></label></div>`;return}
  const sub=libSub(),days=d=>Math.round((parseK(d)-parseK(today()))/864e5);
@@ -2343,7 +2354,7 @@ function mxResHTML(X){const sub=mxSub(X.sub);if(!sub)return '';const R=X.res,T=m
  if(X.fill){out+=`<div class="card mt2"><h2 class="mxh">Điền từ · đúng ${R.fill.ok}/${R.fill.n}</h2>${X.fill.items.map((it,k)=>{const f=sub.fill[it.i];return `<div class="mxf">${it.ok?'✅':'❌'} <b>${k+1}.</b> ${esc(f.d).replace('______',`<b style="color:var(--md)">${esc(f.a)}</b>`)}${it.ok?'':`<div class="muted" style="font-size:13.5px;margin-left:26px">Bạn ghi: ${esc(it.v||'(bỏ trống)')}</div>`}</div>`}).join('')}</div>`}
  if(X.mcq){const list=X.mcq.map((it,k)=>({it,k,q:mxQ(sub,it)})).filter(o=>o.q&&(mxRevAll||!o.it.ok));
   out+=`<div class="card mt2"><div class="gap"><h2 class="mxh grow" style="margin:0">Trắc nghiệm · đúng ${R.mcq.ok}/${R.mcq.n}</h2><button class="sm ghost" type="button" data-act="mx-revall">${mxRevAll?'Chỉ xem câu sai':'Xem tất cả'}</button></div>
-  ${list.length?list.map(({it,k,q})=>`<div class="mxq"><div class="mxqt"><b>${k+1}.</b> ${esc(q.q)} <span class="muted" style="font-size:12px">· ${esc((sub.chapters.find(c=>c.id===it.c)||{}).title||'')}</span></div><div class="mxo">${q.o.map((o,j)=>`<div class="mxopt ${j===q.a?'ok':''} ${j===it.p&&j!==q.a?'bad':''}"><span class="bub">${'ABCD'[j]}</span><span>${esc(o)}${j===it.p?' <small>(bạn chọn)</small>':''}</span></div>`).join('')}</div>${it.p==null?'<p class="muted" style="margin:6px 0 0">Bạn bỏ trống câu này.</p>':''}${q.e||q.vq?`<details class="fold mt"><summary style="cursor:pointer" class="muted">Giải thích / dịch</summary><div class="exp s mt">${q.e?esc(q.e)+'<br>':''}${q.vq?esc(q.vq):''}</div></details>`:''}</div>`).join(''):'<p class="muted">Không sai câu nào 🎉</p>'}</div>`}
+  ${list.length?list.map(({it,k,q})=>`<div class="mxq"><div class="mxqt"><b>${k+1}.</b> ${esc(q.q)} <span class="muted" style="font-size:12px">· ${esc((sub.chapters.find(c=>c.id===it.c)||{}).title||'')}</span></div><div class="mxo">${q.o.map((o,j)=>`<div class="mxopt ${j===q.a?'ok':''} ${j===it.p&&j!==q.a?'bad':''}"><span class="bub">${'ABCD'[j]}</span><span>${esc(o)}${j===it.p?' <small>(bạn chọn)</small>':''}</span></div>`).join('')}</div>${it.p==null?'<p class="muted" style="margin:6px 0 0">Bạn bỏ trống câu này.</p>':''}${(()=>{const v=q.vq?{q:q.vq,o:q.vo||[]}:viLookup(q.q);return (q.e||v)?`<details class="fold mt"><summary style="cursor:pointer" class="muted">Giải thích / dịch</summary><div class="exp s mt">${q.e?esc(q.e)+'<br>':''}${v?'🇻🇳 '+esc(v.q)+(v.o&&v.o.some(Boolean)?'<br>'+v.o.map((o,j)=>'ABCD'[j]+'. '+esc(o)).join('<br>'):''):''}</div></details>`:''})()}${q.vq||viLookup(q.q)?'':`<div class="mt" id="mxv-${k}"><button class="sm ghost" type="button" data-act="mx-vi" data-c="${it.c}" data-i="${it.i}" data-k="${k}">🇻🇳 Dịch câu này</button></div>`}</div>`).join(''):'<p class="muted">Không sai câu nào 🎉</p>'}</div>`}
  return out}
 
 function mxRenderLib(host,sub,chips){
@@ -2358,6 +2369,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="mx-"
  if(a==='mx-close'){mxView=null;renderExams();window.scrollTo(0,0)}
  if(a==='mx-resume'){mxView='exam';renderExams();window.scrollTo(0,0)}
  if(a==='mx-last'){mxView='res';mxRevAll=false;renderExams();window.scrollTo(0,0)}
+ if(a==='mx-vi'){const sub=mxSub(S.libSub),q=sub&&mxQ(sub,{c:b.dataset.c,i:+b.dataset.i});if(!q)return;busy(b,'Đang dịch…',async()=>{const v=await viTranslate(q.q,q.o);const box=$('#mxv-'+b.dataset.k);if(box)box.innerHTML=`<div class="exp s">🇻🇳 ${esc(v.q)}<br>${v.o.map((o,j)=>'ABCD'[j]+'. '+esc(o)).join('<br>')}</div>`})}
  if(a==='mx-revall'){mxRevAll=!mxRevAll;renderExams()}
  if(a==='mx-sheet'){S.mxSheet=!S.mxSheet;save();const s=$('#mxSheet');if(s)s.hidden=!S.mxSheet}
  if(a==='mx-go'){const el=$('#mxq'+b.dataset.q);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
