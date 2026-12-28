@@ -586,7 +586,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v9.1';
+let lastErr='';const APPV='v9.2';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -2840,11 +2840,12 @@ function deOpts(B){let best=null; // tìm dãy A, B, C… hoặc i, ii, iii… �
   while(j<B.length&&q<seq.length){const k=deOpt0(B[j]);if(k&&k[0]===seq[q]){out.push(k);idx.push(j);q++;j++;continue}
    if(out.length&&B[j]&&!/\[\[|\(\(\d/.test(B[j])&&!k&&(deOpt0(B[j+1]||'')||[])[0]===seq[q]){out[out.length-1][1]+=' '+B[j];idx.push(j);j++;continue}break}
   if(out.length>=3&&(!best||out.length>best.out.length))best={out,idx}}
+ if(!best){let i=0;while(i<B.length){const out=[],idx=[];let j=i,m;while(j<B.length&&(m=B[j].match(/^([A-Z])[.)]?\s*\|\s*(\S.*)$/))&&!/\[\[|\(\(\d/.test(B[j])&&!out.some(o=>o[0]===m[1])){out.push([m[1],m[2]]);idx.push(j);j++}if(out.length>=2){best={out,idx};break}i=Math.max(j,i+1)}} // danh sách chữ cái riêng, vd S | Social History
  return best}
-const DE_INS=/^(complete|choose|write|do the following|answer the|label|match|look at|which (paragraph|section|two|three|of)|classify|use |in boxes|true\b|false\b|not given\b|yes\b|no\b|nb\b|list of|reading passage|the (text|passage|reading|list|following|diagram)|circle|tick|select|decide|according to the (text|passage)|from the|you may|example\b)/i;
+const DE_INS=/^(complete|choose|write|do the|answer the|label|match|look at|which (paragraph|section|two|three|of)|classify|use |in boxes|true\b|false\b|not given\b|yes\b|no\b|nb\b|list of|reading passage|the (text|passage|reading|list|following|diagram)|circle|tick|select|decide|according to the (text|passage)|from the|you may|example\b)/i;
 /* chữ dán trơn (không có ô nhập): tự chèn dấu [[n]] / ((n|A)); không chắc thì trả null để hiện nguyên văn */
 function deMark(B,g,I){const {from,to}=g,want=[];for(let n=from;n<=to;n++)want.push(n);
- const isTF=/\bTRUE\b/.test(I)&&/\bFALSE\b/.test(I)||/\bYES\b/.test(I)&&/NOT GIVEN/.test(I),two=/choose\s+(two|three|four|\d)\b|which\s+(two|three)\b/i.test(I);
+ const isTF=/\bTRUE\b/.test(I)&&/\bFALSE\b/.test(I)||/\bYES\b/.test(I)&&/NOT GIVEN/.test(I),two=/(choose|which|select|tick)\s+(two|three|four|five|six|[2-6])\b|\b(two|three|four|five|six)\s+(correct\s+)?(letters|answers|statements|options|of\s+(the|these))\b/i.test(I);
  const num=l=>{const m=l.match(/^(?:Q\.?\s*)?(\d{1,2})(?:[.):]|\s|$)\s*(.*)$/);return m&&+m[1]>=from&&+m[1]<=to?[+m[1],m[2]]:null};
  if(two){const o=deOpts(B);if(o){const s=new Set(o.idx);return [...B.filter((_,i)=>!s.has(i)&&!num(B[i])),...o.out.map(([k,t])=>`((${from}-${to}|${k})) ${t}`)]}}
  const mc=/correct (letter|answer|option)[^.]*\bA\s*,?\s*B/i.test(I)||/choose the (best|correct|appropriate) (answer|letter|option)/i.test(I);
@@ -2873,7 +2874,7 @@ function deGroup(g){const key={},inR=n=>n>=g.from&&n<=g.to;let L=[],skip=false,c
   else if(nums.some(n=>!seen.has(n)))skip=false;
   if(skip||DE_UI.test(l)||/^\d{15,}$/.test(l))continue;nums.forEach(n=>{seen.add(n);cur=Math.max(cur,n)});L.push(l)}
  const ins=[];let i=0;while(i<L.length&&i<10&&!/\[\[|\(\(\d/.test(L[i])&&!/^\d{1,2}[.)]?(\s|$)/.test(L[i])&&!deOpt0(L[i])&&DE_INS.test(L[i])){ins.push(L[i]);i++}
- let B=L.slice(i);const I=ins.join('\n')+'\n'+L.slice(i,i+3).join('\n'),r={from:g.from,to:g.to,type:'raw',ins,pre:[],body:B,opts:[],qs:{},sel:{}};
+ let B=L.slice(i);let fm=L.findIndex(l=>/\[\[\d|\(\(\d/.test(l));if(fm<0)fm=i+3;const I=ins.join('\n')+'\n'+L.slice(i,Math.min(Math.max(fm,i),i+12)).join('\n'),r={from:g.from,to:g.to,type:'raw',ins,pre:[],body:B,opts:[],qs:{},sel:{}};
  if(!/\[\[\d|\(\(\d/.test(B.join('\n'))){const k=deMark(B,g,I);if(!k)return {G:[r],key};B=k;r.auto=1}
  const all=B.join('\n');
  if(/\(\(\d{1,2}-\d{1,2}\|/.test(all)){const G=[];let q=null,stem=[]; // chọn nhiều đáp án
