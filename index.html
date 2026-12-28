@@ -586,7 +586,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v9.0';
+let lastErr='';const APPV='v9.1';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -2800,7 +2800,7 @@ document.addEventListener('click',e=>{const bt=e.target.closest('[data-act^="rd-
 const DE_ROM=['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv'];
 const DE_GH=/^Questions?\s+(\d{1,2})\s*(?:[-–—~]|to|and|&)\s*(\d{1,2})\b\s*[.:]?\s*(.*)$/i,DE_G1=/^Question\s+(\d{1,2})\b\s*[.:]?\s*(.*)$/i;
 const DE_UI=/^(locate|explain|report|(locate |explain )+report|listen from here.*|review & explanations:?|next|previous|prev|submit|notepad|saved|--|log ?in|sign up|skip to main content|audio player|\d{1,2}:\d{2}|use up\/down arrow.*|change audio sources.*|report mistake|page \d+( ?access.*)?|access https?:.*|https?:\/\/\S+|0 of \d+ questions|part \d ?:?|\|+)$/i;
-const deLines=t=>String(t||'').replace(/\r/g,'').replace(/\t+/g,' | ').replace(/[\u00a0\u2000-\u200b\ufeff]+/g,' ').split('\n').map(l=>l.replace(/ {2,}/g,' ').replace(/(\| ?){2,}/g,'| ').trim().replace(/^\|\s*/,'').replace(/\s*\|$/,'').trim());
+const deLines=t=>String(t||'').replace(/\r/g,'').replace(/\t+/g,' | ').replace(/[\u00a0\u2000-\u200b\ufeff]+/g,' ').split('\n').map(l=>l.replace(/ ?Listen from here\b/gi,'').replace(/\s*-->\s*Paragraph \d+\s*$/i,'').replace(/ {2,}/g,' ').replace(/(\| ?){2,}/g,'| ').trim().replace(/^\|\s*/,'').replace(/\s*\|$/,'').trim());
 /* --- HTML → chữ chuẩn --- */
 function deNumOf(n){const d=n.getAttribute('data-num')||'';if(/^\d{1,2}(-\d{1,2})?$/.test(d))return d;for(const a of ['id','name','placeholder','aria-label']){const m=(n.getAttribute(a)||'').match(/^(?:q|question|ans|answer|input)?[-_ ]?(\d{1,2})$/i);if(m)return m[1]}return ''}
 function deTxt(root,base){let out='';const nl=()=>{if(out&&!out.endsWith('\n'))out+='\n'};
@@ -2865,7 +2865,7 @@ function deMark(B,g,I){const {from,to}=g,want=[];for(let n=from;n<=to;n++)want.p
   m=weak.exec(T);if(m){const a=m.index+m[1].length;T=T.slice(0,a)+'[['+n+']]'+T.slice(a+String(n).length);pos=a+4;continue}ok=false;break}
  return ok?T.replace(/\(\s*(\[\[\d+\]\])\s*\)/g,'$1').split('\n'):null}
 function deGroup(g){const key={},inR=n=>n>=g.from&&n<=g.to;let L=[],skip=false,cur=0;const seen=new Set();
- for(let l of g.L){let m; // bỏ đáp án và phần giải thích in kèm từng câu
+ for(let l of g.L){let m;l=l.replace(/^•\s*(?=[A-N](?:[.)]?$|[.)]?\s))/,''); // bỏ đáp án và phần giải thích in kèm từng câu
   if((m=l.match(/^(?:Q(?:uestion)?\.?\s*)?(\d{1,2})(?:\s*[-–&,]\s*(\d{1,2}))?\s*[.:)]?\s+Answer\s*:\s*(.*)$/i))&&inR(+m[1])){key[m[2]?m[1]+'-'+m[2]:m[1]]=m[3].trim();skip=true;cur=Math.max(cur,+(m[2]||m[1]));continue}
   if((m=l.match(/^Answer\s*:\s*(.*)$/i))&&cur){if(!key[cur])key[cur]=m[1].trim();skip=true;continue}
   const nums=[...l.matchAll(/\[\[(\d{1,2})\]\]|\(\((\d{1,2})(?:-\d{1,2})?\|/g)].map(x=>+(x[1]||x[2])).filter(inR);
@@ -2944,7 +2944,7 @@ function deFromHTML(html,url){const D=new DOMParser().parseFromString(html,'text
  const au=html.match(/https?:\/\/[^"'\s<>\\]+?\.(?:mp3|m4a|ogg|wav)(?:\?[^"'\s<>\\]*)?/i);if(au)R.audio=au[0].replace(/&amp;/g,'&');
  const C=[...D.querySelectorAll('[id^="set-container-"]')],Q0=[...D.querySelectorAll('[id^="set-question-"]')],C1=C.length?C:[...D.querySelectorAll('section[id^="part-"]')],Q=Q0.length?Q0:[...D.querySelectorAll('.test-panel')];
  if(Q.length||C1.length){for(let i=0;i<Math.max(Q.length,C1.length);i++)R.parts.push({t:C1[i]?deTxt(C1[i],url).join('\n'):'',q:Q[i]?deTxt(Q[i],url).join('\n'):''});
-  const K={};D.querySelectorAll('li.answer').forEach(li=>{const ns=[...li.querySelectorAll('b')].map(b=>b.textContent.trim()).filter(x=>/^\d{1,2}$/.test(x)).map(Number),a=li.querySelector('.b-r');if(!ns.length||!a)return;const id=ns.length>1?ns[0]+'-'+ns[ns.length-1]:String(ns[0]),v=a.textContent.replace(/\s+/g,' ').trim();if(v&&!K[id])K[id]=v});R.key=deKeyText(K)}
+  const K={};D.querySelectorAll('li.answer').forEach(li=>{const a=li.querySelector('.b-r'),m=li.textContent.trim().match(/^(\d{1,2})(?:\s*[-–]\s*(\d{1,2})(?!\d))?/);if(!m||!a)return;const ns=[...li.querySelectorAll('b')].map(b=>b.textContent.trim()).filter(x=>/^\d{1,2}$/.test(x)).map(Number),e=m[2]||(ns.length>1?ns[ns.length-1]:0),id=e&&+e>+m[1]?m[1]+'-'+e:m[1],v=a.textContent.replace(/\s+/g,' ').trim();if(v&&!K[id])K[id]=v});R.key=deKeyText(K)}
  else Object.assign(R,(r=>({parts:r.parts,key:r.key}))(deSplit(deTxt(D.body||D,url))));
  const s=(R.title+' '+url).toLowerCase();R.kind=/listen/.test(s)?'L':/reading/.test(s)?'R':R.audio||R.parts.length===4?'L':'R';
  R.parts=R.parts.map(x=>{const t=deText(x.t,R.kind);return {t:t.t.length>220?(t.title?t.title+'\n':'')+t.t:'',q:x.q}}).filter(x=>x.t||x.q);return R}
