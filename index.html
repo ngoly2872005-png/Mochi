@@ -89,6 +89,7 @@ h3{font-size:16px;margin:0}
 .tl{position:relative;padding-left:22px}.tl::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
 .tl .b{position:relative;padding:8px 0 14px}.tl .b::before{content:"";position:absolute;left:-21px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:3px solid var(--m2)}
 .tl .t{font-size:13px;font-weight:800;color:var(--m)}
+button{-webkit-user-select:none;user-select:none}.opt button{-webkit-user-select:text;user-select:text}
 button,.btn{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .1s,box-shadow .15s}
 button:hover,.btn:hover{box-shadow:0 4px 14px -6px rgba(160,80,110,.4)}
 button:active{transform:translateY(1px)}
@@ -539,7 +540,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v8.1';
+let lastErr='';const APPV='v8.2';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -801,11 +802,13 @@ async function grade(btn){
 
 /* ---------- Sổ câu sai ---------- */
 const IV=[1,3,7,14,30,60];
-let mFilter='',mSearch='';
+let mFilter='',mSearch='',mUndo=null;
+const mShown=()=>S.mistakes.filter(m=>(!mFilter||m.subject===mFilter)&&(!mSearch||(m.question+m.correct+m.mine).toLowerCase().includes(mSearch.toLowerCase())));
 function subjects(){return [...new Set([...S.exams.map(e=>e.name),...S.mistakes.map(m=>m.subject),'IELTS','Khác'])]}
 function renderMistakes(){
+ if(mFilter&&!subjects().includes(mFilter))mFilter='';
  const t=today(),due=S.mistakes.filter(m=>m.due<=t),mastered=S.mistakes.filter(m=>m.level>=3).length;
- const list=S.mistakes.filter(m=>(!mFilter||m.subject===mFilter)&&(!mSearch||(m.question+m.correct+m.mine).toLowerCase().includes(mSearch.toLowerCase())));
+ const list=mShown(),delL=mSearch?`Xóa ${list.length} câu tìm thấy`:mFilter?`Xóa hết ${list.length} câu môn ${mFilter}`:`Xóa hết ${list.length} câu`;
  $('#cau-sai').innerHTML=`<span class="kick">sai đâu nhớ đó</span><h1>Sổ câu sai</h1><p class="sub">Câu nào làm sai thì ghi vào. AI dịch câu hỏi và giải thích bằng tiếng Việt, app nhắc ôn lại đúng lúc sắp quên (1 → 3 → 7 → 14 → 30 ngày).</p>
  <div class="g4" style="margin-top:0">
   <div class="card stat"><span class="ico">${I.book}</span><div><div class="v">${S.mistakes.length}</div><div class="l">câu trong sổ</div></div></div>
@@ -816,6 +819,8 @@ function renderMistakes(){
  <div class="g2">
   <div class="card">
    <div class="row"><div><label for="mf">Môn</label><select id="mf"><option value="">Tất cả</option>${subjects().map(s=>`<option ${mFilter===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div><div><label for="ms">Tìm</label><input id="ms" value="${esc(mSearch)}" placeholder="từ khóa…"></div></div>
+   ${mUndo&&Date.now()-mUndo.t<6e5?`<div class="exp s mt gap"><span class="grow">Đã xóa ${mUndo.ids.size} câu.</span><button class="sm" type="button" data-act="undoall">Hoàn tác</button></div>`:''}
+   ${list.length?`<div class="gap mt"><span class="muted grow">Đang hiện ${list.length} câu</span><button class="sm ghost" type="button" data-act="delall">🗑 ${esc(delL)}</button></div>`:''}
    <div class="mt">${list.map(m=>`<div class="mist" data-id="${m.id}"><div class="gap"><span class="pill">${esc(m.subject)}</span><span class="muted">ôn lại ${m.due<=t?'<b style="color:var(--hot)">hôm nay</b>':fmtS(m.due)}</span><span class="pill gold" style="margin-left:auto">${'★'.repeat(Math.min(m.level||0,5))||'mới'}</span></div>
     <div class="q" style="margin-top:10px">${esc(m.question)}</div>
     ${m.mine?`<div class="mine">✗ ${esc(m.mine)}</div>`:''}<div class="right">✓ ${esc(m.correct)}</div>
@@ -2773,6 +2778,12 @@ document.addEventListener('click',e=>{
  if(a==='mochi'){const L=mochiLines();mi=(mi+1)%L.length;$('#mline').textContent=L[mi]}
  if(a==='explain'){const m=S.mistakes.find(x=>x.id===b.closest('.mist').dataset.id);if(m)explain(m,b)}
  if(a==='delm'){const id=b.closest('.mist').dataset.id;if(b.dataset.sure){S.mistakes=S.mistakes.filter(x=>x.id!==id);save();renderMistakes();shell('cau-sai')}else{b.dataset.sure='1';b.textContent='Chắc chưa? Bấm lần nữa'}}
+ if(a==='delall'){const L=mShown();if(!L.length)return;
+  if(!b.dataset.sure){const old=b.textContent;b.dataset.sure=Date.now();b.textContent=`Chắc chưa? Bấm lần nữa để xóa ${L.length} câu`;setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.textContent=old}},6000);return}
+  if(Date.now()-+b.dataset.sure<450)return;
+  const ids=new Set(L.map(x=>x.id));mUndo={ids,prev:S.mistakes.slice(),t:Date.now()};S.mistakes=S.mistakes.filter(x=>!ids.has(x.id));mFilter='';mSearch='';save();renderMistakes();shell('cau-sai');toast(`Đã xóa ${ids.size} câu sai`);return}
+ if(a==='undoall'&&mUndo){const had=new Set(mUndo.prev.map(x=>x.id)),now=new Set(S.mistakes.map(x=>x.id)),back=mUndo.prev.filter(x=>mUndo.ids.has(x.id)||now.has(x.id));
+  S.mistakes=[...S.mistakes.filter(x=>!had.has(x.id)),...back];mUndo=null;save();renderMistakes();shell('cau-sai');toast('Đã lấy lại các câu vừa xóa');return}
  if(a==='review')startReview();
  if(a==='reveal'){shown=true;drawCard()}
  if(a==='remember')petals(b);
