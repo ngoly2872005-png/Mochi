@@ -586,7 +586,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v9.2';
+let lastErr='';const APPV='v9.3';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -2886,6 +2886,8 @@ function deGroup(g){const key={},inR=n=>n>=g.from&&n<=g.to;let L=[],skip=false,c
    if(/^[A-N][.)]?$/.test(l))continue;
    if((m=l.match(/^(\d{1,2})[.)]?(?:\s+(.*))?$/))&&inR(+m[1])&&+m[1]>c){c=+m[1];r.qs[c]={t:m[2]||'',o:[]};continue}
    if(!c)r.pre.push(l);else{const q=r.qs[c];if(q.o.length)q.o[q.o.length-1][1]+=' '+l;else q.t+=(q.t?' ':'')+l}}
+  const Q=Object.values(r.qs);if(Q.length&&Q.every(q=>q.o.length&&q.o.every(o=>!o[1]))){ // bảng nút tròn để nối: đổi thành danh sách chọn
+   r.type='match';const os=deOpts(r.pre),ks=Q[0].o.map(o=>o[0]);r.opts=os?os.out:ks.map(k=>[k,'']);const s=new Set(os?os.idx:[]);r.pre=r.pre.filter((l,k)=>!s.has(k)&&l.replace(/[\s|]/g,'')!==ks.join('')&&!/^list of headings$/i.test(l));Q.forEach(q=>{delete q.o})}
   return {G:[r],key}}
  const os=deOpts(B);if(os){r.opts=os.out;const s=new Set(os.idx);B=B.filter((_,k)=>!s.has(k)).filter(l=>!/^list of (headings|people|researchers|options)$/i.test(l))}
  [...all.matchAll(/\[\[(\d{1,2})\]\]\{([^}]*)\}/g)].forEach(m=>{r.sel[+m[1]]=m[2].split('|').map(x=>x.trim()).filter(Boolean)});
@@ -2896,8 +2898,8 @@ function deGroup(g){const key={},inR=n=>n>=g.from&&n<=g.to;let L=[],skip=false,c
  else if(alone&&(r.opts.length||/^([A-N]|[ivx]+)$/.test(s1[0]||'')||/match|heading|which (paragraph|section)|correct (letter|number)/i.test(I)))r.type='match';
  else r.type='gap';
  if(!r.opts.length&&r.type==='match'){const m=I.match(/\b([A-N]|i)\s*[-–]\s*([A-N]|[ivx]+)\b/);const a=s1.length?s1:m?(m[1]==='A'?'ABCDEFGHIJKLMN'.slice(0,'ABCDEFGHIJKLMN'.indexOf(m[2])+1).split(''):DE_ROM.slice(0,DE_ROM.indexOf(m[2])+1)):[];r.opts=a.map(k=>[k,''])}
- if(r.type==='gap'){r.body=B.map(l=>l.replace(/(\[\[\d{1,2}\]\])\{[^}]*\}/g,'$1').replace(/(\]\]) +([.,;:!?)])/g,'$1$2'))}
- else{let c=0;for(const l of B){const m=l.match(/\[\[(\d{1,2})\]\](?:\{[^}]*\})?/);if(m){c=+m[1];r.qs[c]={t:(l.slice(0,m.index)+' '+l.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim()}}else if(!c)r.pre.push(l);else r.qs[c].t+=(r.qs[c].t?' ':'')+l}r.body=[]}
+ if(r.type==='gap'){r.body=B.map(l=>l.replace(/(\[\[\d{1,2}\]\])\{[^}]*\}/g,'$1').replace(/(\]\]) +([.,;:!?)])/g,'$1$2').replace(/^(\[\[\d{1,2}\]\])\s+([^\[]+\?)$/,'$2 $1'))}
+ else{let c=0;for(const l of B){const m=l.match(/\[\[(\d{1,2})\]\](?:\{[^}]*\})?/);if(m){c=+m[1];r.qs[c]={t:(l.slice(0,m.index)+' '+l.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim()}}else if(!c||/^example\b/i.test(l))r.pre.push(l);else r.qs[c].t+=(r.qs[c].t?' ':'')+l}r.body=[]}
  return {G:[r],key}}
 const deNums=g=>{const a=[];for(let n=g.from;n<=g.to;n++)a.push(n);return a};
 const deHas=g=>g.type==='multi'?deNums(g):g.type==='gap'?[...g.body.join('\n').matchAll(/\[\[(\d{1,2})\]\]/g)].map(m=>+m[1]):g.type==='raw'?[]:Object.keys(g.qs).map(Number);
@@ -2905,10 +2907,12 @@ const deMiss=g=>{const h=new Set(deHas(g));return deNums(g).filter(n=>!h.has(n))
 function deParseQ(text){const L=deLines(text).filter(Boolean),R=[];let g=null,pre=[];
  for(const l of L){let m;if(/^(part|section)\s*\d+\s*[:.]?\s*(questions?\b.*)?$/i.test(l))continue;
   if((m=l.match(DE_GH))&&+m[2]>+m[1]&&+m[2]-+m[1]<16&&!/^(,|which|are based|below which|on (your|the) answer|in your|refer)/i.test(m[3])){g={from:+m[1],to:+m[2],L:m[3]?[m[3]]:[]};R.push(g);continue}
-  if((m=l.match(DE_G1))&&!/^answer/i.test(m[2])){g={from:+m[1],to:+m[1],L:m[2]?[m[2]]:[]};R.push(g);continue}
+  if((m=l.match(DE_G1))&&!/^answer/i.test(m[2])&&!R.some(x=>+m[1]>=x.from&&+m[1]<=x.to)){g={from:+m[1],to:+m[1],L:m[2]?[m[2]]:[]};R.push(g);continue}
   (g?g.L:pre).push(l)}
  if(!R.length&&pre.length){const ns=[...pre.join('\n').matchAll(/\[\[(\d{1,2})\]\]|\(\((\d{1,2})(?:-(\d{1,2}))?\||^(\d{1,2})[.)]\s/gm)].flatMap(m=>[m[1],m[2],m[3],m[4]]).filter(Boolean).map(Number);if(ns.length)R.push({from:Math.min(...ns),to:Math.max(...ns),L:pre})}
- const by=new Map(),key={};for(const x of R){const o=deGroup(x);for(const k in o.key)if(!key[k])key[k]=o.key[k];const id=x.from+'-'+x.to,sc=o.G.reduce((a,y)=>a+deHas(y).length*10+(y.type==='raw'?0:5)+y.opts.length,0),old=by.get(id);if(!old||sc>old.sc)by.set(id,{sc,G:o.G,L:x.L})}
+ // nhóm to bọc ngoài (vd Questions 14-26) hay dòng nhắc lại trong phần giải thích: giữ phần có ích
+ const wide=x=>x.to-x.from,Z=R.filter(x=>{const inn=R.filter(y=>y!==x&&y.from>=x.from&&y.to<=x.to&&wide(y)<wide(x)),cov=new Set(inn.flatMap(deNums));if(inn.length&&cov.size>wide(x))return false;return !R.some(o=>o!==x&&x.from>=o.from&&x.to<=o.to&&wide(x)<wide(o)&&new Set(R.filter(y=>y!==o&&y.from>=o.from&&y.to<=o.to&&wide(y)<wide(o)).flatMap(deNums)).size<=wide(o))});
+ const by=new Map(),key={};for(const x of Z){const o=deGroup(x);for(const k in o.key)if(!key[k])key[k]=o.key[k];const id=x.from+'-'+x.to,sc=o.G.reduce((a,y)=>a+deHas(y).length*10+(y.type==='raw'?0:5)+y.opts.length,0),old=by.get(id);if(!old||sc>old.sc)by.set(id,{sc,G:o.G,L:x.L})}
  return {G:[...by.values()].flatMap(x=>x.G).sort((a,b)=>a.from-b.from),key}}
 /* --- đáp án --- */
 function deKey(text){const out={},L=deLines(text).filter(Boolean).map(l=>l.replace(/\s*\|\s*/g,' ')).filter(l=>!/^(answer keys?|answers?|solution|đáp án|report mistake|reading|listening|(reading )?passage \d.*|part \d.*|section \d.*)\s*:?$/i.test(l)&&!/^part \d+\s*:?\s*questions?\b/i.test(l));
