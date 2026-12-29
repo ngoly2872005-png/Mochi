@@ -12,3 +12,5 @@ Web app học tập & luyện IELTS chạy hoàn toàn trên trình duyệt, dù
 Dữ liệu và API key chỉ lưu trong trình duyệt của người dùng (localStorage). Nhận giọng nói cần Chrome hoặc Edge.
 
 Chữ Hán trong tab Tiếng Trung dùng phông [LXGW WenKai GB](https://github.com/lxgw/LxgwWenkaiGB) đã rút gọn, giấy phép SIL OFL 1.1 (xem `kai-OFL.txt`).
+
+Phần Tập viết dùng [Hanzi Writer](https://github.com/chanind/hanzi-writer) (giấy phép MIT) và dữ liệu nét từ [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (Arphic Public License, xem `net/README.txt`).

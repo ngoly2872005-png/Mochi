@@ -342,6 +342,14 @@ main{margin-left:236px;max-width:1220px;padding-top:30px}
 #zhBody>.card,#zhBody>.g2>.card{container-type:inline-size}
 .zhs2{font-size:21px;line-height:1.6}
 .zh{font-size:56px;line-height:1.3}.zh.big{font-size:84px;font-size:min(108px,calc(94cqw/var(--n,2)));line-height:1.25;margin:8px 0 2px}.zhm{font-size:1.4em;line-height:1.45}.opt .zhm{font-size:27px;line-height:1.25}.mo .zhm{font-size:23px;line-height:1.3}.zhs{font-size:30px;line-height:1.5}.blank{border-bottom:2px solid var(--m);padding:0 10px;margin:0 2px}.zpy{font-size:22px;color:var(--m);font-weight:700;margin-top:8px}.zm{font-size:17px;margin:4px 0}.zvi{font-size:17px;font-weight:600;margin-top:10px}.zex{background:var(--paper2);border-radius:12px;padding:10px 12px;margin-top:8px;text-align:left;line-height:1.5}.mq{padding:12px 0;border-bottom:1px solid var(--line)}.mopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mo{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;margin:0;font-weight:500}.mo:has(input:checked){border-color:var(--m);background:var(--paper2)}@media(max-width:560px){.mopts{grid-template-columns:1fr}.zhs{font-size:26px}}
+/* tập viết theo thứ tự nét */
+.zv{--zvo:light-dark(#e3d8da,#51464c);margin:10px auto 6px;max-width:320px;text-align:center;-webkit-user-select:none;user-select:none}
+.zv-ch{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}.zv-ch:not(:empty){margin-bottom:10px}
+.zv-ch button{width:46px;height:46px;min-height:0;padding:0;justify-content:center;border-radius:12px;font:400 29px/1 var(--zhf);background:transparent;box-shadow:none}.zv-ch button.on{border-color:var(--m);background:var(--ms)}.zv-ch button.ok{color:var(--sage)}
+.zv-g{position:relative;width:min(280px,100%);aspect-ratio:1;margin:0 auto;border:1.5px solid var(--m2);border-radius:12px;background:var(--paper);overflow:hidden;touch-action:none;cursor:crosshair}
+.zv-m{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--m2);stroke-width:.45;stroke-dasharray:2.4 2.4;opacity:.45}.zv-t{position:absolute;inset:0}.zv-t svg{display:block}
+.zv-s{min-height:1.6em;margin:10px 0 8px;font-size:15px;line-height:1.5}.zv-s.bad{color:var(--hot)}.zv-s.ok{color:var(--sage);font-weight:600}
+.zv-b{display:flex;gap:6px}.zv-b button{flex:1 1 auto;justify-content:center;padding:0 5px;font-size:13px;white-space:nowrap}.zv-b button.on{border-color:var(--m);color:var(--m)}.zv-n{font-size:13px;margin-top:6px}.zv-n:empty{display:none}
 /* ===== Làm đề L/R (v9) ===== */
 .toast{z-index:70}html:has(#lx) .toast{bottom:78px}@media(max-width:800px){html:has(#lx) .toast{bottom:128px}}
 .bdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
@@ -595,7 +603,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v9.5';
+let lastErr='';const APPV='v9.6';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -2659,18 +2667,18 @@ function zhCards(b){const z=zhS();
   <div class="gap mt2"><button class="pri" type="button" data-act="zh-cards" ${due+nl?'':'disabled'}>${due+nl?`Bắt đầu (${due+nl} thẻ)`:'Hôm nay xong rồi 🎉'}</button>
   <label class="gap" style="margin:0">Từ mới mỗi ngày <select id="zhNPD" data-act="zh-npd">${[5,10,15,20,30].map(n=>`<option ${n===z.newPerDay?'selected':''}>${n}</option>`).join('')}</select></label></div>
   ${(o=>o.length?`<p class="muted" style="margin:14px 0 6px">Chỗ khác cũng có thẻ đến hạn:</p><div class="gap">${o.map(([k,n])=>`<button type="button" class="sm" data-act="zh-lv" data-k="${k}">${zhLvName(k)} · ${n}</button>`).join('')}</div>`:'')([1,2,3,4,'vp','cx'].filter(k=>k!==z.lv).map(k=>[k,zhDue(zhLevel(k)).length]).filter(x=>x[1]))}</div>
-  <div class="card"><h2>Cách học</h2><ul class="list"><li>Nhìn chữ, tự đọc to và đoán nghĩa trước khi lật thẻ.</li><li>Bấm 🔊 nghe giọng chuẩn, chú ý thanh điệu.</li>${zhIsW(z.lv)?'<li>Mỗi từ có sẵn một câu ví dụ. Đọc to cả câu, đừng chỉ học từ lẻ.</li><li>Từ nào trùng với HSK 3–4 thì học ở đây cũng được tính là đã học bên HSK.</li>':'<li><span>Bấm <b>Nghĩa Việt + ví dụ</b> để AI cho nghĩa tiếng Việt, từ Hán Việt và 2 câu ví dụ (lưu lại, lần sau không cần AI).</span></li>'}<li><span>Phím tắt: <b>Space</b> lật thẻ, <b>1</b> Quên, <b>2</b> Nhớ mờ, <b>3</b> Nhớ.</span></li></ul></div></div>`;return}
+  <div class="card"><h2>Cách học</h2><ul class="list"><li>Nhìn chữ, tự đọc to và đoán nghĩa trước khi lật thẻ.</li><li>Bấm 🔊 nghe giọng chuẩn, chú ý thanh điệu.</li><li><span>Bấm <b>✍️ Tập viết</b> trên thẻ để xem thứ tự nét, rồi viết theo bằng chuột hoặc ngón tay.</span></li>${zhIsW(z.lv)?'<li>Mỗi từ có sẵn một câu ví dụ. Đọc to cả câu, đừng chỉ học từ lẻ.</li><li>Từ nào trùng với HSK 3–4 thì học ở đây cũng được tính là đã học bên HSK.</li>':'<li><span>Bấm <b>Nghĩa Việt + ví dụ</b> để AI cho nghĩa tiếng Việt, từ Hán Việt và 2 câu ví dụ (lưu lại, lần sau không cần AI).</span></li>'}<li><span>Phím tắt: <b>Space</b> lật thẻ, <b>1</b> Quên, <b>2</b> Nhớ mờ, <b>3</b> Nhớ.</span></li></ul></div></div>`;return}
  if(ZQ.i>=ZQ.q.length){b.innerHTML=`<div class="card tape t3" style="max-width:640px"><span class="kick">xong lượt</span><h2>Đã ôn ${ZQ.done} thẻ 🎉</h2><p class="muted">Thẻ quên sẽ xuất hiện lại ở lượt sau. Làm thêm vài câu trắc nghiệm cho nhớ lâu nha.</p><div class="gap"><button class="pri" type="button" data-act="zh-tab" data-k="tn">Làm trắc nghiệm</button><button type="button" data-act="zh-cards-end">Về trang thẻ</button></div></div>`;return}
  const h=ZQ.q[ZQ.i],w=zhFind(h)||{h,p:'',m:''},ex=z.ex[h],c=z.c[h];
  b.innerHTML=`<div class="prog" style="max-width:640px"><i style="width:${ZQ.i/ZQ.q.length*100}%"></i></div>
  <div class="card tape zcard" style="max-width:640px;text-align:center"><div class="gap"><span class="pill">${c?'Ôn lại':'Từ mới'}</span><span class="muted grow" style="text-align:right">${ZQ.i+1}/${ZQ.q.length}</span></div>
-  <div class="zh big" style="--n:${w.h.length}">${esc(w.h)}</div><div>${zhSpk(w.h)}</div>
+  ${ZV.at==='the'?`<div id="zvHost" data-h="${esc(w.h)}"></div>`:`<div class="zh big" style="--n:${w.h.length}">${esc(w.h)}</div>`}<div class="gap" style="justify-content:center">${zhSpk(w.h)}${zvBtn('the',w.h)}</div>
   ${ZQ.flip?`<div class="zpy">${esc(w.p)}</div><div class="zm">${esc(w.m)}</div>
    ${w.ex?zexH(w.ex):''}${ex?`<div class="zvi">🇻🇳 ${esc(ex.vi)}</div>${ex.note?`<p class="muted" style="margin:6px 0">${esc(ex.note)}</p>`:''}${ex.ex.map(zexH).join('')}`:`<button class="sm ghost mt" type="button" id="zhExB" data-h="${esc(h)}">${I.spark} ${w.ex?'Thêm ví dụ bằng AI':'Nghĩa Việt + ví dụ'}</button>`}
    <div class="gap mt2" style="justify-content:center"><button type="button" class="bad2" data-act="zh-rate" data-g="0">1 · Quên</button><button type="button" data-act="zh-rate" data-g="1">2 · Nhớ mờ</button><button type="button" class="pri" data-act="zh-rate" data-g="2">3 · Nhớ</button></div>`
   :`<button class="pri mt2" type="button" data-act="zh-flip">Lật thẻ (Space)</button>`}
  </div><button class="ghost mt" type="button" data-act="zh-cards-end">Dừng lại</button>`;
- if(!c&&!ZQ.flip&&!ZQ.spoke){ZQ.spoke=true}}
+ if(!c&&!ZQ.flip&&!ZQ.spoke){ZQ.spoke=true}zvMount()}
 function zhPron(b){const z=zhS(),list=zhLevel(z.lv);if(!ZP.list||ZP.lv!==z.lv){ZP={i:0,lv:z.lv,list:zhShuffle(list)}}
  const w=ZP.list[ZP.i%ZP.list.length],hasSR=!!(window.SpeechRecognition||window.webkitSpeechRecognition),st=(z.pron||{})[w.h];
  b.innerHTML=`<div class="g2"><div class="card tape" style="text-align:center"><span class="kick">luyện phát âm</span>
@@ -2727,8 +2735,51 @@ function zhWords(b){const z=zhS(),t=today(),q=zhListQ.trim().toLowerCase();
  b.innerHTML=`<div class="card"><h2>Tiến độ ${zhSysName(z.sys)}</h2><table class="trk"><thead><tr><th>Cấp</th><th>Số từ</th><th>Đã gặp</th><th>Đã thuộc</th><th>Đến hạn</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${zhLvName(r.i)}</b></td><td>${r.n}</td><td>${r.s}</td><td>${r.l} (${Math.round(r.l/r.n*100)}%)</td><td>${r.d}</td></tr>`).join('')}</tbody></table>
  <p class="muted" style="font-size:13px">HSK 3.0 là danh sách từ của đề thi hiện hành (từ 7/2026), HSK 2.0 là danh sách cũ. Đổi qua lại không mất tiến độ. Dữ liệu: dự án mở complete-hsk-vocabulary (giấy phép MIT) và từ điển CC-CEDICT, nghĩa đã rút gọn cho dễ học. Bản chính thức có 300, 200, 500 và 1.000 từ mới cho cấp 1 đến 4, dữ liệu mở này gộp hoặc thiếu một ít nên số từ ở đây thấp hơn chút. Hai bộ Văn phòng và Công xưởng do Claude soạn cho người học đi làm, không phải danh sách chính thức.</p></div>
  <div class="card mt"><div class="gap"><h2 class="grow" style="margin:0">Từ vựng ${zhLvName(z.lv)} (${list.length})</h2><input id="zhLQ" placeholder="Tìm chữ, pinyin, nghĩa…" value="${esc(zhListQ)}" style="max-width:240px"></div>
- <ul class="list mt">${list.slice(0,400).map(w=>`<li><span class="zhm" style="min-width:64px">${esc(w.h)}</span>${zhSpk(w.h)}<span class="grow"><b>${esc(w.p)}</b> · ${esc(w.m)}${w.ex?`<br><span class="zhs2">${esc(w.ex.zh)}</span><br><span class="muted">${esc(w.ex.py)}<br>${esc(w.ex.vi)}</span>`:''}${z.ex[w.h]?`<br><span class="muted">🇻🇳 ${esc(z.ex[w.h].vi)}</span>`:''}</span>${wk&&zhLvOf(w.h)?`<span class="pill">HSK ${zhLvOf(w.h)}</span>`:''}${tag(w)}</li>`).join('')}</ul></div>`;
- const inp=$('#zhLQ');if(inp)inp.oninput=()=>{zhListQ=inp.value;const pos=inp.selectionStart;zhWords(b);const n=$('#zhLQ');n.focus();n.setSelectionRange(pos,pos)}}
+ <ul class="list mt">${list.slice(0,400).map(w=>`<li><span class="zhm" style="min-width:64px">${esc(w.h)}</span>${zhSpk(w.h)}${zvBtn('tu',w.h)}<span class="grow"><b>${esc(w.p)}</b> · ${esc(w.m)}${w.ex?`<br><span class="zhs2">${esc(w.ex.zh)}</span><br><span class="muted">${esc(w.ex.py)}<br>${esc(w.ex.vi)}</span>`:''}${z.ex[w.h]?`<br><span class="muted">🇻🇳 ${esc(z.ex[w.h].vi)}</span>`:''}</span>${wk&&zhLvOf(w.h)?`<span class="pill">HSK ${zhLvOf(w.h)}</span>`:''}${tag(w)}</li>${ZV.at==='tu'&&ZV.want===w.h?`<li style="border-top:0;padding-top:0"><div id="zvHost" data-h="${esc(w.h)}" style="flex:1;min-width:0"></div></li>`:''}`).join('')}</ul></div>`;
+ const inp=$('#zhLQ');if(inp)inp.oninput=()=>{zhListQ=inp.value;const pos=inp.selectionStart;zhWords(b);const n=$('#zhLQ');n.focus();n.setSelectionRange(pos,pos)};zvMount()}
+/* ---------- Tập viết theo thứ tự nét: thư viện Hanzi Writer (MIT), dữ liệu nét trong net/ (Arphic Public License) ---------- */
+const ZV={at:'',want:'',h:'',cs:[],i:0,mode:'xem',back:'theo',k:0,sz:0,box:null,w:null,cache:{},fin:new Set(),err:0,lib:null};
+const zvBtn=(at,h)=>`<button type="button" class="sm ghost" data-act="zv-open" data-at="${at}" data-h="${esc(h)}"${at==='tu'?` aria-label="Tập viết ${esc(h)}" title="Tập viết"`:''}>${at==='tu'?'✍️':ZV.at===at?'Ẩn tập viết':'✍️ Tập viết'}</button>`;
+const zvWait=ms=>new Promise(r=>setTimeout(r,ms));
+function zvLib(){if(window.HanziWriter)return Promise.resolve();return ZV.lib||(ZV.lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='hanzi-writer.min.js';const no2=()=>{ZV.lib=null;s.remove();no(new Error('lib'))};s.onload=()=>window.HanziWriter?ok():no2();s.onerror=no2;document.head.appendChild(s)}))}
+function zvLoad(c){const m=ZV.cache;if(m[c])return Promise.resolve(m[c]);return fetch('net/'+c.codePointAt(0).toString(16)+'.json').then(r=>{if(!r.ok)throw new Error('net');return r.json()}).then(d=>m[c]=d)}
+function zvBox(){const b=ZV.box=document.createElement('div');b.className='zv';b.innerHTML='<div class="zv-ch"></div><div class="zv-g"><svg class="zv-m" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></svg><div class="zv-t"></div></div><div class="zv-s" aria-live="polite"></div><div class="zv-b"></div><div class="zv-n muted"></div>'}
+/* màu lấy theo giao diện đang dùng (hồng, matcha, oải hương, sáng, tối) */
+function zvColors(){const t=document.createElement('i'),o={};ZV.box.appendChild(t);for(const [k,v] of [['strokeColor','--ink'],['radicalColor','--m'],['outlineColor','--zvo'],['drawingColor','--m2'],['highlightColor','--gold'],['highlightCompleteColor','--sage']]){t.style.color=`var(${v})`;const m=getComputedStyle(t).color.match(/^rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/);o[k]=m?`rgb(${m[1]},${m[2]},${m[3]})`:'#888888'}t.remove();return o}
+function zvFit(){const V=ZV,s=Math.round(V.box.querySelector('.zv-g').clientWidth)||280,c=zvColors();
+ if(!V.w){V.sz=s;V.w=new HanziWriter(V.box.querySelector('.zv-t'),{width:s,height:s,padding:Math.round(s*.06),showCharacter:false,showOutline:true,strokeAnimationSpeed:1.1,delayBetweenStrokes:170,strokeFadeDuration:250,drawingWidth:46,...c,charDataLoader:x=>V.cache[x]});return}
+ if(s!==V.sz){V.sz=s;V.w.updateDimensions({width:s,height:s,padding:Math.round(s*.06)})}
+ for(const k in c)if(V.w._options[k]!==c[k])V.w.updateColor(k,c[k],{duration:0})}
+function zvMsg(t,cls){const s=ZV.box.querySelector('.zv-s');s.className='zv-s '+(cls||'');s.innerHTML=t}
+function zvBar(){const V=ZV,q=s=>V.box.querySelector(s),r=(zhS().wr||{})[V.h];
+ q('.zv-ch').innerHTML=V.cs.length<2?'':V.cs.map((c,i)=>`<button type="button" data-act="zv-ch" data-i="${i}" class="${i===V.i?'on':''}${V.fin.has(i)?' ok':''}" aria-label="Chữ thứ ${i+1}">${V.mode==='nho'&&!V.fin.has(i)?'?':esc(c)}</button>`).join('');
+ q('.zv-b').innerHTML=[['xem','▶ Xem nét'],['theo','✍️ Viết theo'],['nho','🙈 Tự viết']].map(([k,l])=>`<button type="button" class="sm${V.mode===k?' on':''}" data-act="zv-mode" data-k="${k}">${l}</button>`).join('');
+ q('.zv-n').textContent=r?`Đã viết xong từ này ${r.n} lần`:''}
+/* xem: chữ tự chạy từng nét rồi tới lượt viết; theo: viết đè lên chữ mờ; nho: ô trống, tự nhớ */
+async function zvGo(mode,i,back){const V=ZV,k=++V.k,c=V.cs[i],live=()=>k===V.k;V.i=i;V.mode=mode;V.back=back||(mode==='xem'?V.back:mode);if(V.w)V.w.cancelQuiz();zvBar();
+ const no=e=>{if(live())zvMsg('Chưa tải được nét chữ. Kiểm tra mạng rồi bấm lại nha.','bad')};
+ if(!V.cache[c]||!window.HanziWriter)zvMsg('Đang tải nét chữ…');
+ try{await Promise.all([zvLib(),zvLoad(c)]);if(!live())return;zvFit();V.w._options.showOutline=mode!=='nho';await V.w.setCharacter(c)}catch(e){return no(e)}
+ if(!live())return;V.cs.forEach(x=>zvLoad(x).catch(()=>{}));
+ const n=V.cache[c].strokes.length,rad=(V.cache[c].radStrokes||[]).length,hint=mode==='nho'?3:2;
+ if(mode==='xem'){zvMsg(`${n} nét${rad&&rad<n?', phần tô màu là bộ thủ':''}`);await V.w.animateCharacter();if(!live())return;await zvWait(600);if(live())zvGo(V.back,i);return}
+ zvMsg(mode==='nho'?`Nét 1/${n}. Nhớ lại rồi viết vào ô trống.`:`Nét 1/${n}. Viết đè lên chữ mờ.`);
+ V.w.quiz({leniency:1.2,showHintAfterMisses:hint,highlightOnComplete:true,
+  onCorrectStroke:s=>{if(live()&&s.strokesRemaining)zvMsg(`Nét ${s.strokeNum+2}/${n}`)},
+  onMistake:s=>{if(!live())return;V.err++;zvMsg(s.mistakesOnStroke>=hint?'Nhìn nét đang sáng lên rồi viết lại nha.':s.isBackwards?'Đúng nét rồi nhưng ngược chiều, viết lại nha.':'Chưa đúng nét này, thử lại nha.','bad')},
+  onComplete:()=>{if(live())zvDone(k)}})}
+async function zvDone(k){const V=ZV;V.fin.add(V.i);zvBar();const nx=V.cs.findIndex((_,i)=>!V.fin.has(i));
+ if(nx>=0){zvMsg('Đúng rồi, qua chữ kế tiếp…','ok');await zvWait(1000);if(k===V.k)V.mode==='theo'?zvGo('xem',nx,'theo'):zvGo('nho',nx);return}
+ const z=zhS(),r=(z.wr=z.wr||{})[V.h]||(z.wr[V.h]={n:0}),e=V.err;r.n++;r.d=today();if(V.mode==='nho')r.m=(r.m||0)+1;mark();save();zvBar();
+ zvMsg(V.mode==='nho'?(e<2?'Tự viết được rồi 🎉':`Viết xong, sai ${e} lần. <b>Xem nét</b> rồi thử lại nha.`):(e<2?'Viết đúng rồi 🎉 Giờ thử <b>Tự viết</b> xem nhớ không.':`Viết xong, sai ${e} lần. Viết lại lượt nữa nha.`),e<2?'ok':'')}
+function zvMount(){const host=$('#zvHost'),V=ZV;if(!host)return;if(!V.box)zvBox();host.appendChild(V.box);const h=host.dataset.h;
+ if(V.h!==h){V.h=h;V.cs=[...h].filter(c=>/\p{Script=Han}/u.test(c));V.fin=new Set();V.err=0;zvGo('xem',0,'theo')}else if(V.w){zvBar();zvFit()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="zv-"]');if(!b)return;const a=b.dataset.act,V=ZV;
+ if(a==='zv-open'){const at=b.dataset.at,h=b.dataset.h,off=V.at===at&&(at==='the'||V.want===h);V.k++;if(V.w)V.w.cancelQuiz();V.h='';V.want=h;V.at=off?'':at;if(at==='tu')zhWords($('#zhBody'));else renderZh();return}
+ if(a==='zv-mode'){const m=b.dataset.k;if(m==='xem')zvGo('xem',V.i);else{V.fin.clear();V.err=0;zvGo(m,0)}return}
+ if(a==='zv-ch')zvGo(V.mode,+b.dataset.i)});
+addEventListener('resize',()=>{if(ZV.w&&ZV.box.isConnected)zvFit()});
+new MutationObserver(()=>{if(ZV.w&&ZV.box.isConnected)zvFit()}).observe(document.documentElement,{attributes:true});
 document.addEventListener('click',e=>{const bt=e.target.closest('[data-act^="zh-"],#zhExB');if(!bt)return;const a=bt.dataset.act,z=zhS();
  if(bt.id==='zhExB')return zhExplain(bt.dataset.h,bt);
  if(a==='zh-say'){speakZh(bt.dataset.t,bt,bt.dataset.r?+bt.dataset.r:undefined);return}
