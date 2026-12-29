@@ -10,3 +10,5 @@ Web app học tập & luyện IELTS chạy hoàn toàn trên trình duyệt, dù
 - **Từ vựng**: trắc nghiệm synonym / định nghĩa random, thêm từ bằng AI
 
 Dữ liệu và API key chỉ lưu trong trình duyệt của người dùng (localStorage). Nhận giọng nói cần Chrome hoặc Edge.
+
+Chữ Hán trong tab Tiếng Trung dùng phông [LXGW WenKai GB](https://github.com/lxgw/LxgwWenkaiGB) đã rút gọn, giấy phép SIL OFL 1.1 (xem `kai-OFL.txt`).
