@@ -2,12 +2,12 @@
 
 Web app học tập & luyện IELTS chạy hoàn toàn trên trình duyệt, dùng AI miễn phí (Gemini / Groq / OpenRouter).
 
-- **Hôm nay**: đếm ngược kỳ thi, việc trong ngày, AI lên kế hoạch, cụm từ của ngày
-- **Lịch thi & deadline**
-- **Luyện dịch Việt → Anh**: AI ra đề, chấm từng câu
-- **Sổ câu sai**: ôn lại theo khoảng cách 1 → 3 → 7 → 14 → 30 ngày
-- **IELTS**: thi thử Speaking Part 1–2–3 có giám khảo đọc câu hỏi, phòng nói chuyện với AI (Conversation / Learning), luyện theo forecast, chấm Writing, biểu đồ band
-- **Từ vựng**: trắc nghiệm synonym / định nghĩa random, thêm từ bằng AI
+- **Hôm nay**: đếm ngược ngày thi, việc trong ngày theo lộ trình IELTS, mỗi ngày một cụm mới dùng được cho Writing hoặc Speaking
+- **IELTS**: lộ trình đến ngày thi; học từ trong bài đọc hoặc script tự dán vào; làm đề Listening, Reading có chấm điểm; thi thử Speaking, nói với AI, forecast; chấm Writing; biểu đồ band
+- **Từ vựng**: trắc nghiệm từ đồng nghĩa, định nghĩa, nghĩa trong câu; thêm từ bằng AI
+- **Tiếng Trung**: thẻ từ HSK 1 đến 4 và từ đi làm, tập viết theo thứ tự nét, nghe, phát âm, trắc nghiệm, thi thử
+- **Sổ câu sai**: ôn lại theo khoảng cách 1, 3, 7, 14, 30 ngày
+- **Ôn thi đại học** (bật trong Cài đặt): lịch thi, lý thuyết và đề, luyện dịch Việt → Anh
 
 Dữ liệu và API key chỉ lưu trong trình duyệt của người dùng (localStorage). Nhận giọng nói cần Chrome hoặc Edge.
 

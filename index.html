@@ -396,11 +396,42 @@ main{margin-left:236px;max-width:1220px;padding-top:30px}
 .lx-sw{display:none}
 @media(max-width:800px){.lx-main{grid-template-columns:minmax(0,1fr)}.lx-d{display:none}.lx-main.v-l .lx-r,.lx-main.v-r .lx-l{display:none}.lx-sw{display:inline-flex;flex:none;flex-wrap:nowrap}.lx-sw button{padding:0 10px;font-size:13px}.lx-bot{flex-wrap:wrap}.lx-ps{flex-basis:100%;order:3}.lx-top{padding:7px 10px;gap:5px}.lx-w{display:none}.lx-in{padding:16px 16px 60px}.lx-os{margin-left:0}.lx-os.row3 .lxo{flex:1 1 30%}.lx-top .icob{min-width:32px}}
 
+/* ===== v10: gọn hơn, màu nhạt và dịu hơn ===== */
+:root{--bg:light-dark(#fcf9f9,#1b1819);--paper:light-dark(#ffffff,#232021);--paper2:light-dark(#faf5f6,#2a2628);--line:light-dark(#efe7e9,#383235);--ink:light-dark(#44363c,#ebe5e7);--muted:light-dark(#786770,#aea3a7);
+--m:light-dark(#96546a,#e8b9c6);--m2:light-dark(#e0b9c4,#a8848f);--md:light-dark(#76455a,#f1dce2);--ms:light-dark(#fbf1f4,#33292d);--pf:light-dark(#eecfd8,#e0b4c0);--pt:light-dark(#5b3141,#35222a);--onm:var(--pt);
+--side:light-dark(#f9f4f5,#1f1c1d);--sideink:light-dark(#574850,#d8cdd1);--h1:light-dark(#fcf3f5,#282224);--h2:light-dark(#f8e9ed,#2f272b);--hink:light-dark(#54393f,#f0e5e8);
+--sage:light-dark(#55724f,#b6cdb1);--sages:light-dark(#f0f5ee,#262c25);--gold:light-dark(#85642f,#dcbf90);--golds:light-dark(#f8f2e6,#302b22);--hot:light-dark(#a8503b,#e7ab9b);--hots:light-dark(#fbefeb,#362826);--latte:#f3c6d1;--latte2:#fbe6eb}
+:root[data-accent=matcha]{--bg:light-dark(#f9faf7,#181a18);--paper:light-dark(#ffffff,#1f221f);--paper2:light-dark(#f5f8f2,#252925);--line:light-dark(#e7ece3,#323732);--ink:light-dark(#37413b,#e5e9e3);--muted:light-dark(#667165,#a4aba1);
+--m:light-dark(#547050,#bfd2ba);--m2:light-dark(#bccfb6,#869a80);--md:light-dark(#3f573f,#dfe9da);--ms:light-dark(#f0f5ed,#272d26);--pf:light-dark(#d3e2cd,#b6cab0);--pt:light-dark(#334933,#222e21);
+--side:light-dark(#f4f7f1,#1b1e1b);--sideink:light-dark(#465349,#ccd5c9);--h1:light-dark(#f5f9f2,#212621);--h2:light-dark(#eaf1e5,#282e27);--hink:light-dark(#3a4c3a,#e4ebe0);--latte:#c5d9b6;--latte2:#e6f0dd}
+:root[data-accent=lavender]{--bg:light-dark(#faf9fc,#19181d);--paper:light-dark(#ffffff,#211f26);--paper2:light-dark(#f7f5fb,#27252e);--line:light-dark(#ebe8f2,#35323e);--ink:light-dark(#3d394a,#e7e4ee);--muted:light-dark(#706a7e,#a9a4b5);
+--m:light-dark(#6c5f94,#cfc5e8);--m2:light-dark(#c8bfe1,#9289ad);--md:light-dark(#524870,#e6e0f3);--ms:light-dark(#f4f2fa,#2c2936);--pf:light-dark(#ddd6ee,#c6bbe0);--pt:light-dark(#433961,#2b2541);
+--side:light-dark(#f6f4fa,#1d1b22);--sideink:light-dark(#4d475f,#d3cee0);--h1:light-dark(#f7f5fc,#25222c);--h2:light-dark(#eee9f7,#2d2938);--hink:light-dark(#463d62,#ebe7f4);--latte:#d5cbec;--latte2:#efeaf8}
+button.pri,.btn.pri,:root button.pri,.hero a.cta{background:var(--pf);color:var(--pt)}button.pri:hover,.btn.pri:hover{background:var(--pf);filter:brightness(.96)}button.hot,button.hot:hover{color:light-dark(#fff,#2f1d19)}
+.msg.me .bb,.stepper span.on{background:var(--pf);color:var(--pt);border-color:transparent}.prog i{background:var(--m2)}.check{width:21px;height:21px;min-height:0;padding:0;border-width:1.5px;border-color:var(--m2);border-radius:7px}.check:checked{background:var(--pf);border-color:var(--pf)}.check::after{border-color:var(--pt)}
+.sw[data-k=rose]{background:#deb0bd!important}.sw[data-k=matcha]{background:#aec4a7!important}.sw[data-k=lavender]{background:#bfb4dc!important}
+h1{font-weight:700;font-size:clamp(22px,2.3vw,28px)}.stat .v,.word .en,.cd .n{font-weight:700}.sub{color:var(--muted);margin-bottom:20px}main>section>.kick:first-child,.kick:has(+h1),.kick:has(+h2){display:none}.kick{letter-spacing:.04em;text-transform:none;font-size:13px;font-weight:600}
+main{padding-top:26px}.brand{align-items:center}.side .ai{background:transparent;border:0;box-shadow:none;padding:8px 10px;line-height:1.5}
+/* hôm nay */
+.hero{padding:22px 26px;grid-template-columns:minmax(0,1fr) minmax(0,190px);border-radius:18px}.hero .hi{margin:0;font-size:14px;opacity:.8;font-weight:500}.hero h1{margin:4px 0 6px;font-size:clamp(22px,2.4vw,28px)}.hero .left{margin:0;font-size:16px}.hero .left b{font-weight:700;color:var(--m)}
+.hero .mochi{margin:14px 0 0;max-width:none;justify-content:flex-end}.hero .mochi svg{display:none}.hero .bubble{border-radius:14px 14px 4px 14px;font-size:14.5px;padding:8px 14px}
+.today .list li{padding:9px 0;gap:11px}.today .list .dot{width:7px;height:7px;margin:0 10px 0 11px;background:var(--sage)}#idiBox .exp{background:var(--ms)}.today .list li:first-child{border-top:0}.today .prog{height:5px;margin:12px 0 4px}.today summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;list-style:none;padding:4px 0}.today summary::-webkit-details-marker{display:none}.today summary::before{content:"＋ "}.today details[open] summary::before{content:"－ "}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px;color:var(--muted);margin:14px 0 12px}.wk i{display:block;width:26px;height:26px;border-radius:50%;margin:5px auto 0;border:1.5px solid var(--line)}.wk .on i{background:var(--pf);border-color:var(--pf)}.wk .now{color:var(--ink);font-weight:700}.wk .now i{border-color:var(--m2)}
+.ipa{font-family:'Segoe UI','Noto Sans','Lucida Sans Unicode',system-ui,sans-serif;font-size:15px;margin-top:2px;letter-spacing:.02em}
+/* thanh chọn hai tầng */
+.tabs2{display:flex;flex-wrap:wrap;gap:2px 20px;border-bottom:1px solid var(--line);margin-top:14px}.tabs2 button{background:none!important;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;padding:0 1px;min-height:38px;font-size:14.5px;font-weight:500;color:var(--muted)}.tabs2 button:hover{color:var(--ink)}.tabs2 button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--m)}
+@media(max-width:900px){.hero{padding:18px 18px 16px;grid-template-columns:minmax(0,1fr)}.hero .mochi{justify-content:flex-start}.hero .mochi svg{display:block;width:44px;height:44px}.hero .bubble{border-radius:14px 14px 14px 4px}.bottom{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}main{padding-top:16px}.tabs2{gap:2px 16px}}
+/* dãy số liệu gộp thành một khung */
+.g4:has(>.stat){gap:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:0 0 20px}.g4>.stat{background:none;border:0;box-shadow:none;border-radius:0;padding:14px 18px}.g4>.stat+.stat{border-left:1px solid var(--line)}.g4>.stat .ico,.g4>.stat .ring{width:36px;height:36px}.g4>.stat .ico svg{width:18px;height:18px}.g4>.stat .v{font-size:21px}
+.prov .st{display:block;width:auto;height:auto;margin:0;border-radius:0;background:none}.smx{display:none}
+@media(max-width:1180px){.g4>.stat:nth-child(odd){border-left:0}.g4>.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:560px){.smx{display:inline}.lgx{display:none}.seg.ie,.seg.zhs6{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.seg.zhs6{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.ie button,.seg.zhs6 button{padding:0 2px;font-size:13px;justify-content:center}.tabs2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs2::-webkit-scrollbar{display:none}.tabs2 button{flex:none}[data-act=ht-name],[data-act=ht-all]{padding:0 9px!important;font-size:12.5px!important}.g4>.stat{padding:12px 14px}}
+main>section{scroll-margin-top:60px}.today{align-items:start}
 </style>
 </head>
 <body>
 <aside class="side">
-  <div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15c0 8 6 13 13 13s13-5 13-13z" fill="#fbe7ec"/><ellipse cx="16" cy="15" rx="13" ry="3.6" fill="#f3d5dc"/><ellipse cx="16" cy="15.4" rx="11" ry="2.6" fill="#e39aae"/><circle cx="23" cy="7" r="3" fill="#f0b9c8"/><circle cx="23" cy="7" r="1" fill="#b07f3f"/></svg></span><span id="brandName">Study OS<small>Học có gu, deadline có kế</small></span><button class="sidetog" type="button" data-act="side-tog" title="Thu gọn / mở thanh bên (phím [ )" aria-label="Thu gọn thanh bên"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M15 10l-2 2 2 2"/></svg></button></div>
+  <div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15c0 8 6 13 13 13s13-5 13-13z" fill="#fbe7ec"/><ellipse cx="16" cy="15" rx="13" ry="3.6" fill="#f3d5dc"/><ellipse cx="16" cy="15.4" rx="11" ry="2.6" fill="#e39aae"/><circle cx="23" cy="7" r="3" fill="#f0b9c8"/><circle cx="23" cy="7" r="1" fill="#b07f3f"/></svg></span><span id="brandName">Mochi Study</span><button class="sidetog" type="button" data-act="side-tog" title="Thu gọn / mở thanh bên (phím [ )" aria-label="Thu gọn thanh bên"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M15 10l-2 2 2 2"/></svg></button></div>
   <nav class="nav" id="nav"></nav>
   <div class="sidefoot"><div class="swatches" role="group" aria-label="Màu giao diện"><button class="sw" type="button" data-act="accent" data-k="rose" title="Hồng sakura" aria-label="Màu hồng"></button><button class="sw" type="button" data-act="accent" data-k="matcha" title="Xanh matcha" aria-label="Màu xanh matcha"></button><button class="sw" type="button" data-act="accent" data-k="lavender" title="Tím oải hương" aria-label="Màu tím oải hương"></button></div><div class="gap" style="gap:6px"><button class="icob" type="button" data-act="theme" id="themeB" title="Sáng / tối" aria-label="Đổi sáng tối">🌗</button><button class="icob" type="button" id="installB" title="Cài app" aria-label="Cài app">📲</button></div></div>
   <div class="ai" id="aibox" role="button" tabindex="0" style="margin-top:0"></div>
@@ -603,7 +634,7 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v9.7';
+let lastErr='';const APPV='v10.0';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
@@ -641,10 +672,10 @@ function shell(v){
  const due=S.mistakes.filter(m=>m.due<=today()).length;
  const short={'lich-thi':'Ôn thi','cai-dat':'AI','cau-sai':'Câu sai','luyen-dich':'Dịch','tu-vung':'Từ','tieng-trung':'中文'};
  const item=([id,l,ic],b)=>`<a href="#${id}" class="${v===id?'on':''}" title="${l}">${ic}<span>${b&&short[id]||l}</span>${id==='cau-sai'&&due?`<span class="cnt">${due}</span>`:''}</a>`;
- $('#brandName').innerHTML=esc(S.name?S.name+"'s Study OS":'Mochi Study')+'<small>Học có gu, deadline có kế</small>';document.title=S.name?S.name+"'s Study OS":'Mochi Study';
+ $('#brandName').innerHTML=esc(S.name?S.name+"'s Study OS":'Mochi Study');document.title=S.name?S.name+"'s Study OS":'Mochi Study';
  const TV=TABS.filter(t=>uniOn()||!['lich-thi','luyen-dich'].includes(t[0])||t[0]===v);$('#nav').innerHTML=TV.map(t=>item(t,0)).join('');$('#bnav').innerHTML=TV.map(t=>item(t,1)).join('');
  const l=ready();
- $('#aibox').innerHTML=(l.length?`<b><span class="dot on"></span>AI đang sẵn sàng</b>${l.map(p=>PROV[p].short).join(S.ai.race!==false&&l.length>1?' + ':' → ')}`:`<b><span class="dot"></span>Chưa cài AI</b>Bấm để lấy key miễn phí`)+`<div style="font-size:11px;opacity:.6;margin-top:4px">Mochi ${APPV}</div>`;
+ $('#aibox').innerHTML=(l.length?`<b><span class="dot on"></span>AI sẵn sàng</b>${l.map(p=>PROV[p].short).join(S.ai.race!==false&&l.length>1?' + ':' → ')}`:`<b><span class="dot"></span>Chưa cài AI</b>Bấm để lấy key miễn phí`)+`<div style="font-size:11px;opacity:.6;margin-top:4px">Mochi ${APPV}</div>`;
 }
 function ring(p,c='var(--m2)'){const r=24,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 29 29)"/><text x="29" y="33.5" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${Math.round(p*100)}%</text></svg>`}
 const emptyArt='<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="54" rx="22" ry="4" fill="var(--line)"/><path d="M10 30c0 13 10 22 22 22s22-9 22-22z" fill="var(--paper2)" stroke="var(--line)" stroke-width="2"/><ellipse cx="32" cy="30" rx="22" ry="6" fill="var(--ms)" stroke="var(--line)" stroke-width="2"/><circle cx="48" cy="14" r="5" fill="var(--m2)" opacity=".6"/></svg>';
@@ -675,7 +706,7 @@ function petals(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 let mi=0;
 function mochiLines(){const t=today(),L=[],nx=upcoming()[0],tasks=S.tasks[t]||[],due=S.mistakes.filter(m=>m.due<=t).length;
  if(nx){const n=daysTo(nx.date);if(n===0)L.push(`Hôm nay thi ${nx.name}! Hít thở sâu, bạn ôn kỹ rồi mà 💗`);else if(n<=3)L.push(`Còn ${n} ngày nữa là thi ${nx.name}. ${/dịch/i.test(nx.name)?'Hôm nay dịch thử 2 đoạn nha!':'Ôn phần trọng tâm trước nha!'}`)}
- if(tasks.length&&tasks.every(x=>x.done))L.push('Xong hết việc hôm nay rồi! Thưởng cho mình một ly trà sữa nha 🧋');else if(tasks.length)L.push(`Còn ${tasks.filter(x=>!x.done).length} việc nữa thôi, cố lên!`);
+ const ex=roadExamDate(),rN=ex&&daysTo(ex)>=0?roadDay(t,ex).length:0,all=tasks.length+rN,left=all-tasks.filter(x=>x.done).length-roadDone(t).filter(i=>i<rN).length;if(all&&!left)L.push('Xong hết việc hôm nay rồi! Thưởng cho mình một ly trà sữa nha 🧋');else if(all)L.push(left===all?'Hôm nay bắt đầu với việc dễ nhất trước nha.':`Còn ${left} việc nữa thôi, cố lên!`);
  if(due)L.push(`Có ${due} câu sai đang chờ ôn lại đó, 5 phút là xong.`);
  if(!ready().length)L.push('Lấy key AI miễn phí ở tab Cài đặt để mình chấm bài giúp bạn nha.');
  const p2=fcCount('p2');L.push(p2?`Bạn luyện được ${p2}/${FC.p2.length} đề Part 2 rồi. Bốc thăm thêm 1 đề không?`:'Thử bốc thăm 1 đề Speaking Part 2 trong forecast nha?');
@@ -692,66 +723,36 @@ function pillFor(e){if(!e.date)return '<span class="pill grey">Chưa có lịch<
  return '<span class="pill'+(n<=3?' hot':'')+'">Còn '+n+' ngày</span>'}
 function fcCount(p){return Object.values(S.ielts.fc[p]).filter(x=>x&&x.result).length}
 function renderToday(){
- const t=today(),up=upcoming(),nx=up[0],undated=S.exams.filter(e=>!e.date).length;
- const tasks=S.tasks[t]||[],dn=tasks.filter(x=>x.done).length;
- const prevK=Object.keys(S.tasks).filter(k=>k<t&&S.tasks[k].some(x=>!x.done)).sort().pop();
- const due=S.mistakes.filter(m=>m.due<=t).length,st=streak();
- const last5=S.drills.slice(0,5).map(d=>+d.result?.score).filter(x=>!isNaN(x));
- const avg=last5.length?(last5.reduce((a,b)=>a+b,0)/last5.length).toFixed(1):'–';
- const n=nx?daysTo(nx.date):null,h=new Date().getHours(),hi=h<11?'Chào buổi sáng':h<18?'Chào buổi chiều':'Chào buổi tối';
- $('#hom-nay').innerHTML=`
- <div class="hero${n!==null&&n<=3?' hot':''}">
-  <div><div class="hi">${fmtD(t)}${undated?' · '+undated+' mục chưa có lịch':''}</div><h1>${hi}${S.name?`, <span class="script" style="color:var(--m);font-weight:800">${esc(S.name)}</span>`:' 🌸'}</h1>
-   ${nx?`<div class="cd"><div class="n">${n}<small>ngày</small></div><div class="w">${n===0?'Là hôm nay':'Còn lại tới'}<b>${esc(nx.name)}</b>${TYPES[nx.type]||''} · ${fmtD(nx.date)}</div></div>`
-   :`<p style="margin:0 0 8px;opacity:.85;max-width:42ch">Chưa có ngày thi nào. Khi trường ra lịch, điền vào là đếm ngược hiện ngay ở đây.</p><a class="cta" href="#lich-thi">Điền lịch thi →</a>`}
-   <div class="mochi" data-act="mochi" title="Bấm để Mochi nói tiếp">${mochiSvg}<div class="bubble"><b>Mochi</b><span id="mline">${esc(mochiLines()[mi%mochiLines().length])}</span></div></div>
-  </div>${art()}
- </div>
- <div class="g4">
-  <div class="card stat">${ring(tasks.length?dn/tasks.length:0)}<div><div class="v">${dn}/${tasks.length}</div><div class="l">việc xong hôm nay</div></div></div>
-  <a class="card stat" href="#cau-sai" style="text-decoration:none;color:inherit"><span class="ico o">${I.book}</span><div><div class="v">${due}</div><div class="l">câu cần ôn lại</div></div></a>
-  <div class="card stat"><span class="ico g">${I.fire}</span><div><div class="v">${st}</div><div class="l">ngày học liên tiếp</div></div></div>
-  <a class="card stat" href="#ielts" style="text-decoration:none;color:inherit"><span class="ico s">${I.chat}</span><div><div class="v">${fcCount('p2')}/${FC?FC.p2.length:0}</div><div class="l">đề Part 2 đã luyện</div></div></a>
- </div>
- <div class="g2">
-  <div class="col">
-   <div class="card tape"><h2>Việc hôm nay</h2>
-    <form class="row" id="taskF"><input id="taskI" placeholder="Thêm việc, vd: Ôn Unit 6 Government" aria-label="Việc mới"><button class="pri" type="submit">Thêm</button></form>
-    ${prevK?`<div class="gap mt"><span class="muted">Còn việc dở dang ngày ${esc(fmtS(prevK))}.</span><button class="sm" type="button" data-act="carry" data-k="${prevK}">Dời sang hôm nay</button></div>`:''}
-    <ul class="list mt">${tasks.length?tasks.map(x=>`<li><input type="checkbox" class="check" data-act="tick" data-id="${x.id}" ${x.done?'checked':''} aria-label="Đánh dấu xong"><span class="grow ${x.done?'done':''}">${esc(x.text)}</span><button class="x" data-act="deltask" data-id="${x.id}" aria-label="Xóa">×</button></li>`).join(''):`<li style="display:block" class="empty">${emptyArt}Chưa có việc nào. Tự thêm, hoặc để AI lên kế hoạch.</li>`}</ul>
-   </div>
-   ${roadTodayCard()}
-   ${goalCard()}
-   ${weekCard()}
-   <div class="card"><h2>Sắp tới</h2>
-    <ul class="list">${up.slice(0,6).map(e=>`<li><span class="grow"><b>${esc(e.name)}</b><br><span class="muted">${fmtD(e.date)}</span></span>${pillFor(e)}</li>`).join('')||'<li class="muted" style="display:block">Chưa có mốc nào có ngày. <a href="#lich-thi">Điền lịch</a></li>'}</ul>
-    <p class="muted" style="margin:14px 0 0">Điểm dịch trung bình 5 bài gần nhất: <b>${avg}</b>/10</p>
-   </div>
-  </div>
-  <div class="col" style="align-self:start"><div class="card tape t2"><h2>AI lên kế hoạch hôm nay</h2>
-   <div class="row"><div><label for="hrs">Hôm nay rảnh</label><select id="hrs">${[2,3,4,5,6,8].map(x=>`<option value="${x}" ${x===4?'selected':''}>${x} tiếng</option>`).join('')}</select></div>
-   <div><label for="pnote">Ghi chú</label><input id="pnote" placeholder="vd: chiều học thêm"></div></div>
-   <div class="mt">${aiBtn('planB','Lên kế hoạch','pri full')}</div>
-   <div id="planBox" class="mt">${planHTML()}</div>
-  </div>
-  ${idiomCard()}
-  </div>
- </div>`;
+ const t=today(),up=upcoming(),nx=up[0],tasks=S.tasks[t]||[],exam=roadExamDate(),road=exam&&daysTo(exam)>=0?roadDay(t,exam):[],rd=roadDone(t).filter(i=>i<road.length),zd=HSK?zhAllDue():0,due=S.mistakes.filter(m=>m.due<=t).length;
+ const n=tasks.length+road.length,dn=tasks.filter(x=>x.done).length+rd.length,prevK=Object.keys(S.tasks).filter(k=>k<t&&S.tasks[k].some(x=>!x.done)).sort().pop();
+ const h=new Date().getHours(),hi=h<4?'Khuya rồi nha':h<11?'Chào buổi sáng':h<18?'Chào buổi chiều':'Chào buổi tối',L=nx?daysTo(nx.date):0,nm=nx?esc(nx.name.replace(/^thi\s+/i,'')):'';
+ const go=(href,txt)=>`<li><span class="dot on" aria-hidden="true"></span><a class="grow" href="${href}" style="color:inherit;text-decoration:none">${txt}</a><a class="btn sm ghost" href="${href}">Mở</a></li>`;
+ $('#hom-nay').innerHTML=`<div class="hero"><div><p class="hi">${fmtD(t)}</p><h1>${hi}${S.name?', '+esc(S.name):''} 🌸</h1>
+   <p class="left">${nx?(L===0?`Hôm nay ${nx.type==='thi'?'thi':'tới hạn'} <b>${nm}</b>.`:`Còn <b>${L} ngày</b> ${nx.type==='thi'?'nữa thi':'tới'} ${nm}, ${fmtD(nx.date)}.`):'Chưa có ngày thi. <a href="#ielts" data-act="ietab" data-k="lo-trinh">Điền ngày thi IELTS</a>'}</p>
+   <div class="mochi" data-act="mochi" title="Bấm để Mochi nói tiếp">${mochiSvg}<div class="bubble"><span id="mline">${esc(mochiLines()[mi%mochiLines().length])}</span></div></div></div>${art()}</div>
+ <div class="g2 mt2 today"><div class="card"><div class="gap"><h2 class="grow" style="margin:0">Việc hôm nay</h2>${n?`<span class="muted">Xong ${dn}/${n}</span>`:''}</div>${n?`<div class="prog"><i style="width:${dn/n*100}%"></i></div>`:''}
+   <ul class="list">${road.map((x,i)=>roadLi(t,x,i,rd.includes(i),true)).join('')}${zd?go('#tieng-trung',`Ôn ${zd} thẻ tiếng Trung`):''}${due?go('#cau-sai',`Ôn ${due} câu sai`):''}${tasks.map(x=>`<li><input type="checkbox" class="check" data-act="tick" data-id="${x.id}" ${x.done?'checked':''} aria-label="Đánh dấu xong"><span class="grow ${x.done?'done':''}">${esc(x.text)}</span><button class="x" data-act="deltask" data-id="${x.id}" aria-label="Xóa">×</button></li>`).join('')}${n||zd||due?'':'<li class="muted" style="display:block">Chưa có việc nào. Thêm ở ô bên dưới nha.</li>'}</ul>
+   ${prevK?`<div class="gap" style="margin:6px 0 2px"><span class="muted">Còn việc dở ngày ${esc(fmtS(prevK))}.</span><button class="sm" type="button" data-act="carry" data-k="${prevK}">Dời sang hôm nay</button></div>`:''}
+   <form class="gap" id="taskF" style="flex-wrap:nowrap;margin-top:10px"><input id="taskI" placeholder="Thêm việc khác…" aria-label="Việc mới"><button type="submit">Thêm</button></form>
+   <details style="margin-top:14px" ${S.plan&&S.plan.date===t?'open':''}><summary>Nhờ AI xếp giờ học hôm nay</summary><div class="gap" style="margin-top:10px;flex-wrap:nowrap;align-items:flex-end"><div style="flex:none"><label for="hrs">Rảnh</label><select id="hrs" style="width:auto">${[2,3,4,5,6,8].map(x=>`<option value="${x}" ${x===4?'selected':''}>${x} tiếng</option>`).join('')}</select></div><div class="grow"><label for="pnote">Ghi chú</label><input id="pnote" placeholder="vd: chiều học thêm"></div></div><div class="mt">${aiBtn('planB','Xếp giờ')}</div><div id="planBox" class="mt">${planHTML()}</div></details></div>
+  <div class="col" style="align-self:start"><div class="card" id="idiBox">${idiomCard()}</div>${weekCard()}
+   ${up.length>1?`<div class="card"><h2>Sắp tới</h2><ul class="list">${up.slice(1,5).map(e=>`<li><span class="grow">${esc(e.name)}<br><span class="muted">${fmtD(e.date)}</span></span>${pillFor(e)}</li>`).join('')}</ul></div>`:''}</div></div>`;
 }
-function planHTML(){const p=S.plan;if(!p||p.date!==today())return '<p class="muted">AI xếp lịch theo môn thi gần nhất, số câu sai cần ôn và tiến độ forecast IELTS. Có cả giờ nghỉ và thời gian chép tay.</p>';
+function planHTML(){const p=S.plan;if(!p||p.date!==today())return '';
  return `<p style="margin:0 0 10px">${esc(p.summary)}</p><div class="tl">${(p.blocks||[]).map(b=>`<div class="b"><div class="t">${esc(b.time)}</div><b>${esc(b.task)}</b><div class="muted">${esc(b.why)}</div></div>`).join('')}</div>
  <button class="sm" data-act="plan2tasks" type="button">+ Thêm tất cả vào Việc hôm nay</button><div class="by">Trả lời bởi ${esc(p.by)}</div>`}
 async function makePlan(btn){
  await busy(btn,'Đang nghĩ…',async()=>{
   const t=today();
   const ex=S.exams.map(e=>`- ${e.name} [${TYPES[e.type]}]: ${e.date?e.date+' (còn '+daysTo(e.date)+' ngày)':'chưa có ngày'}${e.note?' — '+e.note:''}`).join('\n');
-  const lastT=S.ielts.tests[S.ielts.tests.length-1];
+  const lastT=[...S.ielts.tests].sort((a,b)=>a.date.localeCompare(b.date)).pop();
   const prompt=`Hôm nay là ${t} (${fmtD(t)}). Về người học: ${S.profile}
 Lịch thi/deadline:\n${ex}
+Việc hôm nay: ${[...(roadExamDate()&&daysTo(roadExamDate())>=0?roadDay(t,roadExamDate()).map(x=>rdT(x.t)):[]),...(S.tasks[t]||[]).filter(x=>!x.done).map(x=>x.text)].join('; ')||'chưa có'}. Thẻ tiếng Trung đến hạn: ${HSK?zhAllDue():0}.
 Số câu trong sổ câu sai cần ôn hôm nay: ${S.mistakes.filter(m=>m.due<=t).length}.
 IELTS forecast Q3/2026: đã luyện Part 1 ${fcCount('p1')}/${FC?FC.p1.length:0} topic, Part 2 ${fcCount('p2')}/${FC?FC.p2.length:0} đề, Part 3 ${fcCount('p3')}/${FC?FC.p3.length:0} topic.${lastT?' Mock gần nhất overall '+overall(lastT)+'.':''}
 Hôm nay rảnh khoảng ${$('#hrs').value} tiếng. Ghi chú: ${$('#pnote').value||'không có'}.
-Lập kế hoạch học hôm nay thật thực tế: ưu tiên môn thi gần nhất, môn chưa có ngày thì ôn nhẹ, có nghỉ giải lao, có thời gian chép tay ghi nhớ, nếu còn thời gian thì chèn IELTS (vd luyện 2 đề Part 2 forecast). Viết bằng tiếng Việt, task cụ thể.
+Lập kế hoạch học hôm nay thật thực tế: ưu tiên các việc hôm nay ở trên và môn thi gần nhất, có nghỉ giải lao, có thời gian chép tay ghi nhớ. Viết bằng tiếng Việt, task cụ thể.
 Chỉ trả về JSON: {"summary":"1-2 câu tóm tắt","blocks":[{"time":"08:00–09:00","task":"việc cụ thể","why":"lý do ngắn"}]}`;
   const r=await ask(prompt);S.plan={date:t,summary:r.data.summary||'',blocks:Array.isArray(r.data.blocks)?r.data.blocks:[],by:r.by+' · '+(r.ms/1000).toFixed(1)+'s'};save();$('#planBox').innerHTML=planHTML();
  });
@@ -867,18 +868,18 @@ async function grade(btn){
 const IV=[1,3,7,14,30,60];
 let mFilter='',mSearch='',mUndo=null;
 const mShown=()=>S.mistakes.filter(m=>(!mFilter||m.subject===mFilter)&&(!mSearch||(m.question+m.correct+m.mine).toLowerCase().includes(mSearch.toLowerCase())));
-function subjects(){return [...new Set([...S.exams.map(e=>e.name),...S.mistakes.map(m=>m.subject),'IELTS','Khác'])]}
+function subjects(){return [...new Set(['IELTS','Tiếng Trung',...(uniOn()?S.exams.map(e=>e.name).filter(n=>!/ielts/i.test(n)):[]),...S.mistakes.map(m=>m.subject),'Khác'])]}
 function renderMistakes(){
  if(mFilter&&!subjects().includes(mFilter))mFilter='';
  const t=today(),due=S.mistakes.filter(m=>m.due<=t),mastered=S.mistakes.filter(m=>m.level>=3).length;
  const list=mShown(),delL=mSearch?`Xóa ${list.length} câu tìm thấy`:mFilter?`Xóa hết ${list.length} câu môn ${mFilter}`:`Xóa hết ${list.length} câu`;
- $('#cau-sai').innerHTML=`<span class="kick">sai đâu nhớ đó</span><h1>Sổ câu sai</h1><p class="sub">Câu nào làm sai thì ghi vào. AI dịch câu hỏi và giải thích bằng tiếng Việt, app nhắc ôn lại đúng lúc sắp quên (1 → 3 → 7 → 14 → 30 ngày).</p>
- <div class="g4" style="margin-top:0">
+ $('#cau-sai').innerHTML=`<span class="kick">sai đâu nhớ đó</span><h1>Sổ câu sai</h1><p class="sub">Câu nào làm sai thì ghi vào đây, Mochi nhắc ôn lại sau 1, 3, 7, 14 và 30 ngày.</p>
+ ${S.mistakes.length?'':'<div hidden>'}<div class="g4" style="margin-top:0">
   <div class="card stat"><span class="ico">${I.book}</span><div><div class="v">${S.mistakes.length}</div><div class="l">câu trong sổ</div></div></div>
   <div class="card stat"><span class="ico o">${I.fire}</span><div><div class="v">${due.length}</div><div class="l">cần ôn hôm nay</div></div></div>
   <div class="card stat">${ring(S.mistakes.length?mastered/S.mistakes.length:0,'var(--sage)')}<div><div class="v">${mastered}</div><div class="l">đã thuộc chắc</div></div></div>
   <div class="card stat" style="align-items:center;justify-content:center"><button class="pri full" data-act="review" type="button" ${due.length?'':'disabled'}>Ôn ngay${due.length?' ('+due.length+')':''}</button></div>
- </div>
+ </div>${S.mistakes.length?'':'</div>'}
  <div class="g2">
   <div class="card">
    <div class="row"><div><label for="mf">Môn</label><select id="mf"><option value="">Tất cả</option>${subjects().map(s=>`<option ${mFilter===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div><div><label for="ms">Tìm</label><input id="ms" value="${esc(mSearch)}" placeholder="từ khóa…"></div></div>
@@ -931,10 +932,12 @@ const GROUPS=FC?[...new Set(FC.p2.map(x=>x.group))]:[];
 const gShort=g=>g.replace(/^Describe an? /,'').split(' / ')[0];
 function topicKey(part,i){return part==='p2'?FC.p2[i].title:FC[part][i].topic}
 function tState(part,key){const f=S.ielts.fc[part];return f[key]||(f[key]={ans:[],transcript:'',result:null,date:''})}
+if(!S.v10){S.v10=1;if(!uniOn()&&S.vocab.deck&&S.vocab.deck!=='IELTS'&&(S.exams.some(e=>e.name===S.vocab.deck)||S.vocab.deck==='Dịch Việt–Anh'))S.vocab.deck='IELTS';if(!uniOn()&&S.vocab.src==='book')S.vocab.src='all';save()}
+const IE_G=[['lo-trinh','Lộ trình'],['lr','<span class="lgx">Listening & Reading</span><span class="smx">L/R</span>',[['hoc-tu','Học từ trong bài'],['lam-de','Làm đề'],['chua-de','Chữa đề']]],['sp','Speaking',[['thi-thu','Thi thử'],['phong-noi','Nói với AI'],['speaking','Forecast'],['phat-am','Phát âm']]],['writing','Writing'],['tien-do','Tiến độ']],ieLast={lr:'hoc-tu',sp:'thi-thu'};
 function renderIelts(){
- const I2=S.ielts,exam=roadExamDate()?{date:roadExamDate()}:null;
- $('#ielts').innerHTML=`<span class="kick">road to 7.5</span><h1>Góc IELTS · mục tiêu ${I2.target}</h1><p class="sub">Thi thử Speaking như thật, trò chuyện với AI, luyện theo <b>forecast Q3/2026</b> (Part 1, 2, 3), chấm Writing và theo dõi điểm. ${exam?'Còn <b>'+daysTo(exam.date)+' ngày</b> tới ngày thi.':'Điền ngày thi ở mục Lộ trình để có đếm ngược và lịch từng tuần.'}</p>
- <div class="seg" role="tablist">${[['lo-trinh','🗺 Lộ trình'],['lam-de','📄 Làm đề L/R'],['hoc-tu','🖍 Học từ trong bài'],['thi-thu','🎙 Thi thử Speaking'],['phong-noi','💬 Phòng nói AI'],['chua-de','📝 Chữa đề L/R'],['speaking','Forecast'],['phat-am','🗣 Phát âm'],['writing','Writing'],['tien-do','Tiến độ']].map(([k,l])=>`<button type="button" class="${ieTab===k?'on':''}" data-act="ietab" data-k="${k}">${l}</button>`).join('')}</div>
+ const ex=roadExamDate(),G=IE_G.find(g=>g[0]===ieTab||(g[2]||[]).some(x=>x[0]===ieTab))||IE_G[0];if(G[2])ieLast[G[0]]=ieTab;
+ $('#ielts').innerHTML=`<h1>IELTS</h1><p class="sub">Mục tiêu ${S.ielts.target}.${ex&&daysTo(ex)>=0?` Còn ${daysTo(ex)} ngày tới ngày thi.`:' Chưa có ngày thi, điền ở mục Lộ trình.'}</p>
+ <div class="seg ie" role="tablist">${IE_G.map(g=>`<button type="button" class="${G===g?'on':''}" data-act="ietab" data-k="${g[2]?ieLast[g[0]]:g[0]}">${g[1]}</button>`).join('')}</div>${G[2]?`<div class="tabs2" role="tablist">${G[2].map(([k,l])=>`<button type="button" class="${ieTab===k?'on':''}" data-act="ietab" data-k="${k}">${l}</button>`).join('')}</div>`:''}
  <div class="mt2" id="ieBody"></div>`;
  ({'lo-trinh':renderRoad,'lam-de':renderDe,'hoc-tu':renderHT,'phat-am':renderShadow,'chua-de':renderLR,'thi-thu':renderMock,'phong-noi':renderConvo,speaking:renderSpeaking,writing:renderWriting,'tien-do':renderProgress})[ieTab]();
 }
@@ -1227,7 +1230,7 @@ function lrStats(){const by={},qt={};S.lr.forEach(t=>(t.items||[]).forEach(it=>{
 function bars(arr,color){const mx=Math.max(1,...arr.map(x=>x[1]));return arr.slice(0,6).map(([k,v])=>`<div style="margin:8px 0"><div class="gap" style="font-size:14px"><span class="grow">${esc(k)}</span><b>${v}</b></div><div style="height:8px;border-radius:6px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:${color};border-radius:6px"></i></div></div>`).join('')}
 function renderLR(){const b=$('#ieBody'),st=lrStats(),last=S.lr.slice(0,8);
  b.innerHTML=`<div class="g2"><div class="col"><div class="card tape"><span class="kick">làm bên web thầy, chữa bên này</span><h2 style="margin:4px 0 6px">Chữa đề Listening / Reading</h2>
-  <p class="muted" style="margin-top:0">Làm xong bài thi thử, mở trang xem đáp án, <b>chụp màn hình</b> những câu sai (hoặc cả trang) rồi tải lên đây. AI đọc ra câu sai, giải thích, phân loại lỗi và lưu vào Sổ câu sai. Muốn học từ mới của bài đó thì vào <a href="#ielts" data-act="ietab" data-k="hoc-tu">🖍 Học từ trong bài</a>.</p>
+  <p class="muted" style="margin-top:0">Làm xong bài thi thử, mở trang xem đáp án, <b>chụp màn hình</b> những câu sai (hoặc cả trang) rồi tải lên đây. AI đọc ra câu sai, giải thích, phân loại lỗi và lưu vào Sổ câu sai. Muốn học từ mới của bài đó thì vào <a href="#ielts" data-act="ietab" data-k="hoc-tu">Học từ trong bài</a>.</p>
   <div class="row"><div><label for="lrSkill">Kỹ năng</label><select id="lrSkill"><option>Listening</option><option>Reading</option></select></div><div><label for="lrScore">Số câu đúng (/40)</label><input id="lrScore" type="number" min="0" max="40" placeholder="vd 27"></div></div>
   <label class="mt" for="lrName">Tên đề</label><input id="lrName" placeholder="vd: Cambridge 19 Test 2 / Simulation 05">
   <label class="mt" for="lrFiles">Ảnh chụp trang đáp án (nhiều ảnh được)</label><input type="file" id="lrFiles" accept="image/*,application/pdf" multiple>
@@ -1480,7 +1483,7 @@ thoroughly|adv|completely and carefully|completely,carefully|kỹ lưỡng`.spli
 let VQ=null;
 function bookVocab(){const out=[],seen=new Set();S.book.forEach(b=>String(b.notes||'').split('\n').forEach(l=>{const i=l.indexOf(':');if(i<=0||/^Cấu trúc/.test(l))return;const vi=l.slice(0,i).trim(),en=l.slice(i+1).trim();if(!vi||!en||seen.has(en.toLowerCase()))return;seen.add(en.toLowerCase());out.push({w:en,pos:'',d:vi,syn:[],vi,src:'book',lesson:b.title})}));return out}
 function vocabAll(){return [...VB.map(x=>Object.assign({deck:'IELTS'},x)),...S.vocab.custom.map(x=>Object.assign({src:'mine',deck:'IELTS'},x)),...bookVocab().map(x=>Object.assign({deck:'Dịch Việt–Anh'},x))]}
-function vDecks(){return [...new Set(['IELTS','Dịch Việt–Anh',...S.exams.map(e=>e.name).filter(n=>n&&n!=='Môn mới'),...S.vocab.custom.map(x=>x.deck).filter(Boolean)])]}
+function vDecks(){return [...new Set(['IELTS',...(uniOn()?['Dịch Việt–Anh',...S.exams.map(e=>e.name).filter(n=>n&&n!=='Môn mới')]:[]),...S.vocab.custom.map(x=>x.deck).filter(Boolean)])]}
 function vStat(w){return S.vocab.stats[w]||(S.vocab.stats[w]={r:0,x:0})}
 const vRel=(a,b)=>{const A=new Set([a.w,...a.syn].map(s=>s.toLowerCase())),B=[b.w,...b.syn].map(s=>s.toLowerCase());return B.some(s=>A.has(s))};
 function vPool(){const dk=S.vocab.deck||'',all=vocabAll().filter(x=>!dk||x.deck===dk),src=S.vocab.src;if(src==='mine')return all.filter(x=>x.src==='mine');if(src==='weak')return all.filter(x=>{const s=S.vocab.stats[x.w];return s&&s.x>0&&s.x>=s.r-1});if(src==='c1')return all.filter(x=>x.src==='c1');if(src==='book')return all.filter(x=>x.src==='book');return all}
@@ -1516,7 +1519,7 @@ function renderVocab(){
   <div class="g2 mt"><div class="card">${wrong.length?`<h2>Từ cần ôn lại</h2><ul class="list">${wrong.map(x=>`<li><span class="grow"><b>${esc(x.e.w)}</b> <span class="muted">(${esc(x.e.pos)})</span><br><span class="muted">${esc(x.e.d)} · ${esc(x.e.vi||'')}</span></span>${sayBtn(x.e.w)}</li>`).join('')}</ul><button class="sm mt" type="button" data-act="vc-save">Lưu các từ sai vào Sổ câu sai</button>`:`<div class="empty">${mochiSvg.replace('viewBox','width="90" height="90" viewBox')}Không sai câu nào, giỏi quá!</div>`}</div>
   <div class="card" style="align-self:start"><h2>Tiếp tục?</h2><div class="gap">${VQ.de?`${wrong.length?'<button class="pri" type="button" data-act="vc-de" data-w="1">Làm lại từ sai</button>':''}<button class="${wrong.length?'':'pri'}" type="button" data-act="vc-de">Làm lại cả bộ</button><button type="button" data-act="vc-back">Về bài</button>`:'<button class="pri" type="button" data-act="vc-start">Làm lượt mới</button>'}<button type="button" data-act="vc-quit">Về trang từ vựng</button></div></div></div>`;
   return}
- sec.innerHTML=`<span class="kick">nhồi từ vựng</span><h1>Trắc nghiệm từ vựng</h1><p class="sub">Câu hỏi random kiểu synonym, định nghĩa ngắn và nghĩa của từ. Từ nào hay sai sẽ xuất hiện lại nhiều hơn.</p>
+ sec.innerHTML=`<span class="kick">nhồi từ vựng</span><h1>Từ vựng</h1><p class="sub">Từ nào hay sai sẽ gặp lại nhiều hơn.</p>
  <div class="g4" style="margin-top:0">
   <div class="card stat"><span class="ico">${I.cards}</span><div><div class="v">${all.length}</div><div class="l">từ trong kho</div></div></div>
   <div class="card stat">${ring(all.length?learned/all.length:0,'var(--sage)')}<div><div class="v">${learned}</div><div class="l">từ đã thuộc (đúng ≥3 lần)</div></div></div>
@@ -1527,11 +1530,11 @@ function renderVocab(){
   <div class="row"><div><label for="vcN">Số câu</label><select id="vcN">${[10,20,30,50].map(n=>`<option ${S.vocab.n==n?'selected':''}>${n}</option>`).join('')}</select></div>
   <div><label for="vcMode">Kiểu câu hỏi</label><select id="vcMode">${[['mix','Trộn tất cả'],['syn','Chỉ synonym'],['def','Chỉ định nghĩa']].map(([k,l])=>`<option value="${k}" ${S.vocab.mode===k?'selected':''}>${l}</option>`).join('')}</select></div>
   <div><label for="vcDeck">Bộ từ</label><select id="vcDeck"><option value="">Tất cả các bộ</option>${vDecks().map(d=>`<option value="${esc(d)}" ${S.vocab.deck===d?'selected':''}>${esc(d)} (${all.filter(x=>x.deck===d).length})</option>`).join('')}</select></div>
-  <div><label for="vcSrc">Lấy từ</label><select id="vcSrc">${[['all','Tất cả trong bộ'],['c1','Bộ C1 có sẵn (IELTS)'],['book','Note trong sách Dịch'],['mine','Từ tôi tự thêm'],['weak','Từ hay sai']].map(([k,l])=>`<option value="${k}" ${S.vocab.src===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div><label for="vcSrc">Lấy từ</label><select id="vcSrc">${[['all','Tất cả trong bộ'],['c1','Bộ C1 có sẵn (IELTS)'],...(uniOn()||S.vocab.src==='book'?[['book','Note trong sách Dịch']]:[]),['mine','Từ tôi tự thêm'],['weak','Từ hay sai']].map(([k,l])=>`<option value="${k}" ${S.vocab.src===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
   <button class="pri full mt" type="button" data-act="vc-start">▶ Bắt đầu</button>
   <p class="muted" style="margin:12px 0 0">Bộ có sẵn gồm ${VB.length} từ học thuật hay gặp trong IELTS (C1). Thêm từ trong sách The Vocabulary Files ở bên cạnh để nhồi cùng.</p></div>
   <div class="col" style="align-self:start">
-   <div class="card tape t2"><h2>Thêm từ của bạn</h2><p class="muted" style="margin-top:0">Gõ mỗi từ một dòng, AI tự điền định nghĩa, từ đồng nghĩa và nghĩa tiếng Việt.<br>💡 Mẹo: đang ôn hay làm đề, bôi đen một từ tiếng Anh bất kỳ là hiện nút ⭐ Lưu, từ sẽ vào bộ của môn đang học.</p><label for="vcAddDeck">Lưu vào bộ</label><input id="vcAddDeck" list="vcDecks" value="${esc(S.vocab.addDeck||'IELTS')}" placeholder="vd: IELTS, Semantics…"><datalist id="vcDecks">${vDecks().map(d=>`<option value="${esc(d)}">`).join('')}</datalist><textarea class="mt" id="vcAdd" style="min-height:110px" placeholder="vd:\nmeticulous\nbreathtaking\nget the hang of"></textarea><div class="gap mt">${aiBtn('vcAddB','Thêm bằng AI')}</div></div>
+   <div class="card tape t2"><h2>Thêm từ của bạn</h2><p class="muted" style="margin-top:0">Gõ mỗi từ một dòng, AI tự điền định nghĩa, từ đồng nghĩa và nghĩa tiếng Việt. Ở chỗ khác trong Mochi, bôi đen một từ tiếng Anh là hiện nút ⭐ Lưu.</p><label for="vcAddDeck">Lưu vào bộ</label><input id="vcAddDeck" list="vcDecks" value="${esc(S.vocab.addDeck||'IELTS')}" placeholder="vd: IELTS, Semantics…"><datalist id="vcDecks">${vDecks().map(d=>`<option value="${esc(d)}">`).join('')}</datalist><textarea class="mt" id="vcAdd" style="min-height:110px" placeholder="vd:\nmeticulous\nbreathtaking\nget the hang of"></textarea><div class="gap mt">${aiBtn('vcAddB','Thêm bằng AI')}</div></div>
    <div class="card tape t3"><h2>AI tạo bộ từ theo chủ đề</h2><div class="row"><div><select id="vcTopic">${['Education','Environment','Technology','Work & Careers','Travel & Tourism','Health','Media & Advertising','Urbanization','Family & Relationships','Art & Culture'].map(t=>`<option>${t}</option>`).join('')}</select></div>${aiBtn('vcGenB','Tạo 15 từ','')}</div></div>
    <div id="spCard">${spellCardHTML()}</div>
    ${mine?`<div class="card"><h2>Từ bạn đã lưu${S.vocab.deck?' · '+esc(S.vocab.deck):''} (${S.vocab.custom.filter(x=>!S.vocab.deck||(x.deck||'IELTS')===S.vocab.deck).length})</h2><ul class="list" style="max-height:340px;overflow:auto">${S.vocab.custom.slice().reverse().filter(x=>!S.vocab.deck||(x.deck||'IELTS')===S.vocab.deck).map(x=>`<li><span class="grow"><b>${esc(x.w)}</b> <span class="muted">${esc(x.vi||'')}</span></span><span class="pill grey" style="font-size:11.5px">${esc(x.deck||'IELTS')}</span><button class="x" type="button" data-act="vc-del" data-w="${esc(x.w)}" aria-label="Xóa">×</button></li>`).join('')}</ul></div>`:''}
@@ -1765,13 +1768,8 @@ function renderShadow(){const b=$('#ieBody'),pool=shPool();if(SH.i>=pool.length)
 function shCheck(){const pool=shPool(),s=pool[SH.i]||'',said=($('#shSaid')||{}).value||'';SH.said=said;if(!said.trim())return;SH.res=shCompare(s,said);renderShadow();if(SH.res.score>=90)petals(null)}
 
 /* ================= WEEKLY REPORT ================= */
-function weekCard(){const t=today(),d=parseK(t),dow=(d.getDay()+6)%7,mon=addDays(t,-dow),inW=k=>k&&k>=mon&&k<=t;
- const days=S.activity.filter(inW).length,dr=S.drills.filter(x=>inW(x.date)),avg=dr.length?(dr.reduce((a,x)=>a+(+x.result?.score||0),0)/dr.length).toFixed(1):'–';
- const mk=(S.mocks||[]).filter(x=>inW(x.date)).length,dx=(S.dexams||[]).filter(x=>inW(x.date)).length,mi=S.mistakes.filter(x=>inW(x.created)).length,lr=(S.lr||[]).filter(x=>inW(x.date)).length;
- const tip=days>=5?'Tuần này chăm quá! Giữ nhịp này tới ngày thi nha.':days>=3?'Ổn áp đó, thêm 1–2 buổi nữa là đẹp.':'Tuần này hơi ít, mỗi ngày 30 phút thôi cũng được nè.';
- return `<div class="card"><h2>Tuần này <span class="muted" style="font-weight:600;font-size:14px">(từ ${fmtS(mon)})</span></h2>
- <div class="gap" style="gap:8px">${[['Ngày học',days+'/7'],['Bài dịch',dr.length+(dr.length?' · TB '+avg:'')],['Thi thử dịch',dx],['Thi thử nói',mk],['Chữa đề L/R',lr],['Câu sai mới',mi]].map(([k,v])=>`<span class="pill grey" style="padding:6px 12px">${k}: <b style="color:var(--ink)">${v}</b></span>`).join('')}</div>
- <p class="muted" style="margin:12px 0 0">🐰 ${tip}</p></div>`}
+function weekCard(){const t=today(),dow=(parseK(t).getDay()+6)%7,mon=addDays(t,-dow),D=[0,1,2,3,4,5,6].map(i=>addDays(mon,i)),st=streak(),T=S.ielts.tests.filter(x=>x.date>=mon&&x.date<=t),c=k=>T.filter(x=>x[k]!=='').length,p=[['L','Listening'],['R','Reading'],['W','Writing'],['S','Speaking']].filter(([k])=>c(k)).map(([k,l])=>c(k)+' '+l);
+ return `<div class="card"><div class="gap"><h2 class="grow" style="margin:0">Tuần này</h2>${st>1?`<span class="muted">${st} ngày liên tiếp</span>`:''}</div><div class="wk">${D.map((d,i)=>`<span class="${S.activity.includes(d)?'on':''}${d===t?' now':''}" title="${fmtD(d)}">${['T2','T3','T4','T5','T6','T7','CN'][i]}<i></i></span>`).join('')}</div><p class="muted" style="margin:0">${p.length?'Đề đã làm: '+p.join(', ')+'.':'Tuần này chưa ghi điểm đề nào.'} <a href="#ielts" data-act="ietab" data-k="tien-do">Xem tiến độ</a></p></div>`}
 
 /* ================= THEME & INSTALL ================= */
 function applyTheme(){const t=S.theme||'auto',r=document.documentElement;if(S.ui&&S.ui.mini)r.dataset.side='mini';else r.removeAttribute('data-side');if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;const a=S.accent||'rose';if(a==='rose')r.removeAttribute('data-accent');else r.dataset.accent=a;document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.k===a));const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=({rose:'#f8f0f1',matcha:'#f0f4ec',lavender:'#f2f0f9'})[a]}
@@ -2077,13 +2075,7 @@ function fcRate(ok){const c=FCD.q.shift(),k=fcKey(c),st=S.fcs=S.fcs||{},x=st[k]|
 /* --- daily goal card --- */
 function nextExamTime(){const ex=S.exams.filter(e=>e.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];if(!ex)return null;
  const m=String(ex.note||'').match(/(\d{1,2})\s*[g:h]\s*(\d{2})?/);const d=parseK(ex.date);d.setHours(m?+m[1]:7,m&&m[2]?+m[2]:0,0,0);return {ex,at:d}}
-function goalCard(){const g=S.goal||15,t=today(),n=(S.drills||[]).filter(d=>d.date===t).length+(S.dexams||[]).filter(x=>x.date===t).reduce((a,x)=>a+(x.items||[]).length,0);
- const fc=Object.values(S.fcs||{}).filter(x=>x.last===t).length,nx=nextExamTime();let cd='';
- if(nx){const ms=nx.at-Date.now();if(ms>0){const dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);cd=`<span class="pill">⏳ ${esc(nx.ex.name)}: còn ${dd?dd+' ngày ':''}${hh} giờ</span>`}}
- return `<div class="card"><div class="gap"><h2 class="grow" style="margin:0">Mục tiêu hôm nay</h2>${cd}</div>
- <div class="gap mt" style="align-items:flex-end"><div class="score" style="font-size:40px">${n}<small>/${g} đoạn</small></div><span class="grow"></span><label class="muted" for="goalSel" style="margin:0">Chỉ tiêu</label><select id="goalSel" style="width:auto">${[5,10,15,20,30,40].map(v=>`<option ${v===g?'selected':''}>${v}</option>`).join('')}</select></div>
- <div class="prog" style="margin:10px 0 6px;height:8px"><i style="width:${Math.min(100,n/g*100)}%"></i></div>
- <p class="muted" style="margin:0">${n>=g?'🎉 Đạt chỉ tiêu rồi! Nghỉ ngơi chút nha.':`Còn ${g-n} đoạn nữa.`}${fc?` · Đã ôn ${fc} thẻ dịch nhẩm.`:''} <a href="#luyen-dich">Đi dịch →</a></p></div>`}
+
 /* --- events --- */
 document.addEventListener('click',e=>{const tg=e.target.closest('button');if(tg&&tg.id==='fcGenB'){fcGen(tg);return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
@@ -2098,119 +2090,230 @@ document.addEventListener('click',e=>{const tg=e.target.closest('button');if(tg&
  if(a==='fc-stop'){FCD=null;renderDrill()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='nbQ'){nbQ=e.target.value;const pos=e.target.selectionStart;renderDrill();const i=$('#nbQ');if(i){i.focus();i.setSelectionRange(pos,pos)}}});
-document.addEventListener('change',e=>{if(e.target.id==='goalSel'){S.goal=+e.target.value;save();renderToday()}if(e.target.id==='fcSel'){S.fcSel=e.target.value;save()}});
+document.addEventListener('change',e=>{if(e.target.id==='fcSel'){S.fcSel=e.target.value;save()}});
 document.addEventListener('keydown',e=>{if(e.key==='['&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.ctrlKey&&!e.metaKey){S.ui=S.ui||{};S.ui.mini=!S.ui.mini;save();applyTheme()}});
 document.addEventListener('keydown',e=>{if(location.hash!=='#luyen-dich'||!FCD||FCD.done||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(!FCD.flip&&(e.key===' '||e.key==='Enter')){e.preventDefault();FCD.flip=true;renderDrill()}else if(FCD.flip&&(e.key==='1'||e.key==='2')){fcRate(e.key==='1')}});
 
 /* ================= IDIOM / COLLOCATION OF THE DAY ================= */
-/* [phrase, kind (i=idiom, c=collocation), IPA, nghĩa tiếng Việt, English meaning, example, dịch ví dụ] */
+/* [cụm, loại (i = thành ngữ, c = collocation), IPA, nghĩa Việt, nghĩa Anh, ví dụ, dịch ví dụ, dùng ở đâu (1, 2 = Writing Task 1, 2; S = Speaking)] */
 const IDI=[
-["a blessing in disguise","i","/ə ˈblesɪŋ ɪn dɪsˈɡaɪz/","trong cái rủi có cái may","something that seems bad at first but turns out to be good","Losing that job was a blessing in disguise – it pushed me to start my own business.","Mất việc hóa ra lại là may – nó thúc tôi tự kinh doanh."],
-["bridge the gap","c","/brɪdʒ ðə ɡæp/","thu hẹp khoảng cách","reduce the difference between two groups or things","Online courses can help bridge the gap between rural and urban students.","Các khóa học trực tuyến có thể giúp thu hẹp khoảng cách giữa học sinh nông thôn và thành thị."],
-["hit the books","i","/hɪt ðə bʊks/","cắm đầu vào học","start studying hard","I can't go out tonight; I really need to hit the books before Monday's exam.","Tối nay mình không đi được, phải cắm đầu học trước kỳ thi thứ Hai."],
-["play a pivotal role in","c","/pleɪ ə ˈpɪvətl rəʊl ɪn/","đóng vai trò then chốt trong","be extremely important in something","Teachers play a pivotal role in shaping young people's values.","Giáo viên đóng vai trò then chốt trong việc định hình giá trị của giới trẻ."],
-["once in a blue moon","i","/wʌns ɪn ə bluː muːn/","hiếm khi, năm thì mười họa","very rarely","I only eat fast food once in a blue moon.","Năm thì mười họa tôi mới ăn đồ ăn nhanh."],
-["raise awareness of","c","/reɪz əˈweənəs əv/","nâng cao nhận thức về","make people know more about an issue","The campaign aims to raise awareness of plastic pollution.","Chiến dịch nhằm nâng cao nhận thức về ô nhiễm nhựa."],
-["the tip of the iceberg","i","/ðə tɪp əv ði ˈaɪsbɜːɡ/","phần nổi của tảng băng","a small visible part of a much bigger problem","The reported cases are just the tip of the iceberg.","Những ca được báo cáo chỉ là phần nổi của tảng băng."],
-["meet the demand for","c","/miːt ðə dɪˈmɑːnd fɔː/","đáp ứng nhu cầu về","supply enough of what people need","The city is building more schools to meet the demand for education.","Thành phố đang xây thêm trường để đáp ứng nhu cầu học tập."],
-["break the ice","i","/breɪk ði aɪs/","phá vỡ bầu không khí ngại ngùng","make people feel more relaxed at the start of a meeting","Our teacher told a joke to break the ice on the first day.","Cô giáo kể một câu chuyện cười để phá vỡ không khí ngại ngùng ngày đầu."],
-["pose a threat to","c","/pəʊz ə θret tə/","đe dọa, gây mối đe dọa cho","be a danger to someone or something","Rising sea levels pose a serious threat to coastal cities.","Mực nước biển dâng gây mối đe dọa nghiêm trọng cho các thành phố ven biển."],
-["under the weather","i","/ˈʌndə ðə ˈweðə/","hơi mệt, không khỏe","feeling slightly ill","I'm feeling a bit under the weather, so I'll stay home today.","Hôm nay tôi hơi mệt nên sẽ ở nhà."],
-["have a profound impact on","c","/hæv ə prəˈfaʊnd ˈɪmpækt ɒn/","có tác động sâu sắc đến","strongly affect something","Social media has had a profound impact on how we communicate.","Mạng xã hội đã tác động sâu sắc đến cách chúng ta giao tiếp."],
-["cost an arm and a leg","i","/kɒst ən ɑːm ənd ə leɡ/","đắt cắt cổ","be very expensive","Renting a flat in the city centre costs an arm and a leg.","Thuê căn hộ ở trung tâm thành phố đắt cắt cổ."],
-["make ends meet","i","/meɪk endz miːt/","xoay xở đủ sống","have just enough money for basic needs","Many migrant workers take two jobs to make ends meet.","Nhiều lao động nhập cư làm hai việc để xoay xở đủ sống."],
-["eradicate poverty","c","/ɪˈrædɪkeɪt ˈpɒvəti/","xóa đói giảm nghèo","completely remove poverty","The government has launched a programme to eradicate poverty in remote areas.","Chính phủ phát động chương trình xóa nghèo ở vùng sâu vùng xa."],
-["on the same page","i","/ɒn ðə seɪm peɪdʒ/","cùng quan điểm, hiểu ý nhau","agreeing or understanding something in the same way","Let's meet before the presentation so we're all on the same page.","Gặp nhau trước buổi thuyết trình để cả nhóm thống nhất nhé."],
-["take measures to","c","/teɪk ˈmeʒəz tə/","thực hiện biện pháp để","do something officially to deal with a problem","Authorities must take measures to reduce traffic congestion.","Chính quyền phải có biện pháp giảm ùn tắc giao thông."],
-["get the hang of","i","/ɡet ðə hæŋ əv/","dần quen, nắm được cách làm","learn how to do something","It took me a month to get the hang of IELTS Writing Task 1.","Mình mất một tháng mới quen được Writing Task 1."],
-["a double-edged sword","i","/ə ˌdʌbl ˈedʒd sɔːd/","con dao hai lưỡi","something with both good and bad effects","Technology is a double-edged sword for young learners.","Công nghệ là con dao hai lưỡi với người học nhỏ tuổi."],
-["broaden one's horizons","c","/ˈbrɔːdn wʌnz həˈraɪznz/","mở mang tầm mắt","gain new knowledge and experiences","Studying abroad really broadened my horizons.","Đi du học thực sự giúp tôi mở mang tầm mắt."],
-["burn the midnight oil","i","/bɜːn ðə ˈmɪdnaɪt ɔɪl/","thức khuya học/làm việc","work or study late into the night","She burned the midnight oil to finish her thesis on time.","Cô ấy thức khuya để kịp hoàn thành khóa luận."],
-["foster a sense of community","c","/ˈfɒstə ə sens əv kəˈmjuːnəti/","nuôi dưỡng tinh thần cộng đồng","help people feel connected to each other","Village festivals foster a sense of community.","Lễ hội làng nuôi dưỡng tinh thần cộng đồng."],
-["keep an eye on","i","/kiːp ən aɪ ɒn/","để mắt tới, trông chừng","watch carefully","Parents should keep an eye on how much time children spend online.","Cha mẹ nên để mắt tới thời gian con cái lên mạng."],
-["preserve cultural heritage","c","/prɪˈzɜːv ˈkʌltʃərəl ˈherɪtɪdʒ/","bảo tồn di sản văn hóa","protect traditions and historic things","Local communities play a key role in preserving cultural heritage.","Cộng đồng địa phương đóng vai trò chủ chốt trong bảo tồn di sản văn hóa."],
-["the ball is in your court","i","/ðə bɔːl ɪz ɪn jɔː kɔːt/","giờ đến lượt bạn quyết định","it is your turn to take action","I've sent my application; now the ball is in their court.","Tôi đã nộp hồ sơ, giờ quyền quyết định là ở họ."],
-["bear the brunt of","c","/beə ðə brʌnt əv/","hứng chịu nặng nề nhất","suffer the worst part of something","The poor often bear the brunt of economic crises.","Người nghèo thường hứng chịu nặng nề nhất trong khủng hoảng kinh tế."],
-["learn by heart","i","/lɜːn baɪ hɑːt/","học thuộc lòng","memorise something completely","We had to learn the poem by heart.","Chúng tôi phải học thuộc lòng bài thơ."],
-["strike a balance between","c","/straɪk ə ˈbæləns bɪˈtwiːn/","cân bằng giữa","find a fair middle point between two things","Students need to strike a balance between study and rest.","Sinh viên cần cân bằng giữa học và nghỉ ngơi."],
-["every cloud has a silver lining","i","/ˈevri klaʊd hæz ə ˈsɪlvə ˈlaɪnɪŋ/","sau cơn mưa trời lại sáng","there is something good in every bad situation","I failed the first test, but every cloud has a silver lining – I learned how to revise properly.","Lần đầu thi trượt, nhưng sau cơn mưa trời lại sáng – tôi học được cách ôn bài."],
-["widen the gap between","c","/ˈwaɪdn ðə ɡæp bɪˈtwiːn/","nới rộng khoảng cách giữa","make the difference bigger","Unequal access to the internet may widen the gap between rich and poor.","Tiếp cận internet không đồng đều có thể nới rộng khoảng cách giàu nghèo."],
-["a piece of cake","i","/ə piːs əv keɪk/","dễ như ăn bánh","very easy","The reading section was a piece of cake.","Phần đọc dễ như ăn bánh."],
-["gain valuable experience","c","/ɡeɪn ˈvæljuəbl ɪkˈspɪəriəns/","tích lũy kinh nghiệm quý báu","get useful practical knowledge","Internships allow students to gain valuable experience.","Thực tập giúp sinh viên tích lũy kinh nghiệm quý báu."],
-["see eye to eye","i","/siː aɪ tə aɪ/","đồng quan điểm","agree completely","My parents and I don't always see eye to eye on my career.","Bố mẹ và tôi không phải lúc nào cũng đồng quan điểm về nghề nghiệp của tôi."],
-["fulfil one's obligations","c","/fʊlˈfɪl wʌnz ˌɒblɪˈɡeɪʃnz/","làm tròn nghĩa vụ","do what one has to do","Every citizen must fulfil their obligations to society.","Mọi công dân phải làm tròn nghĩa vụ với xã hội."],
-["go the extra mile","i","/ɡəʊ ði ˈekstrə maɪl/","nỗ lực hơn mức cần thiết","make more effort than expected","Good teachers always go the extra mile for their students.","Giáo viên giỏi luôn tận tâm hơn mức cần thiết vì học trò."],
-["exert pressure on","c","/ɪɡˈzɜːt ˈpreʃə ɒn/","gây áp lực lên","try to force someone to do something","Parents shouldn't exert too much pressure on their children.","Cha mẹ không nên gây quá nhiều áp lực lên con cái."],
-["in the long run","i","/ɪn ðə lɒŋ rʌn/","về lâu dài","over a long period of time","Investing in education pays off in the long run.","Đầu tư cho giáo dục sẽ có lợi về lâu dài."],
-["a heavy workload","c","/ə ˈhevi ˈwɜːkləʊd/","khối lượng công việc nặng","a large amount of work","Final-year students often struggle with a heavy workload.","Sinh viên năm cuối thường vật lộn với khối lượng bài vở nặng."],
-["let the cat out of the bag","i","/let ðə kæt aʊt əv ðə bæɡ/","lỡ miệng để lộ bí mật","reveal a secret by mistake","Who let the cat out of the bag about the surprise party?","Ai lỡ miệng làm lộ chuyện tiệc bất ngờ vậy?"],
-["make a significant contribution to","c","/meɪk ə sɪɡˈnɪfɪkənt ˌkɒntrɪˈbjuːʃn tə/","đóng góp đáng kể cho","help greatly in achieving something","Remittances make a significant contribution to the national economy.","Kiều hối đóng góp đáng kể cho nền kinh tế quốc gia."],
-["hit the nail on the head","i","/hɪt ðə neɪl ɒn ðə hed/","nói trúng phóc","describe exactly what is causing a problem","You hit the nail on the head – the real issue is lack of time.","Bạn nói trúng phóc – vấn đề thật sự là thiếu thời gian."],
-["boost economic growth","c","/buːst ˌiːkəˈnɒmɪk ɡrəʊθ/","thúc đẩy tăng trưởng kinh tế","make the economy grow faster","Joining the WTO helped boost economic growth.","Gia nhập WTO giúp thúc đẩy tăng trưởng kinh tế."],
-["by the skin of one's teeth","i","/baɪ ðə skɪn əv wʌnz tiːθ/","suýt soát, sát nút","only just","I passed the exam by the skin of my teeth.","Tôi qua môn sát nút."],
-["a sedentary lifestyle","c","/ə ˈsedntri ˈlaɪfstaɪl/","lối sống ít vận động","a way of life with little physical activity","A sedentary lifestyle increases the risk of heart disease.","Lối sống ít vận động làm tăng nguy cơ bệnh tim."],
-["put oneself in someone's shoes","i","/pʊt wʌnˈself ɪn ˈsʌmwʌnz ʃuːz/","đặt mình vào vị trí người khác","imagine being in another person's situation","Put yourself in her shoes – how would you feel?","Đặt mình vào vị trí của cô ấy xem – bạn sẽ thấy thế nào?"],
-["address the issue of","c","/əˈdres ði ˈɪʃuː əv/","giải quyết vấn đề","start dealing with a problem","We must address the issue of youth unemployment.","Chúng ta phải giải quyết vấn đề thất nghiệp ở giới trẻ."],
-["call it a day","i","/kɔːl ɪt ə deɪ/","dừng lại, nghỉ thôi","stop working for the day","We've translated five passages – let's call it a day.","Dịch được năm đoạn rồi, nghỉ thôi."],
-["deteriorate rapidly","c","/dɪˈtɪəriəreɪt ˈræpɪdli/","xuống cấp nhanh chóng","become worse quickly","Air quality in big cities has deteriorated rapidly.","Chất lượng không khí ở các thành phố lớn xuống cấp nhanh chóng."],
-["think outside the box","i","/θɪŋk ˌaʊtˈsaɪd ðə bɒks/","tư duy sáng tạo, khác lối mòn","think in a new and creative way","Employers value graduates who can think outside the box.","Nhà tuyển dụng đánh giá cao sinh viên biết tư duy sáng tạo."],
-["at the expense of","c","/ət ði ɪkˈspens əv/","đánh đổi bằng, gây thiệt hại cho","causing harm or loss to something","Economic growth should not come at the expense of the environment.","Tăng trưởng kinh tế không nên đánh đổi bằng môi trường."],
-["out of the blue","i","/aʊt əv ðə bluː/","bất ngờ, không báo trước","unexpectedly","An old friend called me out of the blue last night.","Tối qua một người bạn cũ bất ngờ gọi cho tôi."],
-["a pressing concern","c","/ə ˈpresɪŋ kənˈsɜːn/","mối lo cấp bách","a problem that needs urgent attention","Housing for young people is a pressing concern.","Nhà ở cho người trẻ là mối lo cấp bách."],
-["kill two birds with one stone","i","/kɪl tuː bɜːdz wɪð wʌn stəʊn/","một công đôi việc","achieve two things with one action","Translating news articles kills two birds with one stone: I learn vocabulary and current affairs.","Dịch báo là một công đôi việc: vừa học từ vừa nắm thời sự."],
-["shoulder the responsibility","c","/ˈʃəʊldə ðə rɪˌspɒnsəˈbɪləti/","gánh vác trách nhiệm","accept a duty or burden","The eldest child often shoulders the responsibility of caring for the family.","Con cả thường gánh vác trách nhiệm chăm lo gia đình."],
-["practice makes perfect","i","/ˈpræktɪs meɪks ˈpɜːfɪkt/","có công mài sắt có ngày nên kim","doing something repeatedly makes you good at it","Keep translating every day – practice makes perfect.","Cứ dịch mỗi ngày – có công mài sắt có ngày nên kim."],
-["a growing tendency","c","/ə ˈɡrəʊɪŋ ˈtendənsi/","xu hướng ngày càng tăng","a trend that is becoming stronger","There is a growing tendency for young couples to cohabit before marriage.","Ngày càng có nhiều cặp đôi trẻ sống thử trước hôn nhân."],
-["get cold feet","i","/ɡet kəʊld fiːt/","chùn bước, sợ vào phút chót","become nervous and want to withdraw","He got cold feet just before his first presentation.","Anh ấy chùn bước ngay trước buổi thuyết trình đầu tiên."],
-["alleviate the burden","c","/əˈliːvieɪt ðə ˈbɜːdn/","giảm nhẹ gánh nặng","make a problem less severe","Scholarships help alleviate the financial burden on families.","Học bổng giúp giảm nhẹ gánh nặng tài chính cho gia đình."],
-["the last straw","i","/ðə lɑːst strɔː/","giọt nước tràn ly","the final problem that makes you lose patience","The noise at midnight was the last straw.","Tiếng ồn lúc nửa đêm là giọt nước tràn ly."],
-["deeply rooted in","c","/ˈdiːpli ˈruːtɪd ɪn/","ăn sâu vào","firmly established in","Respect for elders is deeply rooted in Vietnamese culture.","Sự kính trọng người lớn tuổi ăn sâu vào văn hóa Việt Nam."],
-["bite off more than one can chew","i","/baɪt ɒf mɔː ðæn wʌn kən tʃuː/","ôm đồm quá sức","try to do more than one can manage","Don't bite off more than you can chew – take three courses, not six.","Đừng ôm đồm quá sức – học ba môn thôi, đừng sáu."],
-["a viable alternative","c","/ə ˈvaɪəbl ɔːlˈtɜːnətɪv/","giải pháp thay thế khả thi","another option that can work","Public transport is a viable alternative to private cars.","Giao thông công cộng là giải pháp thay thế khả thi cho xe cá nhân."],
-["on cloud nine","i","/ɒn klaʊd naɪn/","sướng như lên mây","extremely happy","She was on cloud nine after getting band 7.5.","Cô ấy sướng như lên mây khi đạt band 7.5."],
-["take into account","c","/teɪk ˈɪntə əˈkaʊnt/","tính đến, xem xét","consider something when making a decision","We should take students' opinions into account.","Chúng ta nên tính đến ý kiến của sinh viên."],
-["a drop in the ocean","i","/ə drɒp ɪn ði ˈəʊʃn/","muối bỏ biển","a very small amount compared with what is needed","The donation is just a drop in the ocean.","Khoản quyên góp chỉ như muối bỏ biển."],
-["achieve sustainable development","c","/əˈtʃiːv səˈsteɪnəbl dɪˈveləpmənt/","đạt được phát triển bền vững","grow without harming the future","Countries must cooperate to achieve sustainable development.","Các quốc gia phải hợp tác để phát triển bền vững."],
-["cut corners","i","/kʌt ˈkɔːnəz/","làm ẩu, đốt cháy giai đoạn","do something badly to save time or money","Never cut corners when checking your translation.","Đừng bao giờ làm ẩu khi soát lại bản dịch."],
-["a vicious circle","c","/ə ˈvɪʃəs ˈsɜːkl/","vòng luẩn quẩn","a bad situation that keeps causing itself","Poverty and lack of education create a vicious circle.","Nghèo đói và thiếu giáo dục tạo thành vòng luẩn quẩn."],
-["learn the ropes","i","/lɜːn ðə rəʊps/","học việc, làm quen công việc","learn how to do a job","New interns need a few weeks to learn the ropes.","Thực tập sinh mới cần vài tuần để làm quen công việc."],
-["have access to","c","/hæv ˈækses tə/","được tiếp cận","be able to use or get something","All children should have access to quality education.","Mọi trẻ em đều cần được tiếp cận giáo dục chất lượng."],
-["a far cry from","i","/ə fɑː kraɪ frəm/","khác xa với","very different from","Life in the city is a far cry from my quiet hometown.","Cuộc sống thành phố khác xa quê tôi yên bình."],
-["play truant","c","/pleɪ ˈtruːənt/","trốn học","stay away from school without permission","Students who lose interest in learning may start to play truant.","Học sinh mất hứng thú học tập có thể bắt đầu trốn học."],
-["the apple of one's eye","i","/ði ˈæpl əv wʌnz aɪ/","con cưng, báu vật","a person someone loves very much","The youngest daughter is the apple of her father's eye.","Cô con gái út là báu vật của bố."],
-["reach a consensus","c","/riːtʃ ə kənˈsensəs/","đạt được đồng thuận","come to a general agreement","After a long discussion, the group reached a consensus.","Sau buổi thảo luận dài, nhóm đã đạt được đồng thuận."],
-["speak volumes","i","/spiːk ˈvɒljuːmz/","nói lên nhiều điều","show something very clearly","Her silence spoke volumes.","Sự im lặng của cô ấy nói lên nhiều điều."],
-["curb inflation","c","/kɜːb ɪnˈfleɪʃn/","kiềm chế lạm phát","control rising prices","The central bank raised interest rates to curb inflation.","Ngân hàng trung ương tăng lãi suất để kiềm chế lạm phát."],
-["turn over a new leaf","i","/tɜːn ˈəʊvər ə njuː liːf/","làm lại cuộc đời, thay đổi tốt hơn","start behaving in a better way","After failing the course, he turned over a new leaf.","Sau khi rớt môn, cậu ấy quyết tâm thay đổi."],
-["a sharp rise in","c","/ə ʃɑːp raɪz ɪn/","sự gia tăng mạnh","a sudden large increase","There has been a sharp rise in the number of online learners.","Số người học trực tuyến đã tăng mạnh."],
-["face the music","i","/feɪs ðə ˈmjuːzɪk/","chịu trận, đối mặt hậu quả","accept the consequences of what you did","If you don't revise, you'll have to face the music on exam day.","Không ôn thì ngày thi phải chịu trận thôi."],
-["promote mutual understanding","c","/prəˈməʊt ˈmjuːtʃuəl ˌʌndəˈstændɪŋ/","thúc đẩy hiểu biết lẫn nhau","help groups understand each other","Cultural exchanges promote mutual understanding between nations.","Giao lưu văn hóa thúc đẩy sự hiểu biết lẫn nhau giữa các quốc gia."],
-["sit on the fence","i","/sɪt ɒn ðə fens/","lưỡng lự, không chọn phe","avoid taking sides","In an opinion essay, don't sit on the fence – state your view clearly.","Bài nghị luận thì đừng lưỡng lự – nêu rõ quan điểm."],
-["tackle the root cause","c","/ˈtækl ðə ruːt kɔːz/","giải quyết tận gốc","deal with the basic reason for a problem","To reduce crime, we must tackle its root causes.","Muốn giảm tội phạm phải giải quyết tận gốc."],
-["back to square one","i","/bæk tə skweə wʌn/","trở lại vạch xuất phát","back to the beginning after a failure","The file was deleted, so we're back to square one.","File bị xóa, thế là quay lại vạch xuất phát."],
-["a dire shortage of","c","/ə ˈdaɪə ˈʃɔːtɪdʒ əv/","sự thiếu hụt trầm trọng","a very serious lack of something","Rural hospitals face a dire shortage of doctors.","Các bệnh viện nông thôn thiếu bác sĩ trầm trọng."],
-["keep one's fingers crossed","i","/kiːp wʌnz ˈfɪŋɡəz krɒst/","cầu may, cầu mong","hope for good luck","Keep your fingers crossed for my translation exam!","Cầu may cho bài thi dịch của mình nha!"],
-["lay the foundation for","c","/leɪ ðə faʊnˈdeɪʃn fɔː/","đặt nền móng cho","create the basis for future development","Primary education lays the foundation for lifelong learning.","Giáo dục tiểu học đặt nền móng cho việc học suốt đời."],
-["better late than never","i","/ˈbetə leɪt ðən ˈnevə/","muộn còn hơn không","it is better to do something late than not at all","I started IELTS a bit late, but better late than never.","Mình bắt đầu học IELTS hơi muộn, nhưng muộn còn hơn không."],
-["express gratitude to","c","/ɪkˈspres ˈɡrætɪtjuːd tə/","bày tỏ lòng biết ơn tới","say thank you to someone","Students expressed their gratitude to their teachers on 20 November.","Học sinh bày tỏ lòng biết ơn thầy cô ngày 20/11."],
-["actions speak louder than words","i","/ˈækʃnz spiːk ˈlaʊdə ðən wɜːdz/","việc làm hơn lời nói","what you do matters more than what you say","Don't just promise to study – actions speak louder than words.","Đừng chỉ hứa sẽ học – việc làm quan trọng hơn lời nói."],
-["enhance the quality of","c","/ɪnˈhɑːns ðə ˈkwɒləti əv/","nâng cao chất lượng","improve how good something is","The ministry plans to enhance the quality of teacher training.","Bộ dự định nâng cao chất lượng đào tạo giáo viên."],
-["steal the show","i","/stiːl ðə ʃəʊ/","chiếm spotlight, nổi bật nhất","attract the most attention","The youngest dancer stole the show.","Vũ công nhỏ tuổi nhất chiếm trọn spotlight."],
-["a heated debate","c","/ə ˈhiːtɪd dɪˈbeɪt/","cuộc tranh luận gay gắt","an argument with strong feelings","Cohabitation before marriage is the subject of a heated debate.","Sống thử trước hôn nhân là chủ đề tranh luận gay gắt."],
-["easier said than done","i","/ˈiːziə sed ðən dʌn/","nói thì dễ, làm mới khó","something is harder to do than to talk about","Waking up at 5 a.m. to study is easier said than done.","Dậy 5 giờ sáng học thì nói dễ làm khó."]
+["bridge the gap","c","/brɪdʒ ðə ɡæp/","thu hẹp khoảng cách","reduce the difference between two groups or things","Online courses can help bridge the gap between rural and urban students.","Các khóa học trực tuyến có thể giúp thu hẹp khoảng cách giữa học sinh nông thôn và thành thị.","2"],
+["step out of one's comfort zone","i","/step aʊt əv wʌnz ˈkʌmfət zəʊn/","bước ra khỏi vùng an toàn","do something new that makes you nervous","Speaking in public forced me to step out of my comfort zone.","Nói trước đám đông buộc tôi bước ra khỏi vùng an toàn.","S"],
+["account for","c","/əˈkaʊnt fɔː/","chiếm (bao nhiêu phần trăm)","make up a particular amount or part of something","Online sales accounted for 40% of total revenue in 2020.","Doanh số trực tuyến chiếm 40% tổng doanh thu năm 2020.","1"],
+["a healthy work-life balance","c","/ə ˈhelθi ˌwɜːk laɪf ˈbæləns/","cân bằng giữa công việc và cuộc sống","having enough time for both work and personal life","Flexible hours help employees maintain a healthy work-life balance.","Giờ làm linh hoạt giúp nhân viên giữ cân bằng giữa công việc và cuộc sống.","2S"],
+["have a profound impact on","c","/hæv ə prəˈfaʊnd ˈɪmpækt ɒn/","có tác động sâu sắc đến","strongly affect something","Social media has had a profound impact on how we communicate.","Mạng xã hội đã tác động sâu sắc đến cách chúng ta giao tiếp.","2"],
+["stick to a routine","c","/stɪk tu ə ruːˈtiːn/","giữ đúng nếp sinh hoạt","keep doing things at the same time every day","It's hard for me to stick to a routine during the holidays.","Tôi khó giữ đúng nếp sinh hoạt trong kỳ nghỉ.","S"],
+["outweigh the drawbacks","c","/ˌaʊtˈweɪ ðə ˈdrɔːbæks/","lớn hơn những mặt hạn chế","be more important than the disadvantages","I believe the benefits of remote work outweigh the drawbacks.","Tôi tin rằng lợi ích của làm việc từ xa lớn hơn những mặt hạn chế.","2"],
+["lose track of time","c","/luːz træk əv taɪm/","quên cả thời gian","not notice how much time has passed","When I'm reading a good novel, I lose track of time.","Khi đọc một cuốn tiểu thuyết hay, tôi quên cả thời gian.","S"],
+["keep pace with","c","/kiːp peɪs wɪð/","theo kịp","move or change as fast as something else","Older workers often struggle to keep pace with new technology.","Người lao động lớn tuổi thường khó theo kịp công nghệ mới.","2S"],
+["in stark contrast to","c","/ɪn stɑːk ˈkɒntrɑːst tə/","trái ngược hẳn với","very different from something else","In stark contrast to the north, the south saw a fall in unemployment.","Trái ngược hẳn với miền bắc, miền nam có tỷ lệ thất nghiệp giảm.","12"],
+["law-abiding citizens","c","/lɔː əˈbaɪdɪŋ ˈsɪtɪznz/","công dân tuân thủ pháp luật","people who obey the law","Education helps young people become law-abiding citizens.","Giáo dục giúp người trẻ trở thành công dân tuân thủ pháp luật.","2"],
+["under the weather","i","/ˈʌndə ðə ˈweðə/","hơi mệt, không khỏe","feeling slightly ill","I'm feeling a bit under the weather, so I'll stay home today.","Hôm nay tôi hơi mệt nên sẽ ở nhà.","S"],
+["turn a blind eye to","i","/tɜːn ə blaɪnd aɪ tə/","làm ngơ trước","pretend not to notice something wrong","Some factories turn a blind eye to safety rules.","Một số nhà máy làm ngơ trước các quy định an toàn.","2S"],
+["fall short of","c","/fɔːl ʃɔːt əv/","không đạt được","fail to reach a standard or target","The results fell short of the government's target.","Kết quả không đạt được mục tiêu của chính phủ.","12"],
+["on the verge of extinction","c","/ɒn ðə vɜːdʒ əv ɪkˈstɪŋkʃn/","bên bờ tuyệt chủng","very close to disappearing completely","Several species are on the verge of extinction because of illegal hunting.","Nhiều loài đang bên bờ tuyệt chủng vì săn bắt trái phép.","2"],
+["make a good first impression","c","/meɪk ə ɡʊd fɜːst ɪmˈpreʃn/","tạo ấn tượng đầu tiên tốt","make people like you when they first meet you","I wore a smart shirt to make a good first impression.","Tôi mặc áo sơ mi lịch sự để tạo ấn tượng đầu tiên tốt.","S"],
+["achieve sustainable development","c","/əˈtʃiːv səˈsteɪnəbl dɪˈveləpmənt/","đạt được phát triển bền vững","grow without harming the future","Countries must cooperate to achieve sustainable development.","Các quốc gia phải hợp tác để phát triển bền vững.","2"],
+["a heavy workload","c","/ə ˈhevi ˈwɜːkləʊd/","khối lượng công việc nặng","a large amount of work","Final-year students often struggle with a heavy workload.","Sinh viên năm cuối thường vật lộn với khối lượng bài vở nặng.","2S"],
+["a drop in the ocean","i","/ə drɒp ɪn ði ˈəʊʃn/","muối bỏ biển","a very small amount compared with what is needed","The donation is just a drop in the ocean.","Khoản quyên góp chỉ như muối bỏ biển.","S"],
+["become obsolete","c","/bɪˈkʌm ˈɒbsəliːt/","trở nên lỗi thời","stop being used because something better exists","Some jobs will become obsolete as machines improve.","Một số công việc sẽ trở nên lỗi thời khi máy móc tốt hơn.","2"],
+["call it a day","i","/kɔːl ɪt ə deɪ/","dừng lại, nghỉ thôi","stop working for the day","After three hours of revision, I decided to call it a day.","Sau ba tiếng ôn bài, tôi quyết định nghỉ.","S"],
+["a steady decline in","c","/ə ˈstedi dɪˈklaɪn ɪn/","sự giảm đều đặn về","a gradual and continuous fall","The chart shows a steady decline in newspaper sales.","Biểu đồ cho thấy doanh số báo giấy giảm đều đặn.","1"],
+["a double-edged sword","i","/ə ˌdʌbl ˈedʒd sɔːd/","con dao hai lưỡi","something with both good and bad effects","Technology is a double-edged sword for young learners.","Công nghệ là con dao hai lưỡi với người học nhỏ tuổi.","2S"],
+["play a pivotal role in","c","/pleɪ ə ˈpɪvətl rəʊl ɪn/","đóng vai trò then chốt trong","be extremely important in something","Teachers play a pivotal role in shaping young people's values.","Giáo viên đóng vai trò then chốt trong việc định hình giá trị của giới trẻ.","2"],
+["strike up a conversation","c","/straɪk ʌp ə ˌkɒnvəˈseɪʃn/","bắt chuyện","start talking to someone you do not know","It's easy to strike up a conversation with people in my neighbourhood.","Rất dễ bắt chuyện với người trong khu tôi ở.","S"],
+["a dire shortage of","c","/ə ˈdaɪə ˈʃɔːtɪdʒ əv/","sự thiếu hụt trầm trọng","a very serious lack of something","Rural hospitals face a dire shortage of doctors.","Các bệnh viện nông thôn thiếu bác sĩ trầm trọng.","2"],
+["as far as I'm concerned","c","/əz fɑːr əz aɪm kənˈsɜːnd/","theo tôi thì","used to give your own opinion","As far as I'm concerned, weekends are for family.","Theo tôi thì cuối tuần là dành cho gia đình.","S"],
+["climb the career ladder","i","/klaɪm ðə kəˈrɪə ˈlædə/","thăng tiến trong sự nghiệp","move up to better and better jobs","She climbed the career ladder quickly thanks to her language skills.","Cô ấy thăng tiến nhanh nhờ khả năng ngoại ngữ.","2S"],
+["widen the gap between","c","/ˈwaɪdn ðə ɡæp bɪˈtwiːn/","nới rộng khoảng cách giữa","make the difference bigger","Unequal access to the internet may widen the gap between rich and poor.","Tiếp cận internet không đồng đều có thể nới rộng khoảng cách giàu nghèo.","2"],
+["twice as high as","c","/twaɪs əz haɪ əz/","cao gấp đôi","two times the level of something","Spending on housing was twice as high as spending on food.","Chi tiêu cho nhà ở cao gấp đôi chi tiêu cho thực phẩm.","1"],
+["burn the midnight oil","i","/bɜːn ðə ˈmɪdnaɪt ɔɪl/","thức khuya học/làm việc","work or study late into the night","She burned the midnight oil to finish her thesis on time.","Cô ấy thức khuya để kịp hoàn thành khóa luận.","S"],
+["a contributing factor to","c","/ə kənˈtrɪbjuːtɪŋ ˈfæktə tə/","một yếu tố góp phần gây ra","one of the causes of something","Stress is a contributing factor to heart disease.","Căng thẳng là một yếu tố góp phần gây ra bệnh tim.","2"],
+["cut corners","i","/kʌt ˈkɔːnəz/","làm ẩu, đốt cháy giai đoạn","do something badly to save time or money","Some builders cut corners to save money, which can be dangerous.","Một số thợ xây làm ẩu để tiết kiệm tiền, điều đó có thể nguy hiểm.","S"],
+["deteriorate rapidly","c","/dɪˈtɪəriəreɪt ˈræpɪdli/","xuống cấp nhanh chóng","become worse quickly","Air quality in big cities has deteriorated rapidly.","Chất lượng không khí ở các thành phố lớn xuống cấp nhanh chóng.","2"],
+["a marginal increase in","c","/ə ˈmɑːdʒɪnl ˈɪŋkriːs ɪn/","mức tăng rất nhẹ về","a very small rise","There was only a marginal increase in the use of buses.","Việc sử dụng xe buýt chỉ tăng rất nhẹ.","1"],
+["from time to time","c","/frəm taɪm tə taɪm/","thỉnh thoảng","sometimes, but not often","I go jogging from time to time.","Thỉnh thoảng tôi chạy bộ.","S"],
+["affordable housing","c","/əˈfɔːdəbl ˈhaʊzɪŋ/","nhà ở giá phải chăng","homes that people on normal incomes can pay for","There is a lack of affordable housing in the capital.","Thủ đô đang thiếu nhà ở giá phải chăng.","2"],
+["job prospects","c","/dʒɒb ˈprɒspekts/","triển vọng việc làm","your chances of finding a good job","A foreign language can improve your job prospects.","Biết ngoại ngữ có thể cải thiện triển vọng việc làm của bạn.","2S"],
+["keep an eye on","i","/kiːp ən aɪ ɒn/","để mắt tới, trông chừng","watch carefully","Parents should keep an eye on how much time children spend online.","Cha mẹ nên để mắt tới thời gian con cái lên mạng.","S"],
+["suffer from chronic stress","c","/ˈsʌfə frəm ˈkrɒnɪk stres/","bị căng thẳng kéo dài","feel worried and tired for a long time","Employees who work long hours often suffer from chronic stress.","Nhân viên làm việc nhiều giờ thường bị căng thẳng kéo dài.","2"],
+["on the same page","i","/ɒn ðə seɪm peɪdʒ/","cùng quan điểm, hiểu ý nhau","agreeing or understanding something in the same way","Let's meet before the presentation so we're all on the same page.","Gặp nhau trước buổi thuyết trình để cả nhóm thống nhất nhé.","S"],
+["a sedentary lifestyle","c","/ə ˈsedntri ˈlaɪfstaɪl/","lối sống ít vận động","a way of life with little physical activity","A sedentary lifestyle increases the risk of heart disease.","Lối sống ít vận động làm tăng nguy cơ bệnh tim.","2"],
+["rote learning","c","/rəʊt ˈlɜːnɪŋ/","học vẹt","learning by repeating without really understanding","Rote learning does not encourage students to think critically.","Học vẹt không khuyến khích học sinh tư duy phản biện.","2S"],
+["reach a peak of","c","/riːtʃ ə piːk əv/","đạt đỉnh ở mức","go up to the highest point","Tourist arrivals reached a peak of 5 million in 2019.","Lượng khách du lịch đạt đỉnh ở mức 5 triệu vào năm 2019.","1"],
+["strike a balance between","c","/straɪk ə ˈbæləns bɪˈtwiːn/","cân bằng giữa","find a fair middle point between two things","Students need to strike a balance between study and rest.","Sinh viên cần cân bằng giữa học và nghỉ ngơi.","2"],
+["mental well-being","c","/ˈmentl ˌwel ˈbiːɪŋ/","sức khỏe tinh thần","how good and calm you feel in your mind","Spending time outdoors is good for your mental well-being.","Dành thời gian ngoài trời tốt cho sức khỏe tinh thần.","2S"],
+["shoulder the responsibility","c","/ˈʃəʊldə ðə rɪˌspɒnsəˈbɪləti/","gánh vác trách nhiệm","accept a duty or burden","The eldest child often shoulders the responsibility of caring for the family.","Con cả thường gánh vác trách nhiệm chăm lo gia đình.","2"],
+["a far cry from","i","/ə fɑː kraɪ frəm/","khác xa với","very different from","Life in the city is a far cry from my quiet hometown.","Cuộc sống thành phố khác xa quê tôi yên bình.","S"],
+["show an upward trend","c","/ʃəʊ ən ˈʌpwəd trend/","cho thấy xu hướng tăng","keep going up over a period","All three categories showed an upward trend between 2000 and 2020.","Cả ba nhóm đều cho thấy xu hướng tăng từ năm 2000 đến 2020.","1"],
+["exert pressure on","c","/ɪɡˈzɜːt ˈpreʃə ɒn/","gây áp lực lên","try to force someone to do something","Parents shouldn't exert too much pressure on their children.","Cha mẹ không nên gây quá nhiều áp lực lên con cái.","2"],
+["learn by heart","i","/lɜːn baɪ hɑːt/","học thuộc lòng","memorise something completely","We had to learn the poem by heart.","Chúng tôi phải học thuộc lòng bài thơ.","S"],
+["gain valuable experience","c","/ɡeɪn ˈvæljuəbl ɪkˈspɪəriəns/","tích lũy kinh nghiệm quý báu","get useful practical knowledge","Internships allow students to gain valuable experience.","Thực tập giúp sinh viên tích lũy kinh nghiệm quý báu.","2S"],
+["dispose of waste","c","/dɪˈspəʊz əv weɪst/","xử lý rác thải","get rid of rubbish","Factories must dispose of waste safely.","Các nhà máy phải xử lý rác thải an toàn.","2"],
+["hit the books","i","/hɪt ðə bʊks/","cắm đầu vào học","start studying hard","I can't go out tonight; I really need to hit the books before Monday's exam.","Tối nay mình không đi được, phải cắm đầu học trước kỳ thi thứ Hai.","S"],
+["at the expense of","c","/ət ði ɪkˈspens əv/","đánh đổi bằng, gây thiệt hại cho","causing harm or loss to something","Economic growth should not come at the expense of the environment.","Tăng trưởng kinh tế không nên đánh đổi bằng môi trường.","2"],
+["renewable energy sources","c","/rɪˈnjuːəbl ˈenədʒi ˈsɔːsɪz/","các nguồn năng lượng tái tạo","sources of power that do not run out","Many countries are investing in renewable energy sources.","Nhiều quốc gia đang đầu tư vào các nguồn năng lượng tái tạo.","12"],
+["raise awareness of","c","/reɪz əˈweənəs əv/","nâng cao nhận thức về","make people know more about an issue","The campaign aims to raise awareness of plastic pollution.","Chiến dịch nhằm nâng cao nhận thức về ô nhiễm nhựa.","2S"],
+["foster a sense of community","c","/ˈfɒstə ə sens əv kəˈmjuːnəti/","nuôi dưỡng tinh thần cộng đồng","help people feel connected to each other","Village festivals foster a sense of community.","Lễ hội làng nuôi dưỡng tinh thần cộng đồng.","2"],
+["unwind after a long day","c","/ˌʌnˈwaɪnd ˈɑːftər ə lɒŋ deɪ/","thư giãn sau một ngày dài","relax when work is finished","Listening to music helps me unwind after a long day.","Nghe nhạc giúp tôi thư giãn sau một ngày dài.","S"],
+["take measures to","c","/teɪk ˈmeʒəz tə/","thực hiện biện pháp để","do something officially to deal with a problem","Authorities must take measures to reduce traffic congestion.","Chính quyền phải có biện pháp giảm ùn tắc giao thông.","2"],
+["to a certain extent","c","/tu ə ˈsɜːtn ɪkˈstent/","ở một mức độ nào đó","partly, but not completely","I agree with this opinion to a certain extent.","Tôi đồng ý với ý kiến này ở một mức độ nào đó.","2S"],
+["see eye to eye","i","/siː aɪ tə aɪ/","đồng quan điểm","agree completely","My parents and I don't always see eye to eye on my career.","Bố mẹ và tôi không phải lúc nào cũng đồng quan điểm về nghề nghiệp của tôi.","S"],
+["over the given period","c","/ˈəʊvə ðə ˈɡɪvn ˈpɪəriəd/","trong suốt giai đoạn được nêu","during the time shown in the chart","Overall, energy use doubled over the given period.","Nhìn chung, mức sử dụng năng lượng tăng gấp đôi trong suốt giai đoạn được nêu.","1"],
+["eradicate poverty","c","/ɪˈrædɪkeɪt ˈpɒvəti/","xóa đói giảm nghèo","completely remove poverty","The government has launched a programme to eradicate poverty in remote areas.","Chính phủ phát động chương trình xóa nghèo ở vùng sâu vùng xa.","2"],
+["take up a hobby","c","/teɪk ʌp ə ˈhɒbi/","bắt đầu một sở thích mới","start doing something for fun","I'd like to take up a hobby that gets me out of the house.","Tôi muốn bắt đầu một sở thích giúp mình ra khỏi nhà.","S"],
+["fulfil one's obligations","c","/fʊlˈfɪl wʌnz ˌɒblɪˈɡeɪʃnz/","làm tròn nghĩa vụ","do what one has to do","Every citizen must fulfil their obligations to society.","Mọi công dân phải làm tròn nghĩa vụ với xã hội.","2"],
+["in the long run","i","/ɪn ðə lɒŋ rʌn/","về lâu dài","over a long period of time","Investing in education pays off in the long run.","Đầu tư cho giáo dục sẽ có lợi về lâu dài.","2S"],
+["speak volumes","i","/spiːk ˈvɒljuːmz/","nói lên nhiều điều","show something very clearly","Her silence spoke volumes.","Sự im lặng của cô ấy nói lên nhiều điều.","S"],
+["fluctuate considerably","c","/ˈflʌktʃueɪt kənˈsɪdərəbli/","dao động đáng kể","go up and down a lot","Oil prices fluctuated considerably during this period.","Giá dầu dao động đáng kể trong giai đoạn này.","1"],
+["the younger generation","c","/ðə ˈjʌŋɡə ˌdʒenəˈreɪʃn/","thế hệ trẻ","young people in general","Folk music is losing its appeal among the younger generation.","Nhạc dân gian đang dần mất sức hút với thế hệ trẻ.","2S"],
+["out of the blue","i","/aʊt əv ðə bluː/","bất ngờ, không báo trước","unexpectedly","An old friend called me out of the blue last night.","Tối qua một người bạn cũ bất ngờ gọi cho tôi.","S"],
+["alleviate the burden","c","/əˈliːvieɪt ðə ˈbɜːdn/","giảm nhẹ gánh nặng","make a problem less severe","Scholarships help alleviate the financial burden on families.","Học bổng giúp giảm nhẹ gánh nặng tài chính cho gia đình.","2"],
+["speak one's mind","i","/spiːk wʌnz maɪnd/","nói thẳng suy nghĩ của mình","say exactly what you think","I admire people who can speak their mind politely.","Tôi ngưỡng mộ những người biết nói thẳng suy nghĩ của mình một cách lịch sự.","S"],
+["preserve cultural heritage","c","/prɪˈzɜːv ˈkʌltʃərəl ˈherɪtɪdʒ/","bảo tồn di sản văn hóa","protect traditions and historic things","Local communities play a key role in preserving cultural heritage.","Cộng đồng địa phương đóng vai trò chủ chốt trong bảo tồn di sản văn hóa.","2"],
+["an invasion of privacy","c","/ən ɪnˈveɪʒn əv ˈprɪvəsi/","sự xâm phạm quyền riêng tư","entering someone's private life without permission","Reading a child's messages can be seen as an invasion of privacy.","Đọc tin nhắn của con có thể bị xem là sự xâm phạm quyền riêng tư.","2S"],
+["tackle the root cause","c","/ˈtækl ðə ruːt kɔːz/","giải quyết tận gốc","deal with the basic reason for a problem","To reduce crime, we must tackle its root causes.","Muốn giảm tội phạm phải giải quyết tận gốc.","2"],
+["get the hang of","i","/ɡet ðə hæŋ əv/","dần quen, nắm được cách làm","learn how to do something","It took me a month to get the hang of IELTS Writing Task 1.","Mình mất một tháng mới quen được Writing Task 1.","S"],
+["a threefold increase in","c","/ə ˈθriːfəʊld ˈɪŋkriːs ɪn/","mức tăng gấp ba về","a rise to three times the original amount","The city experienced a threefold increase in electric vehicles.","Số xe điện trong thành phố tăng gấp ba.","1"],
+["create job opportunities","c","/kriˈeɪt dʒɒb ˌɒpəˈtjuːnətiz/","tạo cơ hội việc làm","make more jobs available","Tourism creates job opportunities for local people.","Du lịch tạo cơ hội việc làm cho người dân địa phương.","2"],
+["cost an arm and a leg","i","/kɒst ən ɑːm ənd ə leɡ/","đắt cắt cổ","be very expensive","Renting a flat in the city centre costs an arm and a leg.","Thuê căn hộ ở trung tâm thành phố đắt cắt cổ.","S"],
+["break down cultural barriers","c","/breɪk daʊn ˈkʌltʃərəl ˈbæriəz/","xóa bỏ rào cản văn hóa","help people from different cultures understand each other","International festivals help break down cultural barriers.","Các lễ hội quốc tế giúp xóa bỏ rào cản văn hóa.","2S"],
+["a pressing concern","c","/ə ˈpresɪŋ kənˈsɜːn/","mối lo cấp bách","a problem that needs urgent attention","Housing for young people is a pressing concern.","Nhà ở cho người trẻ là mối lo cấp bách.","2"],
+["turn over a new leaf","i","/tɜːn ˈəʊvər ə njuː liːf/","làm lại cuộc đời, thay đổi tốt hơn","start behaving in a better way","After failing the course, he turned over a new leaf.","Sau khi rớt môn, cậu ấy quyết tâm thay đổi.","S"],
+["a public transport network","c","/ə ˈpʌblɪk ˈtrænspɔːt ˈnetwɜːk/","mạng lưới giao thông công cộng","the system of buses, trains and trams","A public transport network that runs on time encourages people to leave their cars at home.","Mạng lưới giao thông công cộng chạy đúng giờ khuyến khích người dân để xe ở nhà.","12"],
+["allocate resources to","c","/ˈæləkeɪt rɪˈzɔːsɪz tə/","phân bổ nguồn lực cho","officially give money, time or people to something","The city should allocate resources to improving public transport.","Thành phố nên phân bổ nguồn lực cho việc cải thiện giao thông công cộng.","2"],
+["go hand in hand with","i","/ɡəʊ hænd ɪn hænd wɪð/","đi đôi với","be closely connected with something","Economic development should go hand in hand with environmental protection.","Phát triển kinh tế nên đi đôi với bảo vệ môi trường.","2S"],
+["easier said than done","i","/ˈiːziə sed ðən dʌn/","nói thì dễ, làm mới khó","something is harder to do than to talk about","Waking up at 5 a.m. to study is easier said than done.","Dậy 5 giờ sáng học thì nói dễ làm khó.","S"],
+["cut greenhouse gas emissions","c","/kʌt ˈɡriːnhaʊs ɡæs ɪˈmɪʃnz/","cắt giảm khí thải nhà kính","reduce the gases that warm the planet","Governments must work together to cut greenhouse gas emissions.","Các chính phủ phải hợp tác để cắt giảm khí thải nhà kính.","2"],
+["the tip of the iceberg","i","/ðə tɪp əv ði ˈaɪsbɜːɡ/","phần nổi của tảng băng","a small visible part of a much bigger problem","The reported cases are just the tip of the iceberg.","Những ca được báo cáo chỉ là phần nổi của tảng băng.","S"],
+["acquire practical skills","c","/əˈkwaɪə ˈpræktɪkl skɪlz/","có được kỹ năng thực tế","learn skills that are useful in real life","Internships allow students to acquire practical skills.","Thực tập giúp sinh viên có được kỹ năng thực tế.","2"],
+["single-use plastic","c","/ˌsɪŋɡl ˈjuːs ˈplæstɪk/","đồ nhựa dùng một lần","plastic items that are used once and thrown away","I try to avoid single-use plastic whenever I can.","Tôi cố tránh đồ nhựa dùng một lần bất cứ khi nào có thể.","2S"],
+["a sharp rise in","c","/ə ʃɑːp raɪz ɪn/","sự gia tăng mạnh","a sudden large increase","There has been a sharp rise in the number of online learners.","Số người học trực tuyến đã tăng mạnh.","1"],
+["back to square one","i","/bæk tə skweə wʌn/","trở lại vạch xuất phát","back to the beginning after a failure","The file was deleted, so we're back to square one.","File bị xóa, thế là quay lại vạch xuất phát.","S"],
+["deeply rooted in","c","/ˈdiːpli ˈruːtɪd ɪn/","ăn sâu vào","firmly established in","Respect for elders is deeply rooted in Vietnamese culture.","Sự kính trọng người lớn tuổi ăn sâu vào văn hóa Việt Nam.","2"],
+["catch up with old friends","c","/kætʃ ʌp wɪð əʊld frendz/","hàn huyên với bạn cũ","meet friends you have not seen for a while","I usually spend Tet catching up with old friends.","Tôi thường dành dịp Tết để hàn huyên với bạn cũ.","S"],
+["lead a healthy lifestyle","c","/liːd ə ˈhelθi ˈlaɪfstaɪl/","sống lành mạnh","live in a way that is good for your health","My parents lead a healthy lifestyle and rarely get ill.","Bố mẹ tôi sống lành mạnh và hiếm khi bị bệnh.","2S"],
+["a vicious circle","c","/ə ˈvɪʃəs ˈsɜːkl/","vòng luẩn quẩn","a bad situation that keeps causing itself","Poverty and lack of education create a vicious circle.","Nghèo đói và thiếu giáo dục tạo thành vòng luẩn quẩn.","2"],
+["have a lot on one's plate","i","/hæv ə lɒt ɒn wʌnz pleɪt/","có quá nhiều việc phải lo","have many things to deal with","I can't join you this week because I have a lot on my plate.","Tuần này tôi không đi cùng được vì có quá nhiều việc phải lo.","S"],
+["followed closely by","c","/ˈfɒləʊd ˈkləʊsli baɪ/","theo sát phía sau là","with something else only a little lower","Football was the most popular sport, followed closely by swimming.","Bóng đá là môn được ưa chuộng nhất, theo sát phía sau là bơi lội.","1"],
+["ease traffic congestion","c","/iːz ˈtræfɪk kənˈdʒestʃən/","giảm ùn tắc giao thông","make traffic jams less serious","Building a metro system would ease traffic congestion.","Xây dựng hệ thống tàu điện ngầm sẽ giảm ùn tắc giao thông.","2"],
+["cutting-edge technology","c","/ˌkʌtɪŋ ˈedʒ tekˈnɒlədʒi/","công nghệ tiên tiến nhất","the newest and most advanced technology","The hospital is equipped with cutting-edge technology.","Bệnh viện được trang bị công nghệ tiên tiến nhất.","2S"],
+["off the beaten track","i","/ɒf ðə ˈbiːtn træk/","nơi ít người biết tới","far from the places most people visit","I prefer places that are off the beaten track.","Tôi thích những nơi ít người biết tới hơn.","S"],
+["a heated debate","c","/ə ˈhiːtɪd dɪˈbeɪt/","cuộc tranh luận gay gắt","an argument with strong feelings","Cohabitation before marriage is the subject of a heated debate.","Sống thử trước hôn nhân là chủ đề tranh luận gay gắt.","2"],
+["a stone's throw from","i","/ə ˈstəʊnz θrəʊ frəm/","cách có vài bước chân","very near","My house is a stone's throw from the market.","Nhà tôi cách chợ có vài bước chân.","S"],
+["curb inflation","c","/kɜːb ɪnˈfleɪʃn/","kiềm chế lạm phát","control rising prices","The central bank raised interest rates to curb inflation.","Ngân hàng trung ương tăng lãi suất để kiềm chế lạm phát.","2"],
+["job satisfaction","c","/dʒɒb ˌsætɪsˈfækʃn/","sự hài lòng trong công việc","how happy you are with your work","For me, job satisfaction matters more than a high salary.","Với tôi, sự hài lòng trong công việc quan trọng hơn lương cao.","2S"],
+["be glued to a screen","i","/bi ɡluːd tu ə skriːn/","dán mắt vào màn hình","look at a screen all the time","My younger brother is glued to a screen all day.","Em trai tôi dán mắt vào màn hình cả ngày.","S"],
+["broaden one's horizons","c","/ˈbrɔːdn wʌnz həˈraɪznz/","mở mang tầm mắt","gain new knowledge and experiences","Studying abroad really broadened my horizons.","Đi du học thực sự giúp tôi mở mang tầm mắt.","2S"],
+["pose a threat to","c","/pəʊz ə θret tə/","đe dọa, gây mối đe dọa cho","be a danger to someone or something","Rising sea levels pose a serious threat to coastal cities.","Mực nước biển dâng gây mối đe dọa nghiêm trọng cho các thành phố ven biển.","2"],
+["an ageing population","c","/ən ˈeɪdʒɪŋ ˌpɒpjuˈleɪʃn/","dân số già hóa","a situation in which there are more and more old people","Japan is facing the challenges of an ageing population.","Nhật Bản đang đối mặt với thách thức của dân số già hóa.","12"],
+["learn the ropes","i","/lɜːn ðə rəʊps/","học việc, làm quen công việc","learn how to do a job","New interns need a few weeks to learn the ropes.","Thực tập sinh mới cần vài tuần để làm quen công việc.","S"],
+["critical thinking skills","c","/ˈkrɪtɪkl ˈθɪŋkɪŋ skɪlz/","kỹ năng tư duy phản biện","the ability to judge information carefully","Group discussions help students develop critical thinking skills.","Thảo luận nhóm giúp học sinh phát triển kỹ năng tư duy phản biện.","2"],
+["come at a cost","c","/kʌm ət ə kɒst/","phải trả giá","have a negative result as well as a benefit","Economic growth often comes at a cost to the environment.","Tăng trưởng kinh tế thường phải trả giá bằng môi trường.","2S"],
+["stay connected with","c","/steɪ kəˈnektɪd wɪð/","giữ kết nối với","keep in contact with people","Video calls help me stay connected with friends who live abroad.","Gọi video giúp tôi giữ kết nối với bạn bè ở nước ngoài.","S"],
+["stem from","c","/stem frəm/","bắt nguồn từ","be caused by","Many health problems stem from poor eating habits.","Nhiều vấn đề sức khỏe bắt nguồn từ thói quen ăn uống kém.","2"],
+["the last straw","i","/ðə lɑːst strɔː/","giọt nước tràn ly","the final problem that makes you lose patience","The noise at midnight was the last straw.","Tiếng ồn lúc nửa đêm là giọt nước tràn ly.","S"],
+["life expectancy","c","/laɪf ɪkˈspektənsi/","tuổi thọ trung bình","how long people usually live","Life expectancy has risen steadily since the 1950s.","Tuổi thọ trung bình đã tăng đều từ những năm 1950.","12"],
+["at one's fingertips","i","/ət wʌnz ˈfɪŋɡətɪps/","trong tầm tay, có ngay","easily and quickly available","With a smartphone, we have all kinds of information at our fingertips.","Với điện thoại thông minh, mọi loại thông tin đều trong tầm tay chúng ta.","2S"],
+["in the absence of","c","/ɪn ði ˈæbsəns əv/","khi không có","when something is not there","In the absence of strict laws, companies continue to pollute rivers.","Khi không có luật nghiêm, các công ty vẫn tiếp tục gây ô nhiễm sông ngòi.","2"],
+["put oneself in someone's shoes","i","/pʊt wʌnˈself ɪn ˈsʌmwʌnz ʃuːz/","đặt mình vào vị trí người khác","imagine being in another person's situation","Before you criticise her, try to put yourself in her shoes.","Trước khi chê trách cô ấy, hãy thử đặt mình vào vị trí của cô ấy.","S"],
+["be held accountable for","c","/bi held əˈkaʊntəbl fɔː/","phải chịu trách nhiệm về","be made to accept responsibility for","Companies should be held accountable for the pollution they cause.","Các công ty phải chịu trách nhiệm về ô nhiễm mà họ gây ra.","2"],
+["express gratitude to","c","/ɪkˈspres ˈɡrætɪtjuːd tə/","bày tỏ lòng biết ơn tới","say thank you to someone","Students expressed their gratitude to their teachers on 20 November.","Học sinh bày tỏ lòng biết ơn thầy cô ngày 20/11.","S"],
+["lifelong learning","c","/ˈlaɪflɒŋ ˈlɜːnɪŋ/","học tập suốt đời","continuing to learn throughout your life","Technology has made lifelong learning easier than ever.","Công nghệ giúp việc học tập suốt đời dễ dàng hơn bao giờ hết.","2S"],
+["hold the view that","c","/həʊld ðə vjuː ðət/","có quan điểm rằng","believe that something is true","Some people hold the view that exams should be abolished.","Một số người có quan điểm rằng nên bỏ thi cử.","2"],
+["get cold feet","i","/ɡet kəʊld fiːt/","chùn bước, sợ vào phút chót","become nervous and want to withdraw","He got cold feet just before his first presentation.","Anh ấy chùn bước ngay trước buổi thuyết trình đầu tiên.","S"],
+["take into account","c","/teɪk ˈɪntə əˈkaʊnt/","tính đến, xem xét","consider something when making a decision","We should take students' opinions into account.","Chúng ta nên tính đến ý kiến của sinh viên.","2"],
+["become financially independent","c","/bɪˈkʌm faɪˈnænʃəli ˌɪndɪˈpendənt/","tự chủ tài chính","earn enough so you do not need money from others","Many students work part-time to become financially independent.","Nhiều sinh viên làm thêm để tự chủ tài chính.","2S"],
+["once in a blue moon","i","/wʌns ɪn ə bluː muːn/","hiếm khi, năm thì mười họa","very rarely","I only eat fast food once in a blue moon.","Năm thì mười họa tôi mới ăn đồ ăn nhanh.","S"],
+["run the risk of","c","/rʌn ðə rɪsk əv/","có nguy cơ","be in danger of something bad","Children who skip breakfast run the risk of falling behind at school.","Trẻ bỏ bữa sáng có nguy cơ học đuối ở trường.","2"],
+["go with the flow","i","/ɡəʊ wɪð ðə fləʊ/","tới đâu hay tới đó","accept what happens without planning","I don't plan my trips; I just go with the flow.","Tôi không lên kế hoạch khi đi chơi, cứ tới đâu hay tới đó.","S"],
+["be converted into","c","/bi kənˈvɜːtɪd ˈɪntə/","được chuyển đổi thành","be changed into something with a new use","The old factory was converted into a shopping centre.","Nhà máy cũ được chuyển đổi thành trung tâm mua sắm.","1"],
+["natural habitats","c","/ˈnætʃrəl ˈhæbɪtæts/","môi trường sống tự nhiên","places where animals and plants normally live","Deforestation destroys the natural habitats of many animals.","Nạn phá rừng hủy hoại môi trường sống tự nhiên của nhiều loài vật.","2"],
+["a well-rounded education","c","/ə ˌwel ˈraʊndɪd ˌedʒuˈkeɪʃn/","nền giáo dục toàn diện","learning that develops many different abilities","Art and sport are part of a well-rounded education.","Nghệ thuật và thể thao là một phần của nền giáo dục toàn diện.","2S"],
+["a growing tendency","c","/ə ˈɡrəʊɪŋ ˈtendənsi/","xu hướng ngày càng tăng","a trend that is becoming stronger","There is a growing tendency for young couples to cohabit before marriage.","Ngày càng có nhiều cặp đôi trẻ sống thử trước hôn nhân.","2"],
+["be a big fan of","c","/bi ə bɪɡ fæn əv/","rất thích","like something very much","I'm a big fan of street food.","Tôi rất thích món ăn đường phố.","S"],
+["a viable alternative","c","/ə ˈvaɪəbl ɔːlˈtɜːnətɪv/","giải pháp thay thế khả thi","another option that can work","Public transport is a viable alternative to private cars.","Giao thông công cộng là giải pháp thay thế khả thi cho xe cá nhân.","2"],
+["a once-in-a-lifetime opportunity","c","/ə ˌwʌns ɪn ə ˈlaɪftaɪm ˌɒpəˈtjuːnəti/","cơ hội cả đời có một","a chance that you will probably never get again","Studying abroad would be a once-in-a-lifetime opportunity.","Du học sẽ là cơ hội cả đời có một.","S"],
+["extreme weather events","c","/ɪkˈstriːm ˈweðər ɪˈvents/","hiện tượng thời tiết cực đoan","very unusual and severe weather","Extreme weather events are becoming more frequent.","Các hiện tượng thời tiết cực đoan đang xảy ra thường xuyên hơn.","2S"],
+["remain relatively stable","c","/rɪˈmeɪn ˈrelətɪvli ˈsteɪbl/","giữ ở mức khá ổn định","stay at almost the same level","The number of cyclists remained relatively stable throughout the decade.","Số người đi xe đạp giữ ở mức khá ổn định trong suốt thập kỷ.","1"],
+["meet the demand for","c","/miːt ðə dɪˈmɑːnd fɔː/","đáp ứng nhu cầu về","supply enough of what people need","The city is building more schools to meet the demand for education.","Thành phố đang xây thêm trường để đáp ứng nhu cầu học tập.","2"],
+["make ends meet","i","/meɪk endz miːt/","xoay xở đủ sống","have just enough money for basic needs","Many migrant workers take two jobs to make ends meet.","Nhiều lao động nhập cư làm hai việc để xoay xở đủ sống.","S"],
+["hands-on experience","c","/ˌhændz ˈɒn ɪkˈspɪəriəns/","kinh nghiệm thực hành","experience gained by doing something yourself","I'd like to get some hands-on experience before I graduate.","Tôi muốn có chút kinh nghiệm thực hành trước khi tốt nghiệp.","2S"],
+["enhance the quality of","c","/ɪnˈhɑːns ðə ˈkwɒləti əv/","nâng cao chất lượng","improve how good something is","The ministry plans to enhance the quality of teacher training.","Bộ dự định nâng cao chất lượng đào tạo giáo viên.","2"],
+["a blessing in disguise","i","/ə ˈblesɪŋ ɪn dɪsˈɡaɪz/","trong cái rủi có cái may","something that seems bad at first but turns out to be good","Losing that job was a blessing in disguise because it pushed me to start my own business.","Mất việc hóa ra lại là may, vì nhờ vậy tôi tự mở kinh doanh riêng.","S"],
+["level off at","c","/ˈlevl ɒf ət/","chững lại ở mức","stop rising or falling and stay the same","After a rapid rise, the figure levelled off at around 60%.","Sau khi tăng nhanh, con số này chững lại ở mức khoảng 60%.","1"],
+["reach a consensus","c","/riːtʃ ə kənˈsensəs/","đạt được đồng thuận","come to a general agreement","After a long discussion, the group reached a consensus.","Sau buổi thảo luận dài, nhóm đã đạt được đồng thuận.","2"],
+["work under pressure","c","/wɜːk ˈʌndə ˈpreʃə/","làm việc dưới áp lực","work when there is a lot to do in little time","This job taught me how to work under pressure.","Công việc này dạy tôi cách làm việc dưới áp lực.","S"],
+["a one-size-fits-all approach","c","/ə ˌwʌn saɪz fɪts ˈɔːl əˈprəʊtʃ/","cách làm rập khuôn cho mọi người","a method that treats everyone in the same way","A one-size-fits-all approach to education rarely works.","Cách giáo dục rập khuôn cho mọi học sinh hiếm khi hiệu quả.","2S"],
+["a compelling argument for","c","/ə kəmˈpelɪŋ ˈɑːɡjumənt fɔː/","một lý lẽ thuyết phục để ủng hộ","a strong reason to support something","Lower costs are a compelling argument for online learning.","Chi phí thấp hơn là một lý lẽ thuyết phục để ủng hộ việc học trực tuyến.","2"],
+["off the top of my head","i","/ɒf ðə tɒp əv maɪ hed/","nói ngay, chưa kịp nghĩ kỹ","without thinking carefully","Off the top of my head, I'd say I read about ten books a year.","Nghĩ nhanh thì chắc tôi đọc khoảng mười cuốn sách một năm.","S"],
+["bear the brunt of","c","/beə ðə brʌnt əv/","hứng chịu nặng nề nhất","suffer the worst part of something","The poor often bear the brunt of economic crises.","Người nghèo thường hứng chịu nặng nề nhất trong khủng hoảng kinh tế.","2"],
+["a balanced diet","c","/ə ˈbælənst ˈdaɪət/","chế độ ăn cân bằng","eating the right mix of food","A balanced diet is the key to staying healthy.","Chế độ ăn cân bằng là chìa khóa để khỏe mạnh.","2S"],
+["be in two minds about","i","/bi ɪn tuː maɪndz əˈbaʊt/","phân vân về","be unable to decide about something","I was in two minds about changing my major.","Tôi đã phân vân về việc đổi ngành học.","S"],
+["the vast majority of","c","/ðə vɑːst məˈdʒɒrəti əv/","đại đa số","almost all of a group","The vast majority of respondents preferred studying at home.","Đại đa số người được hỏi thích học ở nhà hơn.","12"],
+["play truant","c","/pleɪ ˈtruːənt/","trốn học","stay away from school without permission","Students who lose interest in learning may start to play truant.","Học sinh mất hứng thú học tập có thể bắt đầu trốn học.","2"],
+["have a soft spot for","i","/hæv ə sɒft spɒt fɔː/","có cảm tình đặc biệt với","like someone or something very much","I have a soft spot for old Vietnamese songs.","Tôi có cảm tình đặc biệt với nhạc Việt xưa.","S"],
+["give rise to","c","/ɡɪv raɪz tə/","làm nảy sinh, gây ra","cause something to happen","Rapid urbanisation has given rise to a number of social problems.","Đô thị hóa nhanh đã làm nảy sinh nhiều vấn đề xã hội.","2"],
+["reduce one's carbon footprint","c","/rɪˈdjuːs wʌnz ˈkɑːbən ˈfʊtprɪnt/","giảm lượng khí thải các-bon của mình","cause less carbon dioxide to be released","Taking the train is an easy way to reduce your carbon footprint.","Đi tàu là một cách dễ dàng để giảm lượng khí thải các-bon của bạn.","2S"],
+["keep in touch with","c","/kiːp ɪn tʌtʃ wɪð/","giữ liên lạc với","continue to talk or write to someone","I still keep in touch with my high school teacher.","Tôi vẫn giữ liên lạc với cô giáo cấp ba.","S"],
+["overly reliant on","c","/ˈəʊvəli rɪˈlaɪənt ɒn/","quá phụ thuộc vào","depending on something too much","Young people have become overly reliant on their phones.","Người trẻ đã trở nên quá phụ thuộc vào điện thoại.","2"],
+["consist of several stages","c","/kənˈsɪst əv ˈsevrəl ˈsteɪdʒɪz/","gồm nhiều giai đoạn","be made up of a number of steps","The recycling process consists of several stages, beginning with collection.","Quy trình tái chế gồm nhiều giai đoạn, bắt đầu từ khâu thu gom.","1"],
+["recharge one's batteries","i","/ˌriːˈtʃɑːdʒ wʌnz ˈbætəriz/","nạp lại năng lượng","rest so that you have energy again","I went back to my hometown to recharge my batteries.","Tôi về quê để nạp lại năng lượng.","S"],
+["the cost of living","c","/ðə kɒst əv ˈlɪvɪŋ/","chi phí sinh hoạt","the money you need for basic things","The cost of living in big cities keeps rising.","Chi phí sinh hoạt ở các thành phố lớn cứ tăng lên.","2S"],
+["impose restrictions on","c","/ɪmˈpəʊz rɪˈstrɪkʃnz ɒn/","áp đặt hạn chế lên","officially limit something","The government should impose restrictions on advertising junk food to children.","Chính phủ nên áp đặt hạn chế lên việc quảng cáo đồ ăn vặt cho trẻ em.","2"],
+["break the ice","i","/breɪk ði aɪs/","phá vỡ bầu không khí ngại ngùng","make people feel more relaxed at the start of a meeting","Our teacher told a joke to break the ice on the first day.","Cô giáo kể một câu chuyện cười để phá vỡ không khí ngại ngùng ngày đầu.","S"],
+["boost economic growth","c","/buːst ˌiːkəˈnɒmɪk ɡrəʊθ/","thúc đẩy tăng trưởng kinh tế","make the economy grow faster","Joining the WTO helped boost economic growth.","Gia nhập WTO giúp thúc đẩy tăng trưởng kinh tế.","2"],
+["a sense of belonging","c","/ə sens əv bɪˈlɒŋɪŋ/","cảm giác thuộc về nơi nào đó","the feeling that you are part of a group","Joining a club gave me a sense of belonging.","Tham gia câu lạc bộ cho tôi cảm giác mình thuộc về một nơi.","2S"],
+["be spoilt for choice","i","/bi spɔɪlt fə tʃɔɪs/","có quá nhiều lựa chọn","have so many options that it is hard to decide","When it comes to cafés in my city, you're spoilt for choice.","Nói đến quán cà phê ở thành phố tôi thì bạn có quá nhiều lựa chọn.","S"],
+["undergo a transformation","c","/ˌʌndəˈɡəʊ ə ˌtrænsfəˈmeɪʃn/","trải qua một sự thay đổi lớn","change completely","The village underwent a transformation between 1990 and 2010.","Ngôi làng đã trải qua một sự thay đổi lớn từ năm 1990 đến 2010.","12"],
+["drop out of school","c","/drɒp aʊt əv skuːl/","bỏ học giữa chừng","leave school before finishing","Some teenagers drop out of school to support their families.","Một số thiếu niên bỏ học giữa chừng để phụ giúp gia đình.","2"],
+["earn a decent salary","c","/ɜːn ə ˈdiːsnt ˈsæləri/","có mức lương ổn","be paid enough money to live well","I hope to find a stable job and earn a decent salary.","Tôi mong tìm được việc ổn định và có mức lương ổn.","S"],
+["improve air quality","c","/ɪmˈpruːv eə ˈkwɒləti/","cải thiện chất lượng không khí","make the air cleaner","Banning old cars from city centres would improve air quality.","Cấm xe cũ vào trung tâm thành phố sẽ cải thiện chất lượng không khí.","2"],
+["academic performance","c","/ˌækəˈdemɪk pəˈfɔːməns/","kết quả học tập","how well a student does at school","Lack of sleep can affect a student's academic performance.","Thiếu ngủ có thể ảnh hưởng đến kết quả học tập của học sinh.","2"],
+["practice makes perfect","i","/ˈpræktɪs meɪks ˈpɜːfɪkt/","có công mài sắt có ngày nên kim","doing something repeatedly makes you good at it","I record myself speaking English every day because practice makes perfect.","Ngày nào tôi cũng ghi âm mình nói tiếng Anh, vì có công mài sắt có ngày nên kim.","S"],
+["the standard of living","c","/ðə ˈstændəd əv ˈlɪvɪŋ/","mức sống","how comfortable and wealthy people are","Economic reform has raised the standard of living in many countries.","Cải cách kinh tế đã nâng cao mức sống ở nhiều nước.","12"],
+["have access to","c","/hæv ˈækses tə/","được tiếp cận","be able to use or get something","All children should have access to quality education.","Mọi trẻ em đều cần được tiếp cận giáo dục chất lượng.","2"],
+["think outside the box","i","/θɪŋk ˌaʊtˈsaɪd ðə bɒks/","tư duy sáng tạo, khác lối mòn","think in a new and creative way","Employers value graduates who can think outside the box.","Nhà tuyển dụng đánh giá cao sinh viên biết tư duy sáng tạo.","S"],
+["spread misinformation","c","/spred ˌmɪsɪnfəˈmeɪʃn/","lan truyền thông tin sai lệch","pass on false information","Social networks make it easy to spread misinformation.","Mạng xã hội khiến việc lan truyền thông tin sai lệch trở nên dễ dàng.","2S"],
+["lay the foundation for","c","/leɪ ðə faʊnˈdeɪʃn fɔː/","đặt nền móng cho","create the basis for future development","Primary education lays the foundation for lifelong learning.","Giáo dục tiểu học đặt nền móng cho việc học suốt đời.","2"],
+["bite off more than one can chew","i","/baɪt ɒf mɔː ðæn wʌn kən tʃuː/","ôm đồm quá sức","try to do more than one can manage","I bit off more than I could chew when I signed up for three courses at once.","Tôi đã ôm đồm quá sức khi đăng ký ba khóa học cùng lúc.","S"],
+["make a significant contribution to","c","/meɪk ə sɪɡˈnɪfɪkənt ˌkɒntrɪˈbjuːʃn tə/","đóng góp đáng kể cho","help greatly in achieving something","Remittances make a significant contribution to the national economy.","Kiều hối đóng góp đáng kể cho nền kinh tế quốc gia.","2"],
+["make way for","c","/meɪk weɪ fɔː/","nhường chỗ cho","be removed so that something new can be built","Several trees were cut down to make way for a car park.","Nhiều cây đã bị đốn để nhường chỗ cho một bãi đỗ xe.","12"],
+["the generation gap","c","/ðə ˌdʒenəˈreɪʃn ɡæp/","khoảng cách thế hệ","the differences between young and old people","The generation gap makes it hard for some teenagers to talk to their parents.","Khoảng cách thế hệ khiến một số thiếu niên khó nói chuyện với bố mẹ.","2S"],
+["go the extra mile","i","/ɡəʊ ði ˈekstrə maɪl/","nỗ lực hơn mức cần thiết","make more effort than expected","Good teachers always go the extra mile for their students.","Giáo viên giỏi luôn tận tâm hơn mức cần thiết vì học trò.","S"],
+["put a strain on","c","/pʊt ə streɪn ɒn/","gây áp lực lên","make something difficult to manage","An ageing population puts a strain on the healthcare system.","Dân số già hóa gây áp lực lên hệ thống y tế.","2"],
+["bring back fond memories","c","/brɪŋ bæk fɒnd ˈmeməriz/","gợi lại kỷ niệm đẹp","make you remember happy times","This photo brings back fond memories of my school days.","Tấm ảnh này gợi lại những kỷ niệm đẹp thời đi học.","S"],
+["act as a deterrent","c","/ækt əz ə dɪˈterənt/","có tác dụng răn đe","stop people from doing something bad","Heavy fines can act as a deterrent to dangerous driving.","Phạt nặng có thể có tác dụng răn đe việc lái xe nguy hiểm.","2"],
+["cut down on","c","/kʌt daʊn ɒn/","cắt giảm, bớt","do or use less of something","I'm trying to cut down on screen time.","Tôi đang cố bớt thời gian nhìn màn hình.","2S"],
+["by a wide margin","c","/baɪ ə waɪd ˈmɑːdʒɪn/","với khoảng cách lớn","by a large amount","Japan led the table by a wide margin.","Nhật Bản dẫn đầu bảng với khoảng cách lớn.","1"],
+["escape the hustle and bustle","c","/ɪˈskeɪp ðə ˈhʌsl ən ˈbʌsl/","tránh khỏi sự ồn ào náo nhiệt","get away from a busy, noisy place","We go to the countryside to escape the hustle and bustle of the city.","Chúng tôi về quê để tránh khỏi sự ồn ào náo nhiệt của thành phố.","S"],
+["promote mutual understanding","c","/prəˈməʊt ˈmjuːtʃuəl ˌʌndəˈstændɪŋ/","thúc đẩy hiểu biết lẫn nhau","help groups understand each other","Cultural exchanges promote mutual understanding between nations.","Giao lưu văn hóa thúc đẩy sự hiểu biết lẫn nhau giữa các quốc gia.","2"],
+["meet a deadline","c","/miːt ə ˈdedlaɪn/","kịp hạn chót","finish something on time","I work better when I have to meet a deadline.","Tôi làm việc tốt hơn khi phải kịp hạn chót.","S"],
+["fall behind with","c","/fɔːl bɪˈhaɪnd wɪð/","bị chậm, đuối (việc gì)","fail to do something at the right time","I fell behind with my coursework when I was ill.","Tôi bị chậm bài vở khi bị bệnh.","2S"],
+["nurture creativity","c","/ˈnɜːtʃə ˌkriːeɪˈtɪvəti/","nuôi dưỡng sự sáng tạo","help people become more creative","Schools should nurture creativity rather than focus only on grades.","Trường học nên nuôi dưỡng sự sáng tạo thay vì chỉ chú trọng điểm số.","2"],
+["kill two birds with one stone","i","/kɪl tuː bɜːdz wɪð wʌn stəʊn/","một công đôi việc","achieve two things with one action","Cycling to work kills two birds with one stone: I save money and stay fit.","Đạp xe đi làm là một công đôi việc: vừa tiết kiệm tiền vừa khỏe người.","S"],
+["address the issue of","c","/əˈdres ði ˈɪʃuː əv/","giải quyết vấn đề","start dealing with a problem","We must address the issue of youth unemployment.","Chúng ta phải giải quyết vấn đề thất nghiệp ở giới trẻ.","2"],
+["hit a low of","c","/hɪt ə ləʊ əv/","chạm mức thấp nhất là","fall to the lowest point","Coal consumption hit a low of 12% in the final year.","Lượng tiêu thụ than chạm mức thấp nhất là 12% vào năm cuối.","1"],
+["there is no denying that","c","/ðeər ɪz nəʊ dɪˈnaɪɪŋ ðət/","không thể phủ nhận rằng","it is clearly true that","There is no denying that social media has changed the way we communicate.","Không thể phủ nhận rằng mạng xã hội đã thay đổi cách chúng ta giao tiếp.","2S"],
+["take precedence over","c","/teɪk ˈpresɪdəns ˈəʊvə/","được ưu tiên hơn","be treated as more important than","Public safety should take precedence over profit.","An toàn công cộng nên được ưu tiên hơn lợi nhuận.","2"],
+["look on the bright side","i","/lʊk ɒn ðə braɪt saɪd/","nhìn vào mặt tích cực","find something good in a bad situation","We lost the match, but look on the bright side: we learned a lot.","Chúng tôi thua trận, nhưng nhìn vào mặt tích cực thì đã học được nhiều điều.","S"]
 ];
-function idiomIdx(){if(S.idiDay!==today()){S.idiOff=0;S.idiDay=today()}const n=Math.floor(parseK(today())/864e5);return ((n+(S.idiOff||0))%IDI.length+IDI.length)%IDI.length}
-function idiomCard(){const i=idiomIdx(),[ph,k,ipa,vi,en,ex,exvi]=IDI[i],off=S.idiOff||0;
- return `<div class="card"><div class="gap"><span class="kick grow" style="margin:0">${off?'cụm khác':'cụm từ của ngày'} · ${k==='i'?'idiom':'collocation'}</span><button class="x" type="button" data-act="idi-nav" data-d="-1" aria-label="Cụm trước" title="Cụm trước">‹</button><button class="x" type="button" data-act="idi-nav" data-d="1" aria-label="Cụm sau" title="Cụm sau">›</button></div>
- <div class="word mt"><div class="grow"><div class="en">${esc(ph)}</div><div class="muted" style="font-family:'Segoe UI','Noto Sans','Lucida Sans Unicode',system-ui,sans-serif;font-size:15px;margin-top:2px;letter-spacing:.02em">${esc(ipa)}</div></div>${sayBtn(ph,'ai')}</div>
- <p style="margin:12px 0 2px"><b>${esc(vi)}</b></p><p class="muted" style="margin:0">${esc(en)}</p>
+/* mỗi ngày một cụm chưa gặp; bấm "Cụm khác" thì qua cụm kế tiếp chưa gặp, hết kho mới quay lại từ đầu */
+const IDU={1:'Writing Task 1',2:'Writing Task 2',S:'Speaking'};
+function idiNext(z){let L=IDI.filter(x=>x[0]!==z.c&&!z.seen.includes(x[0]));if(!L.length){z.seen=[];L=IDI.filter(x=>x[0]!==z.c)}return L[0][0]}
+function idiGet(){const t=today();let z=S.idi;if(!z||!Array.isArray(z.seen))z=S.idi={d:'',c:'',seen:[],back:[]};if(z.d!==t||!IDI.some(x=>x[0]===z.c)){if(z.c&&!z.seen.includes(z.c))z.seen.push(z.c);z.d=t;z.back=[];z.c=idiNext(z);save()}return IDI.find(x=>x[0]===z.c)}
+function idiomCard(){const [ph,k,ipa,vi,en,ex,exvi,u]=idiGet(),z=S.idi;
+ return `<div class="gap"><h2 class="grow" style="margin:0">Cụm hôm nay</h2>${(z.back||[]).length?'<button class="sm ghost" type="button" data-act="idi-prev" aria-label="Cụm trước">‹</button>':''}<button class="sm" type="button" data-act="idi-next">Cụm khác ›</button></div>
+ <div class="word mt"><div class="grow"><div class="en">${esc(ph)}</div><div class="muted ipa">${esc(ipa)}</div></div>${sayBtn(ph,'ai')}</div>
+ <p style="margin:10px 0 2px"><b>${esc(vi)}</b></p><p class="muted" style="margin:0">${esc(en)}</p>
  <div class="exp s"><i>${esc(ex)}</i> ${sayBtn(ex,'ai')}<div class="muted" style="margin-top:4px;font-size:14px">${esc(exvi)}</div></div>
- <div class="gap mt"><button class="sm" type="button" data-act="idi-save">⭐ Lưu vào bộ IELTS</button>${off?`<button class="sm ghost" type="button" data-act="idi-today">Về cụm hôm nay</button>`:''}<span class="muted grow" style="text-align:right;font-size:13px">Chép 3 lần rồi đặt 1 câu của riêng bạn ✍️</span></div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
- if(a==='idi-nav'){S.idiOff=(S.idiOff||0)+(+b.dataset.d);renderToday()}
- if(a==='idi-today'){S.idiOff=0;renderToday()}
- if(a==='idi-save'){const [ph,k,ipa,vi,en,ex]=IDI[idiomIdx()];const n=vMerge([{w:ph,pos:k==='i'?'idiom':'collocation',d:en,syn:[],vi,ipa,ex}],'IELTS');toast(n?'Đã lưu “'+ph+'” vào bộ IELTS':'Cụm này đã có trong bộ từ rồi')}
+ <div class="gap mt"><span class="muted grow" style="font-size:13.5px">Dùng cho ${[...u].map(x=>IDU[x]).join(', ')}${k==='i'&&u==='S'?'. Thành ngữ, đừng đưa vào Writing':''}</span><button class="sm" type="button" data-act="idi-save">⭐ Lưu</button></div>`}
+const idiShow=()=>{const b=$('#idiBox');if(b)b.innerHTML=idiomCard()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="idi-"]');if(!b)return;const a=b.dataset.act,z=S.idi;
+ if(a==='idi-next'){z.back=[...(z.back||[]),z.c].slice(-60);if(!z.seen.includes(z.c))z.seen.push(z.c);z.c=idiNext(z);save();idiShow()}
+ if(a==='idi-prev'&&(z.back||[]).length){z.c=z.back.pop();save();idiShow()}
+ if(a==='idi-save'){const [ph,k,ipa,vi,en,ex]=idiGet();const n=vMerge([{w:ph,pos:k==='i'?'idiom':'collocation',d:en,syn:[],vi,ipa,ex}],'IELTS');toast(n?'Đã lưu “'+ph+'” vào bộ IELTS':'Cụm này đã có trong bộ từ rồi')}
 });
 
 /* ================= EXAM TIPS for Vietnamese→English translation ================= */
@@ -2510,8 +2613,8 @@ addEventListener('pagehide',()=>{if(S.mock){clearTimeout(saveT);try{localStorage
 
 /* ---------- Cài đặt ---------- */
 function renderSettings(){
- $('#cai-dat').innerHTML=`<span class="kick">làm một lần, dùng dài dài</span><h1>Cài đặt AI <span class="pill grey" style="vertical-align:middle;font-size:13px">Mochi ${APPV}</span></h1><div class="gap" style="margin:-10px 0 18px"><button class="pri" type="button" id="testAllB">🔍 Kiểm tra tất cả AI</button>${lastErr?`<span class="muted">Lỗi gần nhất được ghi bên dưới</span>`:''}</div>${lastErr?`<div class="exp" style="background:var(--hots);white-space:pre-line;margin-bottom:18px"><b>Lỗi gần nhất:</b>
-${esc(lastErr)}</div>`:''}<div class="card" style="margin-bottom:18px"><label class="gap" style="margin:0"><input type="checkbox" id="uniT" ${uniOn()?'checked':''}> <span class="grow"><b>Hiện phần ôn thi đại học</b> (tab Lịch & ôn thi, Luyện dịch). Tự ẩn khi không còn lịch thi nào sắp tới; dữ liệu vẫn được giữ.</span></label></div><div class="exp s" style="margin-bottom:18px">⚡ <b>Mẹo cho nhanh:</b> để <b>Groq</b> ở vị trí số 1 (bấm ↑ Ưu tiên). Groq trả lời thường chỉ 1–3 giây, Gemini chậm hơn nhưng viết tiếng Việt kỹ hơn. AI nào quá <select id="tmo" style="width:auto;display:inline-block;padding:4px 8px;min-height:0">${[15,20,25,30,45,60].map(x=>`<option value="${x}" ${(S.ai.timeout||25)==x?'selected':''}>${x}</option>`).join('')}</select> giây không trả lời sẽ bị bỏ qua.<br><label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;color:inherit;font-weight:600"><input type="checkbox" id="race" class="check" ${S.ai.race!==false?'checked':''}> Hỏi 2 AI đầu tiên cùng lúc, lấy câu trả lời đến trước (nhanh nhất, nên bật)</label></div><p class="sub">Làm 1 lần, mất khoảng 2 phút. Tất cả đều <b>miễn phí, không cần thẻ</b>. Nên cài ít nhất 2 con: con đầu hết lượt hoặc lỗi thì app tự chuyển sang con tiếp theo. Key chỉ lưu trong trình duyệt này.</p>
+ $('#cai-dat').innerHTML=`<span class="kick">làm một lần, dùng dài dài</span><h1>Cài đặt AI <span class="pill grey" style="vertical-align:middle;font-size:13px">Mochi ${APPV}</span></h1><div class="gap" style="margin:12px 0 18px"><button class="pri" type="button" id="testAllB">🔍 Kiểm tra tất cả AI</button>${lastErr?`<span class="muted">Lỗi gần nhất được ghi bên dưới</span>`:''}</div>${lastErr?`<div class="exp" style="background:var(--hots);white-space:pre-line;margin-bottom:18px"><b>Lỗi gần nhất:</b>
+${esc(lastErr)}</div>`:''}<div class="card" style="margin-bottom:18px"><label class="gap" style="margin:0"><input type="checkbox" class="check" id="uniT" ${uniOn()?'checked':''}> <span class="grow"><b>Hiện phần ôn thi đại học</b> (tab Lịch & ôn thi, Luyện dịch). Tự ẩn khi không còn lịch thi nào sắp tới; dữ liệu vẫn được giữ.</span></label></div><div class="exp s" style="margin-bottom:18px">⚡ <b>Mẹo cho nhanh:</b> để <b>Groq</b> ở vị trí số 1 (bấm ↑ Ưu tiên). Groq trả lời thường chỉ 1–3 giây, Gemini chậm hơn nhưng viết tiếng Việt kỹ hơn. AI nào quá <select id="tmo" style="width:auto;display:inline-block;padding:4px 8px;min-height:0">${[15,20,25,30,45,60].map(x=>`<option value="${x}" ${(S.ai.timeout||25)==x?'selected':''}>${x}</option>`).join('')}</select> giây không trả lời sẽ bị bỏ qua.<br><label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;color:inherit;font-weight:600"><input type="checkbox" id="race" class="check" ${S.ai.race!==false?'checked':''}> Hỏi 2 AI đầu tiên cùng lúc, lấy câu trả lời đến trước (nhanh nhất, nên bật)</label></div><p class="sub">Làm 1 lần, mất khoảng 2 phút. Tất cả đều <b>miễn phí, không cần thẻ</b>. Nên cài ít nhất 2 con: con đầu hết lượt hoặc lỗi thì app tự chuyển sang con tiếp theo. Key chỉ lưu trong trình duyệt này.</p>
  <div class="g2"><div>${S.ai.order.map((p,i)=>{const c=S.ai[p],P=PROV[p],ok=cleanKey(c.key)&&(c.model||p==='openrouter');return `<div class="prov" data-p="${p}">
   <div class="hd"><span class="lg" style="background:${P.color}">${i+1}</span><div class="grow"><h3>${P.name}</h3><span class="st ${ok?'ok':'muted'}" style="font-size:13px;font-weight:700">${ok?'● Đã cài':'○ Chưa cài'}${i===0?' · dùng đầu tiên':''}</span></div>
    <a class="btn sm pri" href="${P.link}" target="_blank" rel="noopener">🔑 Lấy key ↗</a></div>
@@ -2651,13 +2754,11 @@ function renderZh(){const host=$('#tieng-trung');if(!host)return;const z=zhS();
  if(!HSK){host.innerHTML='<p class="empty">Chưa có dữ liệu từ vựng HSK.</p>';return}
  const lv=zhLevel(z.lv),due=zhDue(lv).length,learned=zhLearned(lv),noVoice=('speechSynthesis' in window)&&speechSynthesis.getVoices().length&&!zhVoice();
  const wk=zhIsW(z.lv);if(wk&&zhTab==='thi')zhTab='tn';
- host.innerHTML=`<span class="kick">中文 · ${wk?'từ đi làm':zhSysName(z.sys)}</span><h1>Tiếng Trung · ${zhLvName(z.lv)}</h1>
- <p class="sub">${wk?`Từ hay gặp khi đi làm ở ${z.lv==='vp'?'văn phòng, phòng nhân sự':'nhà máy, công xưởng'}, có sẵn nghĩa tiếng Việt và câu ví dụ. Hợp nhất là học sau khi xong HSK 2.`:'Học thẻ từ có pinyin và giọng đọc, luyện nghe và phát âm bằng micro, làm trắc nghiệm và đề thi thử theo cấp HSK.'} Đã thuộc <b>${learned}/${lv.length}</b> từ ${wk?'trong bộ này':'cấp '+z.lv}${due?`, <b>${due}</b> thẻ đến hạn ôn hôm nay`:''}.</p>
- <div class="gap"><div class="seg" role="tablist">${[1,2,3,4].map(i=>`<button type="button" class="${z.lv===i?'on':''}" data-act="zh-lv" data-k="${i}">HSK ${i}</button>`).join('')}</div>
- <div class="seg" role="tablist">${Object.keys(ZH_W).map(k=>`<button type="button" class="${z.lv===k?'on':''}" data-act="zh-lv" data-k="${k}">${ZH_W[k].join(' ')}</button>`).join('')}</div>
- ${wk?'':`<div class="seg">${[['new','HSK 3.0'],['old','HSK 2.0 (cũ)']].map(([k,l])=>`<button type="button" class="${z.sys===k?'on':''}" data-act="zh-sys" data-k="${k}" title="${k==='new'?'Danh sách từ của đề thi hiện hành (áp dụng từ 7/2026)':'Danh sách từ của đề thi cũ'}">${l}</button>`).join('')}</div>`}</div>
+ host.innerHTML=`<span class="kick">中文 · ${wk?'từ đi làm':zhSysName(z.sys)}</span><h1>Tiếng Trung</h1>
+ <p class="sub">${wk?'Bộ này hợp nhất là học sau khi xong HSK 2. ':''}Đã thuộc <b>${learned}/${lv.length}</b> từ ${wk?'trong bộ này':'cấp '+z.lv}${due?`, <b>${due}</b> thẻ đến hạn ôn hôm nay`:''}.</p>
+ <div class="seg zhs6" role="tablist">${[1,2,3,4].map(i=>`<button type="button" class="${z.lv===i?'on':''}" data-act="zh-lv" data-k="${i}">HSK ${i}</button>`).join('')}${Object.keys(ZH_W).map(k=>`<button type="button" class="${z.lv===k?'on':''}" data-act="zh-lv" data-k="${k}">${ZH_W[k][1]}</button>`).join('')}</div>
  ${noVoice?'<div class="exp mt">Máy này chưa có giọng đọc tiếng Trung, nên nút 🔊 sẽ không có tiếng. Trên Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng "Chinese (Simplified)". Trên điện thoại Android: cài giọng tiếng Trung trong Google Text-to-speech.</div>':''}
- <div class="seg mt2" role="tablist">${[['the','🃏 Thẻ từ'],['nghe','🎧 Nghe & phát âm'],['tn','📝 Trắc nghiệm'],['thi','⏱ Thi thử'],['tu','📚 Danh sách & tiến độ']].filter(([k])=>!(wk&&k==='thi')).map(([k,l])=>`<button type="button" class="${zhTab===k?'on':''}" data-act="zh-tab" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="tabs2" role="tablist">${[['the','Thẻ từ'],['nghe','Nghe & phát âm'],['tn','Trắc nghiệm'],['thi','Thi thử'],['tu','Danh sách & tiến độ']].filter(([k])=>!(wk&&k==='thi')).map(([k,l])=>`<button type="button" class="${zhTab===k?'on':''}" data-act="zh-tab" data-k="${k}">${l}</button>`).join('')}</div>
  <div class="mt2" id="zhBody"></div>`;
  ({the:zhCards,nghe:zhPron,tn:zhQuiz,thi:zhMock,tu:zhWords})[zhTab]($('#zhBody'))}
 function zhCards(b){const z=zhS();
@@ -2732,7 +2833,7 @@ function zhWords(b){const z=zhS(),t=today(),q=zhListQ.trim().toLowerCase();
  const rows=[1,2,3,4,'vp','cx'].map(i=>{const L=zhLevel(i);return {i,n:L.length,l:zhLearned(L),s:L.filter(w=>z.c[w.h]).length,d:zhDue(L).length}});
  const list=zhLevel(z.lv).filter(w=>!q||w.h.includes(q)||w.p.toLowerCase().replace(/\s/g,'').includes(q.replace(/\s/g,''))||w.m.toLowerCase().includes(q)||((z.ex[w.h]||{}).vi||'').toLowerCase().includes(q)||(w.ex?w.ex.vi:'').toLowerCase().includes(q)),wk=zhIsW(z.lv);
  const tag=w=>{const c=z.c[w.h];if(!c)return '<span class="pill grey">Chưa học</span>';if(c.b>=4)return '<span class="pill sage">Thuộc chắc</span>';if(c.b>=2)return '<span class="pill">Đã thuộc</span>';return '<span class="pill hot">Đang học</span>'};
- b.innerHTML=`<div class="card"><h2>Tiến độ ${zhSysName(z.sys)}</h2><table class="trk"><thead><tr><th>Cấp</th><th>Số từ</th><th>Đã gặp</th><th>Đã thuộc</th><th>Đến hạn</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${zhLvName(r.i)}</b></td><td>${r.n}</td><td>${r.s}</td><td>${r.l} (${Math.round(r.l/r.n*100)}%)</td><td>${r.d}</td></tr>`).join('')}</tbody></table>
+ b.innerHTML=`<div class="card"><div class="gap" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Tiến độ</h2><div class="seg">${[['new','HSK 3.0'],['old','HSK 2.0 (cũ)']].map(([k,l])=>`<button type="button" class="${z.sys===k?'on':''}" data-act="zh-sys" data-k="${k}" title="${k==='new'?'Danh sách từ của đề thi hiện hành (áp dụng từ 7/2026)':'Danh sách từ của đề thi cũ'}">${l}</button>`).join('')}</div></div><table class="trk"><thead><tr><th>Cấp</th><th>Số từ</th><th>Đã gặp</th><th>Đã thuộc</th><th>Đến hạn</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${zhLvName(r.i)}</b></td><td>${r.n}</td><td>${r.s}</td><td>${r.l} (${Math.round(r.l/r.n*100)}%)</td><td>${r.d}</td></tr>`).join('')}</tbody></table>
  <p class="muted" style="font-size:13px">HSK 3.0 là danh sách từ của đề thi hiện hành (từ 7/2026), HSK 2.0 là danh sách cũ. Đổi qua lại không mất tiến độ. Dữ liệu: dự án mở complete-hsk-vocabulary (giấy phép MIT) và từ điển CC-CEDICT, nghĩa đã rút gọn cho dễ học. Bản chính thức có 300, 200, 500 và 1.000 từ mới cho cấp 1 đến 4, dữ liệu mở này gộp hoặc thiếu một ít nên số từ ở đây thấp hơn chút. Hai bộ Văn phòng và Công xưởng do Claude soạn cho người học đi làm, không phải danh sách chính thức.</p></div>
  <div class="card mt"><div class="gap"><h2 class="grow" style="margin:0">Từ vựng ${zhLvName(z.lv)} (${list.length})</h2><input id="zhLQ" placeholder="Tìm chữ, pinyin, nghĩa…" value="${esc(zhListQ)}" style="max-width:240px"></div>
  <ul class="list mt">${list.slice(0,400).map(w=>`<li><span class="zhm" style="min-width:64px">${esc(w.h)}</span>${zhSpk(w.h)}${zvBtn('tu',w.h)}<span class="grow"><b>${esc(w.p)}</b> · ${esc(w.m)}${w.ex?`<br><span class="zhs2">${esc(w.ex.zh)}</span><br><span class="muted">${esc(w.ex.py)}<br>${esc(w.ex.vi)}</span>`:''}${z.ex[w.h]?`<br><span class="muted">🇻🇳 ${esc(z.ex[w.h].vi)}</span>`:''}</span>${wk&&zhLvOf(w.h)?`<span class="pill">HSK ${zhLvOf(w.h)}</span>`:''}${tag(w)}</li>${ZV.at==='tu'&&ZV.want===w.h?`<li style="border-top:0;padding-top:0"><div id="zvHost" data-h="${esc(w.h)}" style="flex:1;min-width:0"></div></li>`:''}`).join('')}</ul></div>`;
@@ -2812,20 +2913,21 @@ function roadDay(d,exam){const n=daysTo(exam)-daysTo(d),wd=(new Date(d+'T00:00:0
  if(n===0)return [{t:'🎯 Thi IELTS. Ăn sáng đủ, mang CCCD, đến sớm 30 phút. Cố lên!',k:''}];
  if(n===1)return [{t:'😌 Nghỉ ngơi. Chỉ đọc lại sổ từ và câu mở bài Speaking, ngủ sớm',k:''}];
  if(n<=7){const lite=[['🎧 Listening 1 đề, chỉ xem lại câu sai','lam-de'],['🗣 Speaking: nói 2 đề Part 2 forecast','thi-thu'],['📖 Reading 1 đề, luyện canh giờ','lam-de'],['✍️ Writing: viết 1 bài Task 2 trong 40 phút','writing'],['🎧 Listening 1 đề','lam-de'],['🗣 Thi thử Speaking đủ 3 phần','thi-thu'],['📒 Đọc lại lỗi sai và từ vựng','']][wd];
-  return [{t:lite[0],k:lite[1]},{t:'🔁 Ôn lại từ vựng đã học (30 phút)',k:''}]}
+  return [{t:lite[0],k:lite[1]},{t:'🔁 Ôn lại từ vựng đã học (30 phút)',k:'#tu-vung'}]}
  const sprint=n<=21;
  const T=[[['🎧 Listening: làm 1 đề, ghi điểm','lam-de'],['✍️ Writing Task 2: viết 1 bài theo template quen dùng','writing']],
-  [['🎧 Chữa đề Listening hôm qua: nghe lại câu sai, chép từ mới','chua-de'],['🗣 Speaking Part 1 + 2 theo forecast','speaking']],
+  [['🎧 Chữa đề Listening hôm qua: nghe lại câu sai, tô từ mới','hoc-tu'],['🗣 Speaking Part 1 + 2 theo forecast','speaking']],
   [['📖 Reading: làm 1 đề, ghi điểm','lam-de'],['✍️ Writing Task 1: viết 1 bài','writing']],
-  [['📖 Chữa đề Reading hôm qua: xem lại câu sai, chép từ mới','chua-de'],['🗣 Speaking Part 3: luyện với Phòng nói AI','phong-noi']],
+  [['📖 Chữa đề Reading hôm qua: xem lại câu sai, tô từ mới','hoc-tu'],['🗣 Speaking Part 3: luyện ở mục Nói với AI','phong-noi']],
   [['🎧 Listening: làm 1 đề, ghi điểm','lam-de']],
-  [['🎧 Chữa đề Listening hôm qua','chua-de'],sprint?['🎙 Thi thử Speaking đủ 3 phần','thi-thu']:['🗣 Speaking: bốc thăm 2 đề Part 2','speaking']],
+  [['🎧 Chữa đề Listening hôm qua, tô từ mới','hoc-tu'],sprint?['🎙 Thi thử Speaking đủ 3 phần','thi-thu']:['🗣 Speaking: bốc thăm 2 đề Part 2','speaking']],
   [['📖 Reading: làm 1 đề, ghi điểm','lam-de'],sprint?['📝 Thi thử đủ 4 kỹ năng, canh đúng giờ','tien-do']:['📊 Xem lại điểm tuần, ghi vào Tiến độ','tien-do']]][wd];
- T.forEach(([t,k])=>L.push({t,k}));RD_VOC.forEach(t=>L.push({t,k:''}));return L}
+ T.forEach(([t,k])=>L.push({t,k}));RD_VOC.forEach((t,i)=>L.push({t,k:i?'#tu-vung':''}));return L}
 function roadDone(d){return (S.ielts.road||{})[d]||[]}
 function roadToggle(d,i,on){S.ielts.road=S.ielts.road||{};const a=new Set(S.ielts.road[d]||[]);on?a.add(i):a.delete(i);S.ielts.road[d]=[...a];if(on)mark();save()}
-function roadItemsHTML(d,exam,compact){const items=roadDay(d,exam),dn=roadDone(d);
- return `<ul class="list">${items.map((x,i)=>`<li><input type="checkbox" class="check" data-act="rd-tick" data-d="${d}" data-i="${i}" ${dn.includes(i)?'checked':''} aria-label="Đánh dấu xong"><span class="grow ${dn.includes(i)?'done':''}">${esc(x.t)}</span>${x.k&&!compact?`<button class="sm ghost" type="button" data-act="rd-go" data-k="${x.k}">Mở</button>`:''}</li>`).join('')}</ul>`}
+const rdT=t=>String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'');
+function roadLi(d,x,i,on,open){return `<li><input type="checkbox" class="check" data-act="rd-tick" data-d="${d}" data-i="${i}" ${on?'checked':''} aria-label="Đánh dấu xong"><span class="grow ${on?'done':''}">${esc(rdT(x.t))}</span>${x.k&&open?`<button class="sm ghost" type="button" data-act="rd-go" data-k="${x.k}">Mở</button>`:''}</li>`}
+function roadItemsHTML(d,exam,compact){const dn=roadDone(d);return `<ul class="list">${roadDay(d,exam).map((x,i)=>roadLi(d,x,i,dn.includes(i),!compact)).join('')}</ul>`}
 let rdOpen=null;
 function renderRoad(){const b=$('#ieBody'),exam=roadExamDate(),t=today();
  if(!exam||daysTo(exam)<0){b.innerHTML=`<div class="card tape" style="max-width:640px"><h2>Lập lộ trình đến ngày thi</h2><p class="muted">Nhập ngày thi IELTS, app chia lịch từng tuần: Listening và Reading xen kẽ ngày làm đề, ngày chữa đề; Speaking và Writing mỗi tuần 2 lần; 3 tuần cuối có thi thử đủ 4 kỹ năng; tuần cuối học nhẹ.</p>
@@ -2833,25 +2935,20 @@ function renderRoad(){const b=$('#ieBody'),exam=roadExamDate(),t=today();
  const mon0=monOf(t),weeks=[];for(let m=mon0;daysTo(m)<=daysTo(exam);m=addD(m,7))weeks.push(m);
  const left=daysTo(exam),stats=d=>{const it=roadDay(d,exam).length,dn=roadDone(d).length;return [dn,it]};
  const wk=m=>{let a=0,c=0;for(let i=0;i<7;i++){const d=addD(m,i);if(daysTo(d)>daysTo(exam))break;const [x,y]=stats(d);a+=x;c+=y}return [a,c]};
- const tests=S.lr||[],lastL=tests.filter(x=>x.skill==='Listening').slice(-1)[0],lastR=tests.filter(x=>x.skill==='Reading').slice(-1)[0];
+ const TS=[...S.ielts.tests].sort((x,y)=>x.date.localeCompare(y.date)),lst=k=>{const x=TS.filter(q=>q[k]!=='').pop();return x?`<b>${esc(x[k])}/40</b> (${fmtS(x.date)})`:'chưa có'};
  if(rdOpen==null)rdOpen=mon0;
- b.innerHTML=`<div class="g4"><div class="card stat"><div><div class="v">${left}</div><div class="l">ngày tới ngày thi</div></div></div><div class="card stat"><div><div class="v">${weeks.length}</div><div class="l">tuần còn lại</div></div></div>
-  <div class="card stat"><div><div class="v">${(()=>{const [a,c]=wk(mon0);return a+'/'+c})()}</div><div class="l">việc tuần này</div></div></div>
-  <div class="card stat"><div><div class="v">${S.ielts.target}</div><div class="l">mục tiêu band</div></div></div></div>
- <div class="g2 mt"><div class="card tape"><div class="gap"><h2 class="grow" style="margin:0">Hôm nay · ${fmtD(t)}</h2><span class="pill">${left<=7?'Tuần cuối':left<=21?'Nước rút':'Luyện đề'}</span></div>${roadItemsHTML(t,exam)}</div>
+ b.innerHTML=`<div class="g2"><div class="card tape"><div class="gap"><h2 class="grow" style="margin:0">Hôm nay, ${fmtD(t)}</h2><span class="muted">Tuần này xong ${wk(mon0).join('/')} việc</span></div>${roadItemsHTML(t,exam)}</div>
  <div class="card"><h2>Ngày thi</h2><div class="row"><div><input type="date" id="rdD" value="${esc(exam)}"></div><div><button type="button" data-act="rd-set">Đổi ngày</button></div></div>
   <p class="muted mt">Lộ trình theo kế hoạch của bạn: Listening và Reading xen kẽ, một ngày làm đề, ngày sau chữa đề và học từ; Speaking, Writing mỗi tuần 2 lần; mỗi ngày 1 tiếng học từ mới và 1 tiếng ôn lại. Từ 3 tuần trước ngày thi có thi thử đủ 4 kỹ năng.</p>
-  <p class="muted">Điểm gần nhất: Listening ${lastL?'<b>'+esc(lastL.score)+'</b>':'chưa có'} · Reading ${lastR?'<b>'+esc(lastR.score)+'</b>':'chưa có'}. Ghi điểm ở mục <a href="#ielts" data-act="rd-go" data-k="chua-de">Chữa đề L/R</a>.</p></div></div>
- ${weeks.map((m,wi)=>{const [a,c]=wk(m),open=rdOpen===m;return `<div class="card mt"><button type="button" class="ghost full" data-act="rd-week" data-k="${m}" style="justify-content:space-between"><b>Tuần ${wi+1} · ${fmtS(m)} – ${fmtS(addD(m,6))}</b><span class="pill ${a===c&&c?'sage':''}">${a}/${c}</span></button>
+  <p class="muted">Điểm gần nhất: Listening ${lst('L')}, Reading ${lst('R')}. Ghi điểm ở mục <a href="#ielts" data-act="rd-go" data-k="tien-do">Tiến độ</a>.</p></div></div>
+ ${weeks.map((m,wi)=>{const [a,c]=wk(m),open=rdOpen===m;return `<div class="card mt"><button type="button" class="ghost full" data-act="rd-week" data-k="${m}" style="justify-content:space-between"><b>Tuần ${wi+1}: ${fmtS(m)} đến ${fmtS(addD(m,6))}</b><span class="pill ${a===c&&c?'sage':''}">${a}/${c}</span></button>
   ${open?[0,1,2,3,4,5,6].map(i=>addD(m,i)).filter(d=>daysTo(d)<=daysTo(exam)).map(d=>`<div class="mt"><b style="${d===t?'color:var(--m)':''}">${fmtD(d)}${d===t?' · hôm nay':''}</b>${roadItemsHTML(d,exam,true)}</div>`).join(''):''}</div>`}).join('')}`}
-function roadTodayCard(){const exam=roadExamDate(),t=today(),zd=(typeof zhAllDue==='function')?zhAllDue():0;if((!exam||daysTo(exam)<0)&&!zd)return '';
- return `<div class="card tape t2"><h2>Hôm nay học gì</h2>${exam&&daysTo(exam)>=0?`<p class="muted" style="margin-top:0">IELTS · còn ${daysTo(exam)} ngày</p>${roadItemsHTML(t,exam,true)}`:''}
- ${zd?`<a class="gap mt" href="#tieng-trung" style="text-decoration:none;color:inherit"><span class="pill hot">中</span><span class="grow">${zd} thẻ tiếng Trung đến hạn ôn</span><span>→</span></a>`:''}</div>`}
+
 document.addEventListener('click',e=>{const bt=e.target.closest('[data-act^="rd-"]');if(!bt)return;const a=bt.dataset.act;
  if(a==='rd-tick'){roadToggle(bt.dataset.d,+bt.dataset.i,bt.checked);if(bt.checked)petals(bt);if((location.hash||'').slice(1)==='ielts'&&typeof renderRoad==='function'&&ieTab==='lo-trinh')renderRoad();else if((location.hash||'').slice(1)==='hom-nay'||!location.hash)renderToday();return}
  if(a==='rd-set'){const v=$('#rdD').value;if(!v){toast('Chọn ngày thi trước nha');return}S.ielts.examDate=v;const ex=S.exams.find(x=>/ielts/i.test(x.name));if(ex)ex.date=v;else S.exams.push({id:uid(),name:'Thi IELTS',type:'thi',date:v,note:''});save();renderIelts();toast('Đã lập lộ trình đến '+fmtD(v));return}
  if(a==='rd-week'){rdOpen=rdOpen===bt.dataset.k?'':bt.dataset.k;renderRoad();return}
- if(a==='rd-go'){e.preventDefault();ieTab=bt.dataset.k;if((location.hash||'').slice(1)!=='ielts')location.hash='ielts';else renderIelts();return}
+ if(a==='rd-go'){e.preventDefault();if(bt.dataset.k[0]==='#'){location.hash=bt.dataset.k;return}ieTab=bt.dataset.k;if((location.hash||'').slice(1)!=='ielts')location.hash='ielts';else renderIelts();return}
 });
 
 /* ================= Làm đề L/R: đọc đề (tách bài đọc, câu hỏi, đáp án) =================
@@ -3052,7 +3149,7 @@ function renderDe(){const b=$('#ieBody');if(!b)return;if(!DEL){b.innerHTML='<p c
 function bdHome(b){const run=deRun(),rt=run&&deById(run.tid),A=deS().att,K=DEL.filter(t=>!deVo(t));
  b.innerHTML=`${rt?`<div class="card gap" style="margin-bottom:16px;border-color:var(--m2)"><span class="grow"><b>Đang làm dở:</b> ${esc(rt.title)}<br><span class="muted">Đã trả lời ${Object.values(run.ans||{}).filter(x=>x&&x.length).length} câu · ${Math.floor((run.used||0)/60)} phút</span></span><button class="pri sm" type="button" data-act="bd-resume">Làm tiếp</button><button class="sm ghost" type="button" data-act="bd-drop">Bỏ bài này</button></div>`:''}
  <div class="gap" style="margin-bottom:14px"><h2 class="grow" style="margin:0">Kho đề của bạn${K.length?` (${K.length})`:''}</h2><button class="pri" type="button" data-act="bd-add">＋ Thêm đề</button></div>
- <p class="muted" style="margin:-4px 0 14px">Đề đã làm ở web thầy mà chỉ muốn học từ thì vào <a href="#ielts" data-act="ietab" data-k="hoc-tu">🖍 Học từ trong bài</a>, dán bài vào là tô từ được, không cần làm lại.</p>
+ <p class="muted" style="margin:-4px 0 14px">Đề đã làm ở web thầy mà chỉ muốn học từ thì vào <a href="#ielts" data-act="ietab" data-k="hoc-tu">Học từ trong bài</a>, dán bài vào là tô từ được, không cần làm lại.</p>
  ${K.length?`<div class="bdl">${K.map(t=>{const a=A.filter(x=>x.tid===t.id),l=a[0],w=(t.words||[]).length,n=deNQ(t);return `<div class="card bdi" data-id="${t.id}"><div class="gap" style="flex-wrap:nowrap;align-items:flex-start"><span class="ico ${t.kind==='L'?'g':''}">${t.kind==='L'?I.sound:I.book}</span><div class="grow"><b class="bdt">${esc(t.title)}</b><div class="muted">${deKindL(t.kind)} · ${t.parts.length} phần${n?` · ${n} câu`:' · chỉ có bài đọc'}${n&&!deKeyCount(t.key)?' · chưa có đáp án':''}</div></div>${l&&l.ok!=null?`<span class="pill gold">${l.ok}/${l.n}${l.n===40?' · '+toBand(l.ok,t.kind==='L'?LB:RB):''}</span>`:''}</div>
   <div class="gap mt">${n?`<button class="sm pri" type="button" data-act="bd-start">Làm bài</button>`:''}<button class="sm ${n?'':'pri'}" type="button" data-act="bd-words">🖍 Học từ${w?` (${w})`:''}</button>${l?`<button class="sm" type="button" data-act="bd-last">Xem lại</button>`:''}<span class="grow"></span><button class="sm ghost" type="button" data-act="bd-edit">Sửa</button><button class="sm ghost" type="button" data-act="bd-del">Xóa</button></div></div>`}).join('')}</div>`
  :`<div class="card"><div class="empty" style="padding:18px 10px">${emptyArt}Chưa có đề nào.</div><ol class="steps" style="margin-top:0"><li>Bấm <b>Thêm đề</b>, dán link trang đề rồi copy nội dung vào. Mochi tự tách bài đọc, câu hỏi và đáp án.</li><li>Làm bài ngay trong Mochi như thi trên máy, nộp là có điểm và band.</li><li>Chạm vào từ chưa biết để tô, Mochi tra nghĩa theo đúng câu trong bài rồi ra trắc nghiệm.</li></ol><button class="mt" type="button" data-act="bd-demo">Thử với đề mẫu</button></div>`}
