@@ -506,8 +506,13 @@ const defaults=()=>({v:4,
  ai:{timeout:25,race:true,order:['groq','gemini','openrouter'],gemini:{key:'',model:PROV.gemini.def},groq:{key:'',model:PROV.groq.def},openrouter:{key:'',model:''}}
 });
 let S,canStore=true;
+/* AI miễn phí thỉnh thoảng lẫn chữ Trung, Nhật, Hàn, Nga… vào phần tiếng Anh và tiếng Việt: lọc bỏ. Từ gốc là chữ nước ngoài (người dùng tự thêm) thì giữ nguyên */
+const NLT='\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Cyrillic}\\p{Script=Arabic}\\p{Script=Thai}\\p{Script=Devanagari}\\p{Script=Hebrew}',NL1=new RegExp('['+NLT+']','u'),NLA=new RegExp('['+NLT+']+','gu');
+const laS=s=>String(s==null?'':s).replace(/[\u2010\u2011]/g,'-').replace(NLA,'').replace(/[(（[]\s*[)）\]]/g,'').replace(/\s+/g,' ').replace(/ ([,;.])/g,'$1').replace(/^[\s,;:.，、；：]+|[\s,;:，、；：]+$/g,'').trim();
+const synOK=(a,w)=>{const o=[],k=String(w||'').toLowerCase();for(const x of Array.isArray(a)?a:String(a||'').split(',')){const t=String(x==null?'':x).replace(/[\u2010\u2011]/g,'-').trim(),l=t.toLowerCase();if(t&&!NL1.test(t)&&l!==k&&!o.some(y=>y.toLowerCase()===l))o.push(t)}return o.slice(0,3)};
+const wFix=x=>{const w=x&&(x.w||x.sf)||'';if(!w)return;if(x.syn!==undefined&&!Array.isArray(x.syn))x.syn=x.syn?String(x.syn).split(',').map(s=>s.trim()).filter(Boolean):[];if(NL1.test(w))return;if(Array.isArray(x.syn)&&x.syn.some(y=>NL1.test(y)))x.syn=synOK(x.syn,w);for(const k of ['d','vi'])if(x[k]&&NL1.test(x[k])){const v=laS(x[k]);if(v)x[k]=v}};
 function hydrate(d){const D=defaults();const s=Object.assign(D,d||{});s.ielts=Object.assign(defaults().ielts,(d&&d.ielts)||{});s.ielts.fc=Object.assign({p1:{},p2:{},p3:{}},s.ielts.fc||{});s.ielts.sel=Object.assign({p1:'',p2:'',p3:''},s.ielts.sel||{});
- s.ai=Object.assign(defaults().ai,(d&&d.ai)||{});s.activity=s.activity||[];s.mocks=s.mocks||[];s.book=s.book||[];s.lr=s.lr||[];if(!s.draft.mode)s.draft.mode='ai';s.vocab=Object.assign(defaults().vocab,s.vocab||{});if(s.name==null)s.name='';if(!s.ielts.persona&&FC)s.ielts.persona=FC.persona.join('\n');return s}
+ s.ai=Object.assign(defaults().ai,(d&&d.ai)||{});s.activity=s.activity||[];s.mocks=s.mocks||[];s.book=s.book||[];s.lr=s.lr||[];if(!s.draft.mode)s.draft.mode='ai';s.vocab=Object.assign(defaults().vocab,s.vocab||{});try{(s.vocab.custom||[]).forEach(wFix)}catch(e){}if(s.name==null)s.name='';if(!s.ielts.persona&&FC)s.ielts.persona=FC.persona.join('\n');return s}
 try{const raw=localStorage.getItem(KEY);S=hydrate(raw?JSON.parse(raw):null)}catch(e){canStore=false;S=defaults()}
 for(const k of Object.keys(S.tasks))if(daysTo(k)<-60)delete S.tasks[k];
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu trên trình duyệt này')}},250)};
@@ -634,9 +639,10 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v10.0';
+let lastErr='';const APPV='v10.1';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
+ if(!NL1.test(prompt)&&!/tiếng Trung|Chinese|HSK/i.test(prompt))prompt+='\n\nUse only English and Vietnamese. Never write Chinese characters or any other script.';
  const list=ready().sort((a,b)=>((COOL[a]&&Date.now()-COOL[a]<90000)?1:0)-((COOL[b]&&Date.now()-COOL[b]<90000)?1:0));if(!list.length)throw new Error('Chưa có API key, vào "Cài đặt AI" để lấy key miễn phí (2 phút).');
  const errs=[],race=S.ai.race!==false&&list.length>1&&!TMO_X;
  if(race){const two=list.slice(0,2);
@@ -1544,12 +1550,12 @@ function vStart(){const pool=vPool();if(pool.length<4){toast(S.vocab.src==='weak
  const all=vocabAll();VQ={list:vPick(pool,+S.vocab.n).map(e=>vMake(e,all)),i:0,ok:0,bad:0,done:false};renderVocab();window.scrollTo(0,0)}
 function vAnswer(i){const it=VQ.list[VQ.i];if(it.picked!=null)return;it.picked=i;const ok=it.opts[i]===it.ans,s=vStat(it.e.w);if(ok){s.r++;VQ.ok++}else{s.x++;VQ.bad++}s.last=today();save();renderVocab();if(ok)petals(document.querySelector('.opt .ok2'));speakP(it.e.w,.9)}
 function vNext(){VQ.i++;if(VQ.i>=VQ.list.length){VQ.done=true;mark();if(VQ.ok/VQ.list.length>=.8)setTimeout(()=>petals(null),100)}save();renderVocab()}
-const vClean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&x.w&&x.d).map(x=>({w:String(x.w).trim(),pos:String(x.pos||'').trim(),d:String(x.d).trim(),syn:(Array.isArray(x.syn)?x.syn:String(x.syn||'').split(',')).map(s=>String(s).trim()).filter(Boolean).slice(0,3),vi:String(x.vi||'').trim()}));
+const vClean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&x.w&&x.d).map(x=>{const w=String(x.w).trim(),nl=NL1.test(w),f=nl?s=>String(s||'').trim():laS;return {w,pos:f(x.pos),d:f(x.d),syn:nl?(Array.isArray(x.syn)?x.syn:String(x.syn||'').split(',')).map(s=>String(s).trim()).filter(Boolean).slice(0,3):synOK(x.syn,w),vi:f(x.vi)}}).filter(x=>x.d);
 function vMerge(list,deck){deck=deck||S.vocab.addDeck||'IELTS';let n=0;const have=new Set(vocabAll().map(x=>x.w.toLowerCase()));for(const x of list){if(!have.has(x.w.toLowerCase())){S.vocab.custom.push(Object.assign({deck},x));have.add(x.w.toLowerCase());n++}}save();return n}
 const vFmt='Return only JSON: {"words":[{"w":"word or phrase","pos":"n/v/adj/adv/phrase","d":"brief English definition, max 10 words","syn":["synonym1","synonym2"],"vi":"nghĩa tiếng Việt ngắn"}]}';
 async function vAddAI(btn){const lines=($('#vcAdd').value||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,40);if(!lines.length){toast('Gõ ít nhất 1 từ');return}
  await busy(btn,'AI đang tra…',async()=>{const r=await ask(`For each English word or phrase below, give its part of speech, a brief learner-friendly English definition (max 10 words), 2 common synonyms (single words or short phrases that could replace it), and a short Vietnamese meaning. Keep the original spelling.\n${lines.join('\n')}\n${vFmt}`);
-  const n=vMerge(vClean(r.data.words));$('#vcAdd').value='';renderVocab();toast(`Đã thêm ${n} từ`)})}
+  const L=vClean(r.data.words),has=(a,l)=>a.some(x=>x&&String(x.w||'').trim().toLowerCase()===l.toLowerCase()),left=lines.filter(l=>has(r.data.words||[],l)&&!has(L,l)),n=vMerge(L);$('#vcAdd').value='';renderVocab();if(left.length)$('#vcAdd').value=left.join('\n');toast(`Đã thêm ${n} từ${left.length?`, còn ${left.length} từ AI trả lời chưa đúng, bấm thêm lại nha`:''}`)})}
 /* ===== Bôi đen để lưu từ vào Sổ từ vựng (v7.8) ===== */
 const SV={w:'',ctx:'',deck:''};
 function svDeck(){const v=(location.hash||'').slice(1);if(v==='lich-thi'){const s=libSub();if(s)return s.name}if(v==='luyen-dich')return 'Dịch Việt–Anh';return S.vocab.addDeck||'IELTS'}
@@ -3142,7 +3148,7 @@ const DE_TYPE={tf:'True / False / Not Given',yn:'Yes / No / Not Given',mcq:'Tr�
 const deRun=()=>{try{return JSON.parse(localStorage.getItem(DEK)||'null')}catch(e){return null}};
 const deOnTab=()=>(location.hash||'').slice(1)==='ielts'&&ieTab==='lam-de';
 function deSaveT(t){clearTimeout(lxSv);lxSv=setTimeout(()=>dePut('de',t.id,t).catch(()=>toast('Không lưu được đề trên trình duyệt này')),350)}
-async function deLoad(){try{DEL=(await deAll()||[]).sort((a,b)=>b.created-a.created)}catch(e){DEL=[]}}
+async function deLoad(){try{DEL=(await deAll()||[]).sort((a,b)=>b.created-a.created);DEL.forEach(t=>(t.words||[]).forEach(wFix))}catch(e){DEL=[]}}
 function renderDe(){const b=$('#ieBody');if(!b)return;if(!DEL){b.innerHTML='<p class="empty">Đang mở kho đề…</p>';deLoad().then(()=>{if(deOnTab())renderDe()});return}
  ({home:bdHome,form:bdForm,start:bdStart})[DV.v](b)}
 /* --- kho đề --- */
@@ -3403,7 +3409,7 @@ async function lxLook(btn){const t=EX.t,W=t.words.filter(w=>!w.vi).slice(0,60);i
 ${C.map((w,k)=>`${k+1}. "${w.sf}" in: "${(w.ctx||'').slice(0,240)}"`).join('\n')}
 For each item give: "i" the item number, "w" the dictionary form (keep phrases as they are), "pos" (n/v/adj/adv/phrase), "d" a brief learner-friendly English definition of this sense (max 10 words), "syn" 2 common synonyms or paraphrases for this sense, "vi" a short Vietnamese meaning for this sense.
 Return only JSON: {"words":[{"i":1,"w":"","pos":"","d":"","syn":["",""],"vi":""}]}`);
-   for(const x of (r.data.words||[])){const w=C[+x.i-1];if(!w||!x.vi)continue;w.w=String(x.w||w.sf).trim();w.pos=String(x.pos||'').trim();w.d=String(x.d||'').trim();w.syn=(Array.isArray(x.syn)?x.syn:String(x.syn||'').split(',')).map(s=>String(s).trim()).filter(Boolean).slice(0,3);w.vi=String(x.vi).trim();got++}deSaveT(t)}catch(e){err=e;break}}
+   for(const x of (r.data.words||[])){const w=C[+x.i-1],vi=laS(x.vi);if(!w||!vi)continue;w.w=laS(x.w)||w.sf;w.pos=laS(x.pos);w.d=laS(x.d);w.syn=synOK(x.syn,w.w);w.vi=vi;got++}deSaveT(t)}catch(e){err=e;break}}
   if(got){deToVocab(t);mark()}if(EX&&EX.t===t&&EX.tab==='w'){const q=$('#lxQ');if(q)q.innerHTML=lxWords()}if(!got&&err)throw err;toast(`Đã tra ${got} từ${got<W.length?', còn '+(W.length-got)+' từ chưa tra được, bấm lại nha':''}`)})}
 function deVMake(e,type,E,all){const oth=shuffle([...E.filter(o=>o!==e&&!vRel(e,o)),...shuffle(all.filter(o=>o.w!==e.w&&o.vi&&!vRel(e,o))).slice(0,30)]),same=oth.filter(o=>o.pos===e.pos&&E.includes(o)),pool=[...same,...oth.filter(o=>!same.includes(o)&&o.pos===e.pos),...oth.filter(o=>o.pos!==e.pos)].filter((o,i,a)=>a.indexOf(o)===i);
  const mk=(q,ans,f)=>{const op=[ans];for(const o of pool){const v=f(o);if(v&&!op.some(x=>x.toLowerCase()===String(v).toLowerCase()))op.push(v);if(op.length===4)break}return {e,type,q,ans,opts:shuffle(op),picked:null}};
