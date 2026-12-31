@@ -625,7 +625,7 @@ async function rawCall(p,model,prompt,json,xparts){
   const opts=[{thinkingBudget:0},{thinkingLevel:'minimal'},{thinkingLevel:'low'},null];
   let i=THINK[m]??(S.ai.think&&S.ai.think[m]!=null?S.ai.think[m]:0);
   for(;i<opts.length;i++){
-   const gc=Object.assign({temperature:.6},json?{responseMimeType:'application/json'}:{},opts[i]?{thinkingConfig:opts[i]}:{});
+   const gc=Object.assign({temperature:xparts?.2:.6},json?{responseMimeType:'application/json'}:{},opts[i]?{thinkingConfig:opts[i]}:{});
    try{const d=await jfetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},...(xparts||[])]}],generationConfig:gc})},TMO());
     THINK[m]=i;S.ai.think=S.ai.think||{};if(S.ai.think[m]!==i){S.ai.think[m]=i;save()}
     const t=(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(!t)throw apiErr(500,'Phản hồi rỗng'+(d.promptFeedback?.blockReason?' ('+d.promptFeedback.blockReason+')':''));return t}
@@ -641,14 +641,15 @@ async function rawCall(p,model,prompt,json,xparts){
   catch(e){if(e.status===400&&re&&/reasoning/i.test(e.message)){re=false;continue}if(e.status===400&&rf&&/json|response_format/i.test(e.message)){rf=false;continue}throw e}}
  const t=d.choices?.[0]?.message?.content;if(!t)throw apiErr(500,'Phản hồi rỗng');return t;
 }
+const modelBusy=e=>[429,500,503].includes(e.status)||/overload|high demand|unavailable|quota|RESOURCE_EXHAUSTED/i.test(e.message);
 const modelBad=e=>e.status===404||/not found|not supported|does not exist|decommission|no endpoints|model_not_found|limit: 0|invalid model/i.test(e.message);
 async function callOne(p,prompt,json,xparts){
  const c=S.ai[p];let model=(c.model||'').trim();
  if(!model){const ids=rankModels(p,await listModels(p));if(!ids.length)throw apiErr(404,'Không tìm thấy model miễn phí');model=c.model=ids[0];save()}
  try{return await rawCall(p,model,prompt,json,xparts)}
- catch(e){if(!modelBad(e))throw e;
+ catch(e){const bad=modelBad(e),alt=p==='gemini'&&(xparts||ready().length<2),t0=Date.now();if(!bad&&!(alt&&modelBusy(e)))throw e;
   let ids=[];try{ids=rankModels(p,await listModels(p)).filter(x=>x!==model)}catch(_){throw e}
-  for(const m of ids.slice(0,2)){try{const t=await rawCall(p,m,prompt,json,xparts);c.model=m;save();toast(PROV[p].short+': tự chuyển sang model '+m);return t}catch(e2){if(!modelBad(e2))throw e2}}
+  for(const m of ids.slice(0,alt?5:2)){if(alt&&Date.now()-t0>75000)break;try{const t=await rawCall(p,m,prompt,json,xparts);if(bad){c.model=m;save();toast(PROV[p].short+': tự chuyển sang model '+m)}return t}catch(e2){if(!modelBad(e2)&&!(alt&&modelBusy(e2)))throw e2}}
   throw e}
 }
 function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
@@ -656,11 +657,12 @@ function viErr(p,e){const m=String(e.message||e),s=e.status;let why;
  else if(s===0||/Failed to fetch|NetworkError|Load failed/i.test(m))why='không kết nối được (kiểm tra mạng/VPN/trình chặn quảng cáo; nếu đang mở file trực tiếp trên máy, hãy mở bằng link web)';
  else if(s===401||/API key not valid|invalid api key|invalid_api_key|API_KEY_INVALID|unauthorized|No auth/i.test(m))why='key sai hoặc dán thiếu, lấy key mới rồi dán lại';
  else if(s===429||/quota|rate limit|RESOURCE_EXHAUSTED/i.test(m))why=/limit: 0/.test(m)?'tài khoản này chưa có lượt miễn phí cho model đó, thử bấm Tải model chọn model khác':'hết lượt miễn phí tạm thời, đợi khoảng 1 phút rồi thử lại';
+ else if(s===503||/overload|high demand/i.test(m))return PROV[p].short+' đang quá đông người dùng, đợi vài phút rồi bấm lại nha.';
  else if(s===403)why='key không có quyền dùng API này (thử tạo key mới trong project khác)';
  else if(modelBad(e))why='model không tồn tại, bấm Tải model để chọn lại';
  else why=m.slice(0,140);
  return PROV[p].short+': '+why+(why.includes(m.slice(0,40))?'':' ['+m.slice(0,90)+']')}
-let lastErr='';const APPV='v11.1';
+let lastErr='';const APPV='v11.2';
 const COOL={};async function tryProv(p,prompt,json){const t0=Date.now();let t;try{t=await callOne(p,prompt,json)}catch(e){if(e&&(e.status===429||/quota|rate|429|RESOURCE_EXHAUSTED/i.test(e.message||'')))COOL[p]=Date.now();throw e}const data=json?parseJSON(t):t;return {data,by:PROV[p].name,ms:Date.now()-t0}}
 async function ask(prompt,json=true){
  if(!NL1.test(prompt)&&!/tiếng Trung|Chinese|HSK/i.test(prompt))prompt+='\n\nUse only English and Vietnamese. Never write Chinese characters or any other script.';
@@ -3678,15 +3680,18 @@ let TR={v:'home',id:''},TRF={title:'',q:'',text:''};
 function trSent(p){const R=[];let b=0;for(const m of p.matchAll(/[.!?]+["'”’)\]]*(?=\s+["'“‘(\[]?[A-Z0-9])/g)){const e=m.index+m[0].length,w=p.slice(b,e);if(/\b(?:e\.g|i\.e|vs|mr|mrs|ms|dr|prof|approx|fig)\.$/i.test(w)||/(?:^|\s)[A-HJ-Z]\.$/.test(w)||/\b[A-Z]\.[A-Z]\.$/.test(w))continue;R.push(w.trim());b=e}const r=p.slice(b).trim();if(r)R.push(r);return R}
 /* tách đoạn: dòng trống hoặc dòng trước đã hết câu thì sang đoạn mới, dòng bị ngắt giữa câu thì nối lại */
 function trSplit(text){const P=[];let c='';for(const l of String(text||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+/g,' ').trim())){if(!l||/^(task\s*[12]|essay|introduction|overview|body(\s*paragraph)?\s*\d?|conclusion|mở bài|thân bài\s*\d?|kết bài)\s*[:.\-]?$/i.test(l)){if(c)P.push(c);c='';continue}if(c&&!/[.!?:"”’)]$/.test(c))c+=' '+l;else{if(c)P.push(c);c=l}}if(c)P.push(c);return P.flatMap((p,i)=>trSent(p).map(e=>({e,p:i})))}
+/* ý dài từ 4 câu thì tách tiếp, ưu tiên tách trước câu mở bằng từ chuyển ý */
+const TR_MK=/^(?:for (?:example|instance)|moreover|furthermore|in addition|additionally|besides|another|also|secondly|finally|however|as a result|consequently|therefore)\b/i;
+function trCut(L,g){const n=g.b-g.a+1;if(n<4)return [g];let c=g.a+1,bd=99;for(let x=g.a+1;x<=g.b;x++){const d=Math.abs(x-g.a-n/2)-(TR_MK.test(L[x].e)?1.2:0);if(d<bd){bd=d;c=x}}return [...trCut(L,{a:g.a,b:c-1,v:g.v}),...trCut(L,{a:c,b:g.b,v:g.v?g.v.replace(/ \(tiếp\)$/,'')+' (tiếp)':''})]}
 /* nhóm câu theo ý: mỗi câu thuộc đúng một ý, ý không vắt qua hai đoạn */
-function trIdeas(L,raw){const lab=new Array(L.length).fill(-1),G=[];raw.forEach((g,k)=>{for(let x=g.a;x<=g.b;x++)if(x>=0&&x<L.length&&lab[x]<0)lab[x]=k});L.forEach((s,x)=>{const l=G[G.length-1];if(l&&s.p===L[l.b].p&&(lab[x]===l.k||lab[x]<0))l.b=x;else G.push({a:x,b:x,k:lab[x],v:lab[x]<0?'':raw[lab[x]].v})});return G.map(({a,b,v})=>({a,b,v}))}
+function trIdeas(L,raw){const lab=new Array(L.length).fill(-1),G=[];raw.forEach((g,k)=>{for(let x=g.a;x<=g.b;x++)if(x>=0&&x<L.length&&lab[x]<0)lab[x]=k});L.forEach((s,x)=>{const l=G[G.length-1];if(l&&s.p===L[l.b].p&&(lab[x]===l.k||lab[x]<0))l.b=x;else G.push({a:x,b:x,k:lab[x],v:lab[x]<0?'':raw[lab[x]].v})});return G.flatMap(({a,b,v})=>trCut(L,{a,b,v}))}
 async function trPrep(q,L0){const L=L0.map(x=>({e:x.e,p:x.p,v:'',f:'',y:''})),raw=[],nz=s=>String(s||'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim(),run=async(I,ideas)=>{const r=await ask(`Below is ${I.length===L.length?'an IELTS Writing answer':'part of an IELTS Writing answer'} by a Vietnamese learner, split into numbered sentences. [P1] marks the paragraph.${q?`\nTASK: ${q.slice(0,900)}`:''}
 ${I.map((i,k)=>`${k+1}. [P${L[i].p+1}] ${L[i].e}`).join('\n')}
 For EVERY sentence return "i" (its number) and:
 "vi": a natural Vietnamese translation of what the sentence means, the way a Vietnamese person would really write it, not word by word. Keep numbers and names.
-"fix": the same sentence with only real mistakes corrected (grammar, spelling, wrong word, wrong collocation). Keep the writer's structure and template phrases and do not upgrade the style. Empty string if the sentence is already correct.
-"why": only if "fix" is not empty: the reason in Vietnamese, max 20 words.${ideas?`
-Then group the sentences into main ideas: "ideas": [{"from":1,"to":2,"vi":"nhãn của ý, tiếng Việt, 2 đến 6 từ"}]. One idea is the point together with its explanation or example. Groups are consecutive, cover every sentence exactly once and never cross a paragraph.`:''}
+"fix": the same sentence with every real mistake corrected. Check each sentence word by word for subject-verb agreement, tense, articles, countable and plural nouns, word form (stressful or stressed), prepositions, relative pronouns, spelling and collocation. Keep the writer's structure and template phrases and do not upgrade the style. Empty string if the sentence is already correct.
+"why": only if "fix" is not empty: in Vietnamese, max 25 words, what was wrong and why, with grammar terms in Vietnamese (số ít, số nhiều, mạo từ, giới từ). Mention only words you really changed. Singular "they" or "their" is correct English, do not change it.${ideas?`
+Then group the sentences into small idea units for translation practice: "ideas": [{"from":1,"to":2,"vi":"nhãn của ý, tiếng Việt, 2 đến 6 từ"}]. A unit is 1 to 3 sentences that make one point, for example a topic sentence with its reason, or an example with its result. A paragraph of 4 or more sentences has at least 2 units: start a new unit where a new reason, example or point begins. Units are consecutive, cover every sentence exactly once and never cross a paragraph.`:''}
 Return only JSON: {"s":[{"i":1,"vi":"","fix":"","why":""}]${ideas?',"ideas":[{"from":1,"to":1,"vi":""}]':''}}`);
   for(const x of Array.isArray(r.data.s)?r.data.s:[]){const o=L[I[+x.i-1]],v=laS(x.vi);if(!o||!v)continue;o.v=v;const f=nz(laS(x.fix));if(f&&f!==nz(o.e)){o.f=f;o.y=laS(x.why)}}if(ideas)for(const g of Array.isArray(r.data.ideas)?r.data.ideas:[])if(g&&I[+g.from-1]!=null)raw.push({a:I[+g.from-1],b:I[Math.min(I.length,+g.to||+g.from)-1],v:laS(g.vi)})};
  for(let i=0;i<L.length;){let j=Math.min(L.length,i+20);if(j<L.length){let k=j;while(k>i+1&&L[k].p===L[k-1].p)k--;if(L[k].p!==L[k-1].p)j=k}await run(Array.from({length:j-i},(_,k)=>i+k),true);i=j}
@@ -3717,10 +3722,10 @@ ${av?'TIẾNG ANH':'TIẾNG VIỆT'}: """${trTx(t,x,av?'f':'v')}"""
 BẢN THAM KHẢO: """${trTx(t,x,av?'v':'f')}"""
 HỌC VIÊN DỊCH: """${v}"""
 Chấm bản dịch của học viên:
-- Khác bản tham khảo mà vẫn đúng nghĩa, đúng ngữ pháp thì KHÔNG phải lỗi.
-- Chỉ nêu lỗi thật: ${av?'hiểu sai nghĩa, thiếu ý, thêm ý, câu tiếng Việt không tự nhiên. Học viên có thể gõ không dấu, đừng tính là lỗi và đừng nhắc tới':'sai nghĩa, thiếu ý, ngữ pháp, chính tả, từ hoặc collocation không tự nhiên. Giữ khung câu và template của học viên, không đòi cấu trúc phức tạp hơn'}. Không bắt lỗi viết hoa hay dấu câu.
+- Khác bản tham khảo mà vẫn đúng nghĩa${av?'':', đúng ngữ pháp'} thì KHÔNG phải lỗi.
+- ${av?'Chiều này kiểm tra học viên có hiểu đúng tiếng Anh không. Chỉ nêu lỗi khi hiểu sai nghĩa, bỏ sót ý hoặc thêm ý. Cách nói đời thường, từ nối khác, trật tự khác mà người đọc vẫn hiểu đúng thì KHÔNG phải lỗi, đúng đủ ý là 9 đến 10 điểm. Câu quá gượng thì góp ý trong "note", trừ tối đa 1 điểm. Học viên có thể gõ không dấu, đừng tính là lỗi và đừng nhắc tới. "to", "better" và "note" viết tiếng Việt có dấu đầy đủ':'Chỉ nêu lỗi thật: sai nghĩa, thiếu ý, ngữ pháp, chính tả, từ hoặc collocation không tự nhiên. Giữ khung câu và template của học viên, không đòi cấu trúc phức tạp hơn'}. Không bắt lỗi viết hoa hay dấu câu.
 - "fixes": tối đa ${R.u==='c'?4:8} lỗi, lỗi nặng trước. "from" chép NGUYÊN VĂN chỗ sai trong bản dịch của học viên (ngắn, vài từ), "to" là cách sửa, "why" giải thích ngắn bằng tiếng Việt. Không có lỗi thì để mảng rỗng.
-- "better": bản dịch của học viên sau khi sửa hết lỗi, giữ cách viết của học viên.
+- "better": bản dịch của học viên sau khi sửa hết lỗi, giữ cách viết của học viên${av?', viết có dấu đầy đủ':''}.
 - "score": 0 đến 10. 10 là đúng ý và không còn lỗi, dưới 5 là sai ý chính.
 - "note": một câu nhận xét cụ thể bằng tiếng Việt.
 Chỉ trả về JSON: {"score":8,"note":"","fixes":[{"from":"","to":"","why":""}],"better":""}`);
